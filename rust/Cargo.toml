@@ -8,3 +8,4 @@ crate-type = ["cdylib"]
 
 [dependencies]
 godot = "0.2.0"
+mistralrs = { git = "https://github.com/EricLBuehler/mistral.rs.git", tag = "v0.3.2", version = "0.3.2" }
