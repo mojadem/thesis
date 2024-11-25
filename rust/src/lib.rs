@@ -43,4 +43,21 @@ impl NlgManager {
             Err(err) => godot_print!("NlgManager setup error: {}", err),
         }
     }
+
+    #[func]
+    fn generate(&self, prompt: GString) -> GString {
+        let prompt = String::from(prompt);
+
+        match &self.runner {
+            Some(r) => {
+                godot_print!("NlgManager generate called with prompt: {}", prompt);
+
+                r.generate(prompt.as_str()).into()
+            }
+            None => {
+                godot_error!("NlgManager::generate called before setup");
+                "".into()
+            }
+        }
+    }
 }
