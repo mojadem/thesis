@@ -28,6 +28,11 @@ impl INode for NlgManager {
 impl NlgManager {
     #[func]
     fn setup(&mut self) {
+        if self.runner.is_some() {
+            godot_error!("NlgManager::setup called when already set up");
+            return;
+        }
+
         let result = NlgRunner::new();
 
         match result {
