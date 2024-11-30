@@ -31,15 +31,14 @@ func _input(event: InputEvent) -> void:
 
 
 func _start_recording() -> void:
-	print("start recording")
 	is_recording = true
 	recording.clear()
 	effect.clear_buffer()
 
 
 func _stop_recording() -> void:
-	print("stop recording")
 	is_recording = false
+	_fill_buffer()
 	recorded.emit(recording)
 
 
