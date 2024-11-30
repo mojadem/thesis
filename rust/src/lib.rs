@@ -2,9 +2,9 @@ mod nlg;
 mod tts;
 
 use nlg::NlgRunner;
+use tts::TtsRunner;
 
 use godot::prelude::*;
-use tts::TtsRunner;
 
 struct ThesisExtension;
 
@@ -59,8 +59,6 @@ impl NlgManager {
 #[class(init, base=Node)]
 struct TtsManager {
     runner: Option<TtsRunner>,
-    #[export]
-    player: Option<Gd<AudioStreamPlayer>>,
 }
 
 #[godot_api]
