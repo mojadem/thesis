@@ -10,18 +10,9 @@ struct ThesisExtension;
 unsafe impl ExtensionLibrary for ThesisExtension {}
 
 #[derive(GodotClass)]
-#[class(base=Node)]
+#[class(init, base=Node)]
 struct NlgManager {
     runner: Option<NlgRunner>,
-
-    base: Base<Node>,
-}
-
-#[godot_api]
-impl INode for NlgManager {
-    fn init(base: Base<Node>) -> Self {
-        Self { runner: None, base }
-    }
 }
 
 #[godot_api]
