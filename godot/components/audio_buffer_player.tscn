@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://b14mi05vxq73j"]
 
-[ext_resource type="Script" path="res://audio_buffer_player.gd" id="1_3e8at"]
+[ext_resource type="Script" path="res://components/audio_buffer_player.gd" id="1_3e8at"]
 
 [sub_resource type="AudioStreamGenerator" id="AudioStreamGenerator_00bfc"]
 mix_rate = 22050.0
