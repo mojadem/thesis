@@ -31,9 +31,9 @@ impl NlgManager {
         match result {
             Ok(runner) => {
                 self.runner = Some(runner);
-                godot_print!("NlgManager setup complete");
+                godot_print!("NlgManager::setup complete");
             }
-            Err(err) => godot_print!("NlgManager setup error: {}", err),
+            Err(err) => godot_print!("NlgManager::setup error: {}", err),
         }
     }
 
@@ -43,7 +43,7 @@ impl NlgManager {
 
         match &self.runner {
             Some(r) => {
-                godot_print!("NlgManager generate called with prompt: {}", prompt);
+                godot_print!("NlgManager::generate called with prompt: {}", prompt);
 
                 r.generate(prompt.as_str()).into()
             }
@@ -75,6 +75,7 @@ impl TtsManager {
         let runner = TtsRunner::new();
 
         self.runner = Some(runner);
+        godot_print!("TtsManager::setup complete");
     }
 
     #[func]
