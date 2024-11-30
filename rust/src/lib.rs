@@ -1,8 +1,10 @@
 mod nlg;
+mod tts;
 
 use nlg::NlgRunner;
 
 use godot::prelude::*;
+use tts::TtsRunner;
 
 struct ThesisExtension;
 
@@ -48,6 +50,48 @@ impl NlgManager {
             None => {
                 godot_error!("NlgManager::generate called before setup");
                 "".into()
+            }
+        }
+    }
+}
+
+#[derive(GodotClass)]
+#[class(init, base=Node)]
+struct TtsManager {
+    runner: Option<TtsRunner>,
+    #[export]
+    player: Option<Gd<AudioStreamPlayer>>,
+}
+
+#[godot_api]
+impl TtsManager {
+    #[func]
+    fn setup(&mut self) {
+        if self.runner.is_some() {
+            godot_error!("TtsManager::setup called when already set up");
+            return;
+        }
+
+        let runner = TtsRunner::new();
+
+        self.runner = Some(runner);
+    }
+
+    #[func]
+    fn synthesize(&self, text: GString) -> PackedFloat32Array {
+        let text = String::from(text);
+
+        match &self.runner {
+            Some(r) => {
+                godot_print!("TtsManager::synthesize called with text: {}", text);
+
+                let samples = r.synthesize(text.as_str());
+                PackedFloat32Array::from(samples)
+            }
+            None => {
+                godot_error!("TtsManager::synthesize called before setup");
+
+                PackedFloat32Array::new()
             }
         }
     }
