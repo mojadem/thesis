@@ -1,7 +1,5 @@
 class_name AudioBufferPlayer extends AudioStreamPlayer
 
-const MIX_RATE = 22050
-
 var cur_frame := 0
 
 var playback: AudioStreamGeneratorPlayback
@@ -14,9 +12,6 @@ func set_buffer(buffer: PackedFloat32Array) -> void:
 
 
 func _ready() -> void:
-	stream = AudioStreamGenerator.new()
-	stream.mix_rate = MIX_RATE
-	play()
 	playback = get_stream_playback()
 
 
