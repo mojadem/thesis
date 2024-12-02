@@ -1,7 +1,9 @@
 mod nlg;
+mod stt;
 mod tts;
 
 use nlg::NlgRunner;
+use stt::SttRunner;
 use tts::TtsRunner;
 
 use godot::prelude::*;
@@ -91,6 +93,49 @@ impl TtsManager {
                 godot_error!("TtsManager::synthesize called before setup");
 
                 PackedFloat32Array::new()
+            }
+        }
+    }
+}
+
+#[derive(GodotClass)]
+#[class(init, base=Node)]
+struct SttManager {
+    runner: Option<SttRunner>,
+}
+
+#[godot_api]
+impl SttManager {
+    #[func]
+    fn setup(&mut self) {
+        if self.runner.is_some() {
+            godot_error!("SttManager::setup called when already set up");
+            return;
+        }
+
+        let runner = SttRunner::new();
+
+        self.runner = Some(runner);
+        godot_print!("SttManager::setup complete");
+    }
+
+    #[func]
+    fn transcribe(&self, samples: PackedFloat32Array, sample_rate: f64) -> GString {
+        match &self.runner {
+            Some(r) => {
+                godot_print!("SttManager::transcribe called");
+
+                let whisper_sample_rate = 16000;
+
+                let samples =
+                    stt::resample(samples.to_vec(), sample_rate as usize, whisper_sample_rate);
+
+                r.transcribe(samples).into()
+            }
+            None => {
+                godot_error!("SttManager::transcribe called before setup");
+
+                "".into()
             }
         }
     }
