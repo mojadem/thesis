@@ -40,18 +40,31 @@ impl NlgManager {
     }
 
     #[func]
-    fn generate(&self, prompt: GString) -> GString {
+    fn start_generation(&self, prompt: GString) {
         let prompt = String::from(prompt);
 
         match &self.runner {
             Some(r) => {
-                godot_print!("NlgManager::generate called with prompt: {}", prompt);
+                godot_print!(
+                    "NlgManager::start_generation called with prompt: {}",
+                    prompt
+                );
 
-                r.generate(prompt.as_str()).into()
+                r.start_generation(prompt.to_string());
             }
             None => {
-                godot_error!("NlgManager::generate called before setup");
-                "".into()
+                godot_error!("NlgManager::start_generation called before setup");
+            }
+        }
+    }
+}
+
+#[godot_api]
+impl INode for NlgManager {
+    fn process(&mut self, delta: f64) {
+        if let Some(r) = &self.runner {
+            if let Some(response) = r.check_generation() {
+                godot_print!("generation finished: {}", response);
             }
         }
     }
