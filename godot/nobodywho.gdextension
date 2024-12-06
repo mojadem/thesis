@@ -1,0 +1,14 @@
+[configuration]
+entry_symbol = "gdext_rust_init"
+compatibility_minimum = 4.3
+reloadable = true
+
+[libraries]
+linux.debug.x86_64 =     "res://../nobodywho/nobodywho/target/debug/libnobodywho/nobodywho.so"
+linux.release.x86_64 =   "res://../nobodywho/nobodywho/target/release/libnobodywho/nobodywho.so"
+windows.debug.x86_64 =   "res://../nobodywho/nobodywho/target/debug/nobodywho/nobodywho.dll"
+windows.release.x86_64 = "res://../nobodywho/nobodywho/target/release/nobodywho/nobodywho.dll"
+macos.debug =            "res://../nobodywho/nobodywho/target/debug/libnobodywho/nobodywho.dylib"
+macos.release =          "res://../nobodywho/nobodywho/target/release/libnobodywho/nobodywho.dylib"
+macos.debug.arm64 =      "res://../nobodywho/nobodywho/target/debug/libnobodywho/nobodywho.dylib"
+macos.release.arm64 =    "res://../nobodywho/nobodywho/target/release/libnobodywho/nobodywho.dylib"
