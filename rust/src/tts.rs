@@ -15,12 +15,12 @@ pub struct TtsRunner {
 
 impl TtsRunner {
     // TODO: paramaterize path
-    pub fn new() -> Self {
+    pub fn new(model_path: &str) -> Self {
         init_ort_environment();
 
-        let model_path = Path::new("bin/en_US-hfc_male-medium.onnx.json");
-        let voice = piper_rs::from_config_path(model_path).unwrap();
-        let synth = SonataSpeechSynthesizer::new(voice).unwrap();
+        let model_path = Path::new(model_path);
+        let model = piper_rs::from_config_path(model_path).unwrap();
+        let synth = SonataSpeechSynthesizer::new(model).unwrap();
 
         Self { synth }
     }

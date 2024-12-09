@@ -32,10 +32,7 @@ pub struct SttRunner {
 }
 
 impl SttRunner {
-    // TODO: parameterize path
-    pub fn new() -> Self {
-        let model_path = "bin/whisper-tiny.bin";
-
+    pub fn new(model_path: &str) -> Self {
         let ctx = WhisperContext::new_with_params(model_path, WhisperContextParameters::default())
             .unwrap();
 

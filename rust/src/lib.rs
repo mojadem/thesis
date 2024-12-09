@@ -6,7 +6,7 @@ use nlg::NlgRunner;
 use stt::SttRunner;
 use tts::TtsRunner;
 
-use godot::prelude::*;
+use godot::{classes::ProjectSettings, prelude::*};
 
 struct ThesisExtension;
 
@@ -73,6 +73,9 @@ impl INode for NlgManager {
 #[derive(GodotClass)]
 #[class(init, base=Node)]
 struct TtsManager {
+    #[export(file = "*.onnx.json")]
+    model_path: GString,
+
     runner: Option<TtsRunner>,
 }
 
@@ -85,7 +88,12 @@ impl TtsManager {
             return;
         }
 
-        let runner = TtsRunner::new();
+        let project_settings = ProjectSettings::singleton();
+        let model_path: String = project_settings
+            .globalize_path(&self.model_path.clone())
+            .into();
+
+        let runner = TtsRunner::new(model_path.as_str());
 
         self.runner = Some(runner);
         godot_print!("TtsManager::setup complete");
@@ -114,6 +122,9 @@ impl TtsManager {
 #[derive(GodotClass)]
 #[class(init, base=Node)]
 struct SttManager {
+    #[export(file = "*.bin")]
+    model_path: GString,
+
     runner: Option<SttRunner>,
 }
 
@@ -126,7 +137,14 @@ impl SttManager {
             return;
         }
 
-        let runner = SttRunner::new();
+        godot_print!("{}", self.model_path);
+
+        let project_settings = ProjectSettings::singleton();
+        let model_path: String = project_settings
+            .globalize_path(&self.model_path.clone())
+            .into();
+
+        let runner = SttRunner::new(model_path.as_str());
 
         self.runner = Some(runner);
         godot_print!("SttManager::setup complete");
