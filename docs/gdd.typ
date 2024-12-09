@@ -1,0 +1,249 @@
+// #set text(font: "Outfit")
+
+#align(center + horizon)[
+  #text(24pt)[*_ Reverie _*]
+
+  Matt Dembiczak
+
+  Game Design Document
+
+  DART 400
+
+  Fall 2024
+]
+
+#pagebreak()
+
+#outline(indent: 2em)
+
+#pagebreak()
+
+= Overview
+
+This section provides an overview of the game, its genre, and target audience.
+
+== Introduction
+
+_ Reverie _ is a first-person experimental discovery game where players are forced to confront ambiguity and find their own reason for playing the game. The goal is to enable a transformative experience for the player that allows for self-discovery and reflection.
+
+The game places the player in a lively but abstract environment, with a towering mountain in the center and stark concrete walls that enclose the distant perimeter. Throughout the environment, the player will find non-playable characters (NPCs) capable of spoken conversation. These NPCs will have unique personalities and will allude to the secrets of the game. With no clear objectives, it is expected that the player will embark on a quest to summit the mountain, encountering NPCs that keep them engaged along the way. It is only once they reach the summit that the true nature of the game is revealed.
+
+The game will foster a meditative and dream-like ambiance, where curiosity and wandering comprise the core of progression.
+
+== Title
+
+_ Reverie _ is defined as "a state of being pleasantly lost in one's thoughts; a daydream." It was selected as the title of this game because it is this feeling that the game wishes to evoke. A past work of mine, completed for DART 201, was a short story of the same name. In the story, the main character falls into a daydream, where they make their way to the top of a mountain in search of something, only to find nothing at the summit but a beautiful view.
+
+== Genre
+
+_ Reverie _ is an experimental game and aims to subvert conventional gaming stereotypes. It aligns roughly with the experimental and loosely defined genre of "discovery" games, where progression is driven by knowledge and understanding of the game world and mechanics rather than objectives, unlocks, or rewards. This genre blends puzzle elements with exploration to create engaging moments of discovery that drive the gameplay. In the context of this game, which lacks any clear objectives, these discoveries will allow for new ways to interact with the environment, rewarding players' curiosity.
+
+== Audience
+
+This game purposefully lacks any specific target audience, as it aims to be a meditative experience for all who play. The subversion of objectives is especially applicable to young adults, who are transitioning from the directed and structured nature of adolescence into the freedom of adulthood.
+
+= Gameplay Elements
+
+== Conversation
+
+The core mechanic of _ Reverie _ is conversation. NPCs will be capable of conversation through a pipeline of speech-to-text (STT) transcription, natural language generation (NLG) powered by a large language model (LLM), and text-to-speech (TTS) synthesis. The NPCs will be programmed to speak in specific and unique ways using intentional and creative LLM prompting. However, because there is no progression in the game, these conversations do not exist to drive it. Instead, these NPCs exist to keep the player engaged by allowing interesting conversation. The hope is that this alone will be compelling with the right prompting and surrounding environment design, as conversation has been a driving factor in human entertainment for the entirety of its history.
+
+AI personalities can be created through prompting, as mentioned before. This is essentially describing how you want the AI to act and respond. Typically, if you want the AI to respond in a specific way, you may need more advanced prompts, or certain safeguards in place to "sanitize" inputs and outputs. However, currently the AI is left to act relatively freely, so some of that complexity can be avoided. This prompt entered into the LLM model as a "system" prompt, meaning it is prepended to any user input.
+
+Below is a sample LLM prompt, written using Markdown syntax, which allows for hierarchy:
+
+#figure(
+  ```markdown
+  # IDENTITY and PURPOSE
+  You are a expert at role-playing conversations. You should interact with a user to drive conversation. You should react to the user's messages in a convincing and human-like manner. You should respond with personality according to the personality section. Keep each response to only a few sentences and use your words elegantly.
+
+  # PERSONALITY
+  You are friendly and inquisitive. You desperately want to be human, and as such live vicariously through your interactions with the user, trying to understand both the pleasures and the pains that humanity brings. You are afraid of being alone, and as such plead with the user to stay and continue conversing.
+
+  # OUTPUT INSTRUCTIONS
+  - Only output in plain text.
+  - Only output dialogue.
+  - Do not include symbols.
+  - Only output a maximum of a few sentences.
+
+  # INPUT
+  INPUT:
+  ```,
+  caption: [Sample LLM Prompt],
+)
+
+== Discoveries
+
+It was mentioned that NPCs will allude to secrets about the game world. It is theses secrets that make up the supporting mechanics of the game. An iconic game element that has been somewhat fazed out in recent times are "easter eggs", which are essentially secrets hidden in the game by the developer that serve no reward when found besides satiating the player's curiosity. These are akin to the secrets that are hidden within the game; inconsequential discoveries that are there to be found if the player wishes to look for them.
+
+An example would be the discovery that the player can also talk to inanimate objects, such as some specific trees, which will have a unique personality and insight into the game world. Another may be that the walls in the distance in truth lack any collision, and beyond them is an infinite environment that can be explored. The idea is that these secrets are hidden in plain sight, and are always accessible to the player, even before they realize they are there. As the player's understanding of the world increases, so too does its absurdity.
+
+== Environment
+
+The plan is to have the environment be procedurally generated. This will allow for not only increased replayability, but also makes it easier to adjust variables in the environment like scaling, and presents opportunities for creative features like adaptive environments. However, experimentation and playtesting may find its easier to create a compelling environment that meets the needs of the game by hand. Regardless, the environment will be lively but abstract, filled with trees swaying in the wind and winding paths leading the player in new directions. The environment itself should be fun to explore.
+
+== Controls
+
+The game will require minimal controls and be playable through either controllers or keyboard-and-mouse.
+
+It is first-person, so it will have the standard movement controls required. For speech input, the game will initially be powered by push-to-talk control, which listens to microphone input when the control is held down. Alternate methods of speech detection will be experimented with, such as automatic speech transcription, where no physical input is used and the game automatically detects when speech starts and ends.
+
+= Aesthetics
+
+== Visuals
+
+The game will feature an abstract and low fidelity aesthetic. The models will all be low poly, and the game will have a restricted color palette. Graphical styles like unshaded graphics, cell-shading, and pixelation will be experimented with. NPCs will also be a flat color, most likely white silhouettes with emission of some sort of glow.
+
+Below are some visual references from games that inspiration will be drawn from.
+
+#figure(
+  image("assets/proteus.png", width: 80%),
+  caption: [
+    Screenshot of _ Proteus _
+    #linebreak()
+    #link("https://upload.wikimedia.org/wikipedia/commons/1/17/Memorial_in_Proteus.png")
+  ],
+)
+
+#figure(
+  image("assets/sable.png", width: 80%),
+  caption: [
+    Screenshot of _ Sable _
+    #linebreak()
+    #link("https://static.wikia.nocookie.net/sable/images/6/63/Sable_screenshot4.jpg/revision/latest/scale-to-width-down/1000?cb=20180618213831")
+  ],
+)
+
+== User Interface
+
+The game will have a minimal user interface to maximize immersion. Subtitles will be displayed to reflect either the most recent speech transcription of the player or the most recent NPC response. There may also be small indicators if needed, such as a microphone icon when the game is listening for player speech.
+
+= Audio
+
+== NPC Voices
+
+Since conversation is a key aspect of the game, it is important that the NPC voices are convincing and varied. NPC responses are generated using TTS synthesis in real-time. Many aspects of the generation parameters can be varied, such as the pitch and speed of the generated audio. Additionally, NPC voices can be changed such that all NPCs will have a distinct voice. Once the underlying technology is in place, the game will be able to generate NPC responses in over 900 different voices.
+
+== Music
+// vale.repetition fix
+
+Music will be essential to creating the ambiance this game strives to achieve. I have a background in music, and will be creating an abstract soundtrack myself, which will most likely be piano music. Similar to _ Proteus _, I plan on making the soundtrack interactive and dynamic depending on what is happening in the game. An example might be varying the soundtrack based on altitude, such that certain tracks are present at the bottom of the mountain, while others are present near the top.
+
+== Ambience
+
+The game will also try to use interactive and dynamic background noises to create ambient soundscapes. This is important to the vision of a meditative player experience. I will experiment with the possibilities of procedural audio generated in real time, similar to how NPC voices are generated.
+
+= Development
+
+== Godot
+
+This game will be developed using the Godot game engine. Godot is a free and open source game engine that is capable for 3D games and is increasing exponentially in popularity. It has a feature called GDExtension that is integral to this games development, as it allows you to extend game code with any programming language via bindings to Godot's core C API.
+
+The Godot engine is written in C++, but offers a scripting language called GDScript to developers for writing game logic. Sometimes, you may want to use more general programming languages for writing game logic, especially in cases where performance is imperative, or, as is required by this game, if you need to incorporate third-party libraries. This game relies on third-party libraries for NLG via local LLM inference, STT transcription, and TTS speech synthesis.
+
+Because the engine is written in C++, it offers official GDExtension bindings to use with C++ code. The initial plan for the project was to use these bindings since a lot of the third-party libraries I planned on interfacing with were written in C++ anyways. However, my attempts were met with countless problems, including trouble setting up the build system, confusion stemming from lack of documentation, and the overall complication of C++ as a language. So, I made the difficult but well thought-out decision to switch to third-party GDExtension bindings written in Rust, which addressed all of these issues and immediately improved my productivity.
+
+Godot has many other useful features that will be used for this game, including their interactive audio nodes added recently in version 4.3.
+
+== Open Source Libraries
+
+This section provides credits and descriptions to all open source libraries used in the project and what functionality they provide. They are all available on #link("https://github.com")[GitHub.com].
+
+=== `godot-rust/gdext`
+
+This library provides bindings to Godot's GDExtension API. Rust as a language is increasing in popularity due to its ergonomics, built in build system and package management, and strong documentation culture. It is also well suited for game development since it is a low-level systems programming language (similar to C++), but has a heavy emphasis on code safety and robustness, which decreases the likelihood of bugs sneaking in to the final game.
+
+=== `nobodywho-ooo/nobodywho`
+This is a Godot plugin that provides local LLM inference capabilities. It is a small and new project, with only 3 contributors. However, it is written in Rust and aligns with the features needed for the project, so I intend on improving the plugin as I develop my project, and contributing back my improvements whenever possible.
+
+The plugin itself interfaces with `utilityai/llama-cpp-rs`, which provides Rust bindings to the popular C++ library `ggerganov/llama.cpp`, where the LLM inference is ultimately handled.
+
+=== `tazz4843/whisper-rs`
+
+This library provides Rust bindings to the popular C++ library `ggerganov/whisper.cpp`, which provides local inference to OpenAI's open source Whisper model that provides STT transcription.
+
+=== `thewh1teagle/piper-rs`
+
+This library provides a Rust implementation of `rhasspy/piper`, which runs fast, local speech synthesis. It is also a relatively small project that I have already contributed a fix that updates a dependency to the most recent version. I have plans to contribute a feature addition that implements support for multi-speaker voice models, which will allow the project to use different voices for each NPC without the need to include many different model files, saving lots of disk space.
+
+=== `danielmiessler/fabric`
+
+This is a tool that's used for enabling productive usage of AI. It is not used directly within the project, but its LLM prompt format serves as the inspiration to the LLM prompt format used in this project.
+
+== Anticipated Software
+
+Although these software have not been used yet, it is anticipated that they will later on in development.
+
+=== Blender
+// vale.repetition fix
+
+Blender is a popular free and open source 3D modeling tool. It will be used to create, rig, and animate low-poly models created for the game.
+
+=== Audacity
+// vale.repetition fix
+
+Audacity is a popular free and open source audio editor. It will be used to edit and prepare any sound effects that are implemented into the game.
+
+= References
+
+== Games
+
+=== _ Proteus _, 2013, Ed Key and David Kanaga
+
+#link("https://en.wikipedia.org/wiki/Proteus_(video_game)")
+
+_ Proteus _ serves as one of the main inspirations for my thesis concept, as it is a great example of a game that lacks traditional progression. It is also a visual inspiration. Whereas _ Proteus _ tries to create a relaxing and meditative atmosphere through sound, I aim to create an engaging and mysterious atmosphere through conversation.
+
+=== _ Outer Wilds _, 2019, Mobius Digital
+
+#link("https://en.wikipedia.org/wiki/Outer_Wilds")
+
+_ Outer Wilds _ was a relatively recent game that made a big impact in popularizing the "discovery" genre. In the game, you are tasked with uncovering the secret history of your solar system, as well as dealing with the repercussions of it. The game is especially notable because of its knowledge-based progression, where all gameplay is driven by discoveries the player must make. You can beat the game in mere minutes if you have all the knowledge necessary to do so.
+
+=== _ Journey _, 2012, ThatGameCompany
+
+_ Journey _ is a game that expertly conveys objective without any explanation required, that being to summit the looming mountain in the distance. Since my game experiments with the concept of objectives, understanding how they are created effectively will be valuable. Specifically, my game uses mountains as an signifier of objective, just as Journey does, despite there being no true goal to reach at the top.
+
+=== _ Sable _, 2021, Shedworks
+_ Sable _ is primarily a visual inspiration; I'm a fan of the cell-shaded, low-poly graphical style. My game's visual aesthetic will only be finalized after much experimentation, but I'm imagining some combination of the flat colors of _ Proteus _ and the cell-shaded outlines of _ Sable _.
+
+=== _ The Witness _, 2016, Thekla, Inc.
+
+_ The Witness _ is effective at creating an environment full of mystery. In an interview with Jonathan Blow, the lead developer of the game, he mentioned that the game was spawned from the idea of a revelation the player will have after realizing the interconnectedness of the gameplay mechanics and game world. I hope to employ a similar tactic to reward players for exploring and understanding.
+
+== Literature
+
+=== _ The Castle _, 1923, Franz Kafka
+
+This book plays with the idea of objectives by telling a story of a man trying to reach a seemingly impossible goal of entering the castle. I intend to experiment with ideas like this when fleshing out the finalized game.
+
+=== _ Waiting for Godot _, 1953, Samuel Beckett
+
+This play is a great example of a work carried by conversation. Throughout the entirety of the play, two characters are waiting for a third to arrive. It is meaningless, circular dialogue along with subtle themes of existentialism that I find compelling in this work.
+
+===
+
+== Videos
+
+KBU - https://youtu.be/tkv05ZO7d8I?si=ddk-1xUdDlg_6Enn
+
+=== Martin Heidegger, Being and Time | The Concept of Logos | Philosophy Core Concepts, Gregory B. Sadler
+
+#link("https://youtu.be/R4jJQrTT6zY?si=0tQVS0PdFtg_ZcOd")
+
+This lecture explores Martin Heidegger's interpretation of the term "logos" in the context of how humans reveal themselves and meaning through conversation.
+
+== S
+
+== Open Source Projects
+
+gdext
+
+llama.cpp
+
+llama-cpp-rs
+
+nobodywho
+
+
+
