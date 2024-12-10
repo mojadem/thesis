@@ -1,0 +1,54 @@
+[gd_scene load_steps=7 format=3 uid="uid://ek62lt6pp0sx"]
+
+[ext_resource type="Script" path="res://test_scene.gd" id="1_r7bqo"]
+[ext_resource type="PackedScene" uid="uid://ca6whqv4vy0m0" path="res://components/nobody_who_prompt_chat.tscn" id="2_np4tp"]
+[ext_resource type="PackedScene" uid="uid://c52btfrd8ossq" path="res://components/audio_recorder.tscn" id="2_phkxj"]
+[ext_resource type="PackedScene" uid="uid://b14mi05vxq73j" path="res://components/audio_buffer_player.tscn" id="4_l6lhc"]
+
+[sub_resource type="NobodyWhoSampler" id="NobodyWhoSampler_cwlfo"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_x75op"]
+font_size = 24
+
+[node name="TestScene" type="Node2D"]
+script = ExtResource("1_r7bqo")
+
+[node name="NobodyWho" type="Node" parent="."]
+
+[node name="NobodyWhoModel" type="NobodyWhoModel" parent="NobodyWho"]
+model_path = "res://bin/Llama-3.1-Hawkish-8B-Q4_K_M.gguf"
+
+[node name="NobodyWhoPromptChat" parent="NobodyWho" node_paths=PackedStringArray("model_node") instance=ExtResource("2_np4tp")]
+model_node = NodePath("../NobodyWhoModel")
+sampler = SubResource("NobodyWhoSampler_cwlfo")
+prompt_file = "res://prompts/haiku.md"
+
+[node name="Managers" type="Node" parent="."]
+
+[node name="TtsManager" type="TtsManager" parent="Managers"]
+model_path = "res://bin/en_US-joe-medium.onnx.json"
+
+[node name="SttManager" type="SttManager" parent="Managers"]
+model_path = "res://bin/whisper-tiny.bin"
+
+[node name="AudioBufferPlayer" parent="." instance=ExtResource("4_l6lhc")]
+
+[node name="AudioRecorder" parent="." instance=ExtResource("2_phkxj")]
+
+[node name="Control" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Control"]
+layout_mode = 0
+offset_right = 1151.0
+offset_bottom = 636.0
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 2
+
+[node name="Label" type="Label" parent="Control/ScrollContainer"]
+custom_minimum_size = Vector2(1000, 0)
+layout_mode = 2
+text = "Reverie Demo"
+label_settings = SubResource("LabelSettings_x75op")
+autowrap_mode = 2

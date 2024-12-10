@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://ca6whqv4vy0m0"]
+
+[ext_resource type="Script" path="res://components/nobody_who_prompt_chat.gd" id="1_ltii0"]
+
+[node name="NobodyWhoPromptChat" type="NobodyWhoPromptChat"]
+script = ExtResource("1_ltii0")
