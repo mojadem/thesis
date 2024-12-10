@@ -24,7 +24,7 @@ This section provides an overview of the game, its genre, and target audience.
 
 == Introduction
 
-_ Reverie _ is a first-person experimental discovery game where players are forced to confront ambiguity and find their own reason for playing the game. The goal is to enable a transformative experience for the player that allows for self-discovery and reflection.
+_ Reverie _ is a first-person 3D experimental discovery game where players are forced to confront ambiguity in the absence of clear objectives. The goal is to enable a transformative experience for the player that allows for self-discovery and reflection.
 
 The game places the player in a lively but abstract environment, with a towering mountain in the center and stark concrete walls that enclose the distant perimeter. Throughout the environment, the player will find non-playable characters (NPCs) capable of spoken conversation. These NPCs will have unique personalities and will allude to the secrets of the game. With no clear objectives, it is expected that the player will embark on a quest to summit the mountain, encountering NPCs that keep them engaged along the way. It is only once they reach the summit that the true nature of the game is revealed.
 
@@ -100,17 +100,20 @@ Below are some visual references from games that inspiration will be drawn from.
   image("assets/proteus.png", width: 80%),
   caption: [
     Screenshot of _ Proteus _
-    #linebreak()
-    #link("https://upload.wikimedia.org/wikipedia/commons/1/17/Memorial_in_Proteus.png")
   ],
 )
 
 #figure(
-  image("assets/sable.png", width: 80%),
+  image("assets/sable.jpg", width: 80%),
   caption: [
     Screenshot of _ Sable _
-    #linebreak()
-    #link("https://static.wikia.nocookie.net/sable/images/6/63/Sable_screenshot4.jpg/revision/latest/scale-to-width-down/1000?cb=20180618213831")
+  ],
+)
+
+#figure(
+  image("assets/chants-of-sennaar.jpg", width: 80%),
+  caption: [
+    Screenshot of _ Chants of Sennaar _
   ],
 )
 
@@ -170,6 +173,9 @@ This library provides a Rust implementation of `rhasspy/piper`, which runs fast,
 
 This is a tool that's used for enabling productive usage of AI. It is not used directly within the project, but its LLM prompt format serves as the inspiration to the LLM prompt format used in this project.
 
+=== `Llama-3.2-3B-Instruct`
+This is the LLM currently used for the project. It is an open-source and free to use LLM created by Meta, with modifications made so that it can be run locally. It is a 3B model, which means it is trained on 3 billion parameters. This is relatively small for an LLM, and so the LLM runs very fast. I am also experimenting with alternative models, including larger LLMs (up to 8B), as well as LLMs that fine tuned versions of base models
+
 == Anticipated Software
 
 Although these software have not been used yet, it is anticipated that they will later on in development.
@@ -221,29 +227,29 @@ This book plays with the idea of objectives by telling a story of a man trying t
 
 This play is a great example of a work carried by conversation. Throughout the entirety of the play, two characters are waiting for a third to arrive. It is meaningless, circular dialogue along with subtle themes of existentialism that I find compelling in this work.
 
-===
+== Images
+
+- Figure 1: #link("https://upload.wikimedia.org/wikipedia/commons/1/17/Memorial_in_Proteus.png")
+
+- Figure 2: #link("https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/757310/ss_dbe1b07f58393b56c20e9ac031442e1e161fa989.jpg")
+
+- Figure 3: #link("https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1931770/ss_0c7b55a542bab74ccb3bbab18346c0f68296ebf4.jpg")
 
 == Videos
 
-KBU - https://youtu.be/tkv05ZO7d8I?si=ddk-1xUdDlg_6Enn
+- Knowledge Based Games, and Why You Should Play Them - #link("https://youtu.be/tkv05ZO7d8I?si=ddk-1xUdDlg_6Enn")
 
-=== Martin Heidegger, Being and Time | The Concept of Logos | Philosophy Core Concepts, Gregory B. Sadler
-
-#link("https://youtu.be/R4jJQrTT6zY?si=0tQVS0PdFtg_ZcOd")
-
-This lecture explores Martin Heidegger's interpretation of the term "logos" in the context of how humans reveal themselves and meaning through conversation.
-
-== S
+- Martin Heidegger, Being and Time | The Concept of Logos | Philosophy Core Concepts, Gregory B. Sadler - #link("https://youtu.be/R4jJQrTT6zY")
 
 == Open Source Projects
 
-gdext
-
-llama.cpp
-
-llama-cpp-rs
-
-nobodywho
-
-
-
+- `godot-rust/gdext` - #link("https://github.com/godot-rust/gdext")
+- `nobodywho-ooo/nobodywho` - #link("https://github.com/nobodywho-ooo/nobodywho")
+- `utilityai/llama-cpp-rs` - #link("https://github.com/utilityai/llama-cpp-rs")
+- `ggerganov/llama.cpp` - #link("https://github.com/ggerganov/llama.cpp")
+- `tazz4843/whisper-rs` - #link("https://github.com/tazz4843/whisper-rs")
+- `ggerganov/whisper.cpp` - #link("https://github.com/ggerganov/whisper.cpp")
+- `thewh1teagle/piper-rs` - #link("https://github.com/thewh1teagle/piper-rs")
+- `rhasspy/piper` - #link("https://github.com/rhasspy/piper")
+- `danielmiessler/fabric` - #link("https://github.com/danielmiessler/fabric")
+- `LLama-3.2-3B` - #link("https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF")
