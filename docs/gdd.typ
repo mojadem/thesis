@@ -1,7 +1,7 @@
-// #set text(font: "Outfit")
+#set text(font: "Outfit")
 
 #align(center + horizon)[
-  #text(24pt)[*_ Reverie _*]
+  #text(24pt)[* REVERIE *]
 
   Matt Dembiczak
 
@@ -212,6 +212,9 @@ _ Journey _ is a game that expertly conveys objective without any explanation re
 
 === _ Sable _, 2021, Shedworks
 _ Sable _ is primarily a visual inspiration; I'm a fan of the cell-shaded, low-poly graphical style. My game's visual aesthetic will only be finalized after much experimentation, but I'm imagining some combination of the flat colors of _ Proteus _ and the cell-shaded outlines of _ Sable _.
+
+=== _ Chants of Sennaar _, 2023, Rundisc
+_ Chants of Sennaar _ is another visual inspiration with a similar cell-shaded style as _ Sable _. It is also a great example of a successful discovery game, as it uses the player's understanding of different races' languages to drive progression.
 
 === _ The Witness _, 2016, Thekla, Inc.
 
