@@ -1,8 +1,6 @@
-mod nlg;
 mod stt;
 mod tts;
 
-use nlg::NlgRunner;
 use stt::SttRunner;
 use tts::TtsRunner;
 
@@ -12,63 +10,6 @@ struct ThesisExtension;
 
 #[gdextension]
 unsafe impl ExtensionLibrary for ThesisExtension {}
-
-#[derive(GodotClass)]
-#[class(init, base=Node)]
-struct NlgManager {
-    runner: Option<NlgRunner>,
-}
-
-#[godot_api]
-impl NlgManager {
-    #[func]
-    fn setup(&mut self) {
-        if self.runner.is_some() {
-            godot_error!("NlgManager::setup called when already set up");
-            return;
-        }
-
-        let result = NlgRunner::new();
-
-        match result {
-            Ok(runner) => {
-                self.runner = Some(runner);
-                godot_print!("NlgManager::setup complete");
-            }
-            Err(err) => godot_print!("NlgManager::setup error: {}", err),
-        }
-    }
-
-    #[func]
-    fn start_generation(&self, prompt: GString) {
-        let prompt = String::from(prompt);
-
-        match &self.runner {
-            Some(r) => {
-                godot_print!(
-                    "NlgManager::start_generation called with prompt: {}",
-                    prompt
-                );
-
-                r.start_generation(prompt.to_string());
-            }
-            None => {
-                godot_error!("NlgManager::start_generation called before setup");
-            }
-        }
-    }
-}
-
-#[godot_api]
-impl INode for NlgManager {
-    fn process(&mut self, delta: f64) {
-        if let Some(r) = &self.runner {
-            if let Some(response) = r.check_generation() {
-                godot_print!("generation finished: {}", response);
-            }
-        }
-    }
-}
 
 #[derive(GodotClass)]
 #[class(init, base=Node)]
