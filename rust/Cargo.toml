@@ -13,7 +13,7 @@ godot = "0.2.0"
 indexmap = "2.6.0"
 mistralrs = { git = "https://github.com/EricLBuehler/mistral.rs.git", tag = "v0.3.2", version = "0.3.2" }
 ort = "2.0.0-rc.9"
-piper-rs = { git = "https://github.com/mojadem/piper-rs.git" }
+piper-rs = "0.1.4"
 rubato = "0.16.1"
 tokio = "1.41.1"
 whisper-rs = "0.13.2"

@@ -906,8 +906,9 @@ dependencies = [
 
 [[package]]
 name = "espeak-rs"
-version = "0.1.1"
-source = "git+https://github.com/mojadem/piper-rs.git#2076cd2aa176e0edfa724cccf6cb1a1a1753006c"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3f832411c00259dd5223004f38e0c42d0a336e2a4ea7a06a360f2f81200d07a2"
 dependencies = [
  "espeak-rs-sys",
  "ffi-support",
@@ -917,8 +918,9 @@ dependencies = [
 
 [[package]]
 name = "espeak-rs-sys"
-version = "0.1.1"
-source = "git+https://github.com/mojadem/piper-rs.git#2076cd2aa176e0edfa724cccf6cb1a1a1753006c"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "df2d3934b1c1be617cc6c7df3ec2b833949cd33db8f5c879d133e4c34477d110"
 dependencies = [
  "bindgen 0.69.5",
  "cmake",
@@ -2687,8 +2689,9 @@ checksum = "8b870d8c151b6f2fb93e84a13146138f05d02ed11c7e7c54f8826aaaf7c9f184"
 
 [[package]]
 name = "piper-rs"
-version = "0.1.1"
-source = "git+https://github.com/mojadem/piper-rs.git#2076cd2aa176e0edfa724cccf6cb1a1a1753006c"
+version = "0.1.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "67590279162b7082c31d93053c0fe2e08d3371f41aa90f95c1c4a03b07434f81"
 dependencies = [
  "espeak-rs",
  "flume",
@@ -3485,8 +3488,9 @@ dependencies = [
 
 [[package]]
 name = "sonic-rs-sys"
-version = "0.1.1"
-source = "git+https://github.com/mojadem/piper-rs.git#2076cd2aa176e0edfa724cccf6cb1a1a1753006c"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "12b1b3282cbeb7397c1e67d37109dc14b3963ed78f81a899a651964208c2c178"
 dependencies = [
  "bindgen 0.59.2",
  "cc",

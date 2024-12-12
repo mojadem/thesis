@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use piper_rs::synth::SonataSpeechSynthesizer;
+use piper_rs::synth::PiperSpeechSynthesizer;
 
 fn init_ort_environment() {
     ort::init()
@@ -10,7 +10,7 @@ fn init_ort_environment() {
 }
 
 pub struct TtsRunner {
-    synth: SonataSpeechSynthesizer,
+    synth: PiperSpeechSynthesizer,
 }
 
 impl TtsRunner {
@@ -20,7 +20,7 @@ impl TtsRunner {
 
         let model_path = Path::new(model_path);
         let model = piper_rs::from_config_path(model_path).unwrap();
-        let synth = SonataSpeechSynthesizer::new(model).unwrap();
+        let synth = PiperSpeechSynthesizer::new(model).unwrap();
 
         Self { synth }
     }
