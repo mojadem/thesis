@@ -1,4 +1,4 @@
-#set text(font: "Outfit")
+#set text(font: "Jost")
 
 #align(center + horizon)[
   #text(24pt)[*REVERIE*]
