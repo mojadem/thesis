@@ -16,6 +16,8 @@ unsafe impl ExtensionLibrary for ThesisExtension {}
 struct TtsManager {
     #[export(file = "*.onnx.json")]
     model_path: GString,
+    #[export]
+    speaker_id: i64,
 
     runner: Option<TtsRunner>,
 }
@@ -34,7 +36,7 @@ impl TtsManager {
             .globalize_path(&self.model_path.clone())
             .into();
 
-        let runner = TtsRunner::new(model_path.as_str());
+        let runner = TtsRunner::new(model_path.as_str(), self.speaker_id);
 
         self.runner = Some(runner);
         godot_print!("TtsManager::setup complete");

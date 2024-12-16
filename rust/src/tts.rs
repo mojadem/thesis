@@ -15,11 +15,12 @@ pub struct TtsRunner {
 
 impl TtsRunner {
     // TODO: paramaterize path
-    pub fn new(model_path: &str) -> Self {
+    pub fn new(model_path: &str, speaker_id: i64) -> Self {
         init_ort_environment();
 
         let model_path = Path::new(model_path);
         let model = piper_rs::from_config_path(model_path).unwrap();
+        model.set_speaker(speaker_id);
         let synth = PiperSpeechSynthesizer::new(model).unwrap();
 
         Self { synth }
