@@ -7,9 +7,9 @@
 
   Game Design Document
 
-  DART 400
+  DART 400 & 401
 
-  Fall 2024
+  Fall 2024 - Spring 2025
 ]
 
 #pagebreak()
