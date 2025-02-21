@@ -1,4 +1,5 @@
 mod core;
+mod map;
 mod stt;
 mod tts;
 
