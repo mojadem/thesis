@@ -1,10 +1,7 @@
-use std::borrow::{Borrow, BorrowMut};
-use std::collections::{HashMap, HashSet, VecDeque};
-use std::ops::Deref;
+use std::collections::{HashSet, VecDeque};
 
 use fast_poisson::Poisson2D;
-use godot::global::godot_print;
-use spade::handles::{DirectedEdgeHandle, FixedVertexHandle, UndirectedEdgeHandle, VertexHandle};
+use spade::handles::FixedVertexHandle;
 use spade::{DelaunayTriangulation, HasPosition};
 use spade::{Point2, Triangulation};
 
@@ -20,20 +17,6 @@ struct MapVertex {
     distance_to_peak: usize,
 }
 
-impl MapVertex {
-    fn get_height(&self) -> f32 {
-        return -25.0 * self.distance_to_peak as f32;
-    }
-
-    pub fn position(&self) -> Point3 {
-        Point3 {
-            x: self.position.x,
-            y: self.get_height(),
-            z: self.position.y,
-        }
-    }
-}
-
 impl HasPosition for MapVertex {
     type Scalar = f32;
 
@@ -45,21 +28,18 @@ impl HasPosition for MapVertex {
 pub struct Map {
     triangulation: DelaunayTriangulation<MapVertex>,
     size: f32,
+    height: f32,
+    base_distance: usize,
 }
 
 impl Map {
-    // TODO: find some correlation between these variables, as map_size is assumed
-    // to be divisible by poisson_radius
-    //
-    // default vals: map_size = 500, poisson_radius=25, poisson_padding=20
-    pub fn new(size: f32, poisson_radius: f32, poisson_padding: f32) -> Self {
+    pub fn new(size: f32, radius: f32, height: f32, base_distance: usize) -> Self {
+        // we pad the poisson area with poisson_radius so that the boundary points
+        // added later will be a reasonable distance from the poisson area
         let poisson_points: Vec<Point2<f32>> = Poisson2D::new()
-            .with_dimensions(
-                [size - poisson_padding * 2.0, size - poisson_padding * 2.0],
-                poisson_radius,
-            )
+            .with_dimensions([size - radius * 2.0, size - radius * 2.0], radius)
             .iter()
-            .map(|[x, y]| Point2::new(x + poisson_padding, y + poisson_padding))
+            .map(|[x, y]| Point2::new(x + radius, y + radius))
             .collect();
 
         // add points along bounding box as anchor points for the triangulation
@@ -70,14 +50,14 @@ impl Map {
         boundary_points.push(Point2::new(size, 0.0));
         boundary_points.push(Point2::new(size, size));
 
-        let npoints_on_edge = (size / poisson_radius) as i32;
+        let npoints_on_edge = (size / radius) as i32;
         for i in 1..npoints_on_edge {
             let i = i as f32;
 
-            boundary_points.push(Point2::new(i * poisson_radius, 0.0));
-            boundary_points.push(Point2::new(0.0, i * poisson_radius));
-            boundary_points.push(Point2::new(i * poisson_radius, size));
-            boundary_points.push(Point2::new(size, i * poisson_radius));
+            boundary_points.push(Point2::new(i * radius, 0.0));
+            boundary_points.push(Point2::new(0.0, i * radius));
+            boundary_points.push(Point2::new(i * radius, size));
+            boundary_points.push(Point2::new(size, i * radius));
         }
 
         let points = [boundary_points, poisson_points]
@@ -94,20 +74,16 @@ impl Map {
         let mut map = Self {
             triangulation,
             size,
+            height,
+            base_distance,
         };
 
-        map.assign_heights();
+        map.assign_distances();
 
         map
     }
 
-    fn get_peak(&self) -> VertexHandle<MapVertex> {
-        let midpoint = Point2::new(self.size / 2.0, self.size / 2.0);
-
-        self.triangulation.nearest_neighbor(midpoint).unwrap()
-    }
-
-    fn assign_heights(&mut self) {
+    fn assign_distances(&mut self) {
         let mut visited = HashSet::new();
         let mut deque = VecDeque::new();
 
@@ -133,23 +109,37 @@ impl Map {
                 let v_mut = self.triangulation.vertex_data_mut(v);
                 v_mut.distance_to_peak = cur_distance + 1;
 
-                godot_print!("pushing vertex {:?}", v_mut.distance_to_peak);
                 deque.push_back(v);
             }
+        }
+    }
+
+    fn get_vertex_height(&self, vertex: &MapVertex) -> f32 {
+        f32::max(
+            0.0,
+            self.height - self.height * vertex.distance_to_peak as f32 / self.base_distance as f32,
+        )
+    }
+
+    fn get_vertex_position(&self, vertex: &MapVertex) -> Point3 {
+        Point3 {
+            x: vertex.position.x,
+            y: self.get_vertex_height(vertex),
+            z: vertex.position.y,
         }
     }
 
     pub fn get_vertices(&self) -> Vec<Point3> {
         self.triangulation
             .vertices()
-            .map(|v| v.data().position())
+            .map(|v| self.get_vertex_position(v.data()))
             .collect()
     }
 
     pub fn get_mesh_vertices(&self) -> Vec<Point3> {
         self.triangulation
             .inner_faces()
-            .flat_map(|f| f.vertices().map(|v| v.data().position()))
+            .flat_map(|f| f.vertices().map(|v| self.get_vertex_position(v.data())))
             .collect()
     }
 }

@@ -3,7 +3,7 @@ mod map;
 mod stt;
 mod tts;
 
-use godot::{classes::ProjectSettings, prelude::*};
+use godot::prelude::*;
 
 struct ThesisExtension;
 
