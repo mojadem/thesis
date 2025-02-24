@@ -1,29 +1,39 @@
 use crate::core::map::{Map as MapCore, Point3};
 use godot::{
-    classes::{mesh::PrimitiveType, IMeshInstance3D, MeshInstance3D, SurfaceTool},
+    classes::{
+        mesh::PrimitiveType, CollisionShape3D, IMeshInstance3D, MeshInstance3D, SurfaceTool,
+    },
     obj::WithBaseField,
     prelude::*,
 };
 
 #[derive(GodotClass)]
-#[class(tool, base=MeshInstance3D)]
+#[class(init, tool, base=MeshInstance3D)]
 struct Map {
     #[export]
     #[var(get, set = set_size)]
+    #[init(val = 500.0)]
     size: f32,
 
     #[export]
     #[var(get, set = set_radius)]
+    #[init(val = 25.0)]
     radius: f32,
 
     #[export]
     #[var(get, set = set_height)]
+    #[init(val = 100.0)]
     height: f32,
 
     #[export]
     #[var(get, set = set_base_distance)]
+    #[init(val = 5)]
     base_distance: i32,
 
+    #[init(node = "StaticBody3D/CollisionShape3D")]
+    collision_shape: OnReady<Gd<CollisionShape3D>>,
+
+    #[init(val = (MapCore::new(500.0, 25.0, 100.0, 5)))]
     map: MapCore,
 
     base: Base<MeshInstance3D>,
@@ -31,17 +41,6 @@ struct Map {
 
 #[godot_api]
 impl IMeshInstance3D for Map {
-    fn init(base: Base<MeshInstance3D>) -> Self {
-        Self {
-            size: 500.0,
-            radius: 25.0,
-            height: 500.0,
-            base_distance: 5,
-            map: MapCore::new(500.0, 25.0, 500.0, 5),
-            base,
-        }
-    }
-
     fn ready(&mut self) {
         self.update_mesh();
     }
@@ -103,7 +102,10 @@ impl Map {
         st.generate_normals();
 
         let mesh = st.commit().unwrap();
+        let trimesh = mesh.create_trimesh_shape().unwrap();
+
         self.base_mut().set_mesh(&mesh);
+        self.collision_shape.set_shape(&trimesh);
     }
 
     #[func]
