@@ -20,12 +20,12 @@ func update() -> void:
 		return
 
 	property_path = NodePath(target_property).get_as_property_path()
-	res = target_node.get_indexed(property_path)
 
 
 func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_EDITOR_PRE_SAVE:
+			res = target_node.get_indexed(property_path)
 			target_node.set_indexed(property_path, null)
 		NOTIFICATION_EDITOR_POST_SAVE:
 			target_node.set_indexed(property_path, res)
