@@ -1,0 +1,22 @@
+[gd_scene load_steps=5 format=3 uid="uid://chx28tf2fk5m"]
+
+[ext_resource type="PackedScene" uid="uid://b14mi05vxq73j" path="res://components/audio_buffer_player/audio_buffer_player.tscn" id="1_bslwi"]
+[ext_resource type="Script" path="res://components/npc/npc.gd" id="1_yce4u"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_1vc85"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_vg4dq"]
+
+[node name="NPC" type="CharacterBody3D"]
+script = ExtResource("1_yce4u")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("CapsuleMesh_1vc85")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("CapsuleShape3D_vg4dq")
+
+[node name="AudioBufferPlayer" parent="." instance=ExtResource("1_bslwi")]
+
+[node name="TtsManager" type="TtsManager" parent="."]
+model_path = "res://bin/en_US-libritts_r-medium.onnx.json"
