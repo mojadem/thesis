@@ -5,7 +5,7 @@
 [sub_resource type="AudioStreamGenerator" id="AudioStreamGenerator_00bfc"]
 mix_rate = 22050.0
 
-[node name="AudioBufferPlayer" type="AudioStreamPlayer"]
+[node name="AudioBufferPlayer" type="AudioStreamPlayer3D"]
 stream = SubResource("AudioStreamGenerator_00bfc")
 autoplay = true
 script = ExtResource("1_3e8at")

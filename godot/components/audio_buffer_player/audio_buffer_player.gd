@@ -1,4 +1,4 @@
-class_name AudioBufferPlayer extends AudioStreamPlayer
+class_name AudioBufferPlayer extends AudioStreamPlayer3D
 
 var cur_frame := 0
 
