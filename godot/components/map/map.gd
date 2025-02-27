@@ -1,19 +1,29 @@
 @tool
-extends MeshInstance3D
+extends Node3D
 
-@onready var collision_shape: CollisionShape3D = $StaticBody3D/CollisionShape3D
-@onready var sphere: MeshInstance3D = $MeshInstance3D
+@onready var map_origin: Node3D = %MapOrigin
+@onready var collision_shape: CollisionShape3D = %CollisionShape3D
+@onready var mesh_instance: MeshInstance3D = %MeshInstance3D
 
-@export var params: MapParams = null:
+@export var params: MapParams:
 	set(new_params):
+		if not is_node_ready():
+			await ready
+
 		params = new_params
 		if not params:
 			return
+
+		map_origin.position = Vector3(-params.size / 2, 0, -params.size / 2)
 
 		update_mesh()
 		params.changed.connect(update_mesh)
 
 var map: Map
+
+
+func _ready() -> void:
+	params = MapParams.new()
 
 
 func update_mesh() -> void:
@@ -27,11 +37,8 @@ func update_mesh() -> void:
 
 	st.generate_normals()
 
-	mesh = st.commit()
-
+	var mesh := st.commit()
 	var shape := mesh.create_trimesh_shape()
+
+	mesh_instance.mesh = mesh
 	collision_shape.shape = shape
-
-
-func _process(_delta: float) -> void:
-	sphere.position.y = map.get_height(Vector2(sphere.position.x, sphere.position.z))

@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://l01k8666w1ou" path="res://components/dont_embed_resource/dont_embed_resource.tscn" id="1_h6jtl"]
 [ext_resource type="Script" path="res://components/map/map.gd" id="1_r1oid"]
 
-[sub_resource type="MapParams" id="MapParams_sqgko"]
+[sub_resource type="MapParams" id="MapParams_dpg2c"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bagj3"]
 albedo_color = Color(1, 0, 0, 1)
@@ -13,22 +13,31 @@ material = SubResource("StandardMaterial3D_bagj3")
 radius = 2.5
 height = 5.0
 
-[node name="Map" type="MeshInstance3D"]
+[node name="Map" type="Node3D"]
 script = ExtResource("1_r1oid")
-params = SubResource("MapParams_sqgko")
+params = SubResource("MapParams_dpg2c")
 
-[node name="StaticBody3D" type="StaticBody3D" parent="."]
+[node name="MapOrigin" type="Node3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -250, 0, -250)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MapOrigin"]
+unique_name_in_owner = true
+skeleton = NodePath("../..")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="MapOrigin"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MapOrigin/StaticBody3D"]
+unique_name_in_owner = true
 
 [node name="DontEmbedResourceMesh" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
-target_node = NodePath("..")
+target_node = NodePath("../MapOrigin/MeshInstance3D")
 target_property = "mesh"
 
 [node name="DontEmbedResourceCollision" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
-target_node = NodePath("../StaticBody3D/CollisionShape3D")
+target_node = NodePath("../MapOrigin/StaticBody3D/CollisionShape3D")
 target_property = "shape"
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, -0.389768, 150)
+[node name="Sphere" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 23.8696, 150)
 mesh = SubResource("SphereMesh_md7aw")
