@@ -4,11 +4,11 @@ compatibility_minimum = 4.3
 reloadable = true
 
 [libraries]
-linux.debug.x86_64 =     "res://../nobodywho/nobodywho/target/debug/libnobodywho.so"
-linux.release.x86_64 =   "res://../nobodywho/nobodywho/target/release/libnobodywho.so"
-windows.debug.x86_64 =   "res://../nobodywho/nobodywho/target/debug/nobodywho.dll"
-windows.release.x86_64 = "res://../nobodywho/nobodywho/target/release/nobodywho.dll"
-macos.debug =            "res://../nobodywho/nobodywho/target/debug/libnobodywho.dylib"
-macos.release =          "res://../nobodywho/nobodywho/target/release/libnobodywho.dylib"
-macos.debug.arm64 =      "res://../nobodywho/nobodywho/target/debug/libnobodywho.dylib"
-macos.release.arm64 =    "res://../nobodywho/nobodywho/target/release/libnobodywho.dylib"
+linux.debug.x86_64 =     "res://../nobodywho/nobodywho/target/debug/libnobodywho_godot.so"
+linux.release.x86_64 =   "res://../nobodywho/nobodywho/target/release/libnobodywho_godot.so"
+windows.debug.x86_64 =   "res://../nobodywho/nobodywho/target/debug/nobodywho_godot.dll"
+windows.release.x86_64 = "res://../nobodywho/nobodywho/target/release/nobodywho_godot.dll"
+macos.debug =            "res://../nobodywho/nobodywho/target/debug/libnobodywho_godot.dylib"
+macos.release =          "res://../nobodywho/nobodywho/target/release/libnobodywho_godot.dylib"
+macos.debug.arm64 =      "res://../nobodywho/nobodywho/target/debug/libnobodywho_godot.dylib"
+macos.release.arm64 =    "res://../nobodywho/nobodywho/target/release/libnobodywho_godot.dylib"
