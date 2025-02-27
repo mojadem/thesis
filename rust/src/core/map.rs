@@ -1,11 +1,19 @@
 use std::collections::{HashSet, VecDeque};
 
 use fast_poisson::Poisson2D;
-use spade::handles::FixedVertexHandle;
-use spade::{DelaunayTriangulation, HasPosition};
-use spade::{Point2, Triangulation};
+use rand::{Rng, SeedableRng};
+use rand_chacha::ChaCha8Rng;
+use spade::handles::{FixedVertexHandle, VertexHandle};
+use spade::Point2;
+use spade::Triangulation;
+use spade::{DelaunayTriangulation, FloatTriangulation, HasPosition};
 
-pub struct Point3 {
+pub struct Vector2 {
+    pub x: f32,
+    pub y: f32,
+}
+
+pub struct Vector3 {
     pub x: f32,
     pub y: f32,
     pub z: f32,
@@ -25,39 +33,51 @@ impl HasPosition for MapVertex {
     }
 }
 
+pub struct MapParams {
+    pub size: f32,
+    pub height: f32,
+    pub radius: f32,
+    pub base_distance: usize,
+    pub jitter: f32,
+}
+
 pub struct Map {
     triangulation: DelaunayTriangulation<MapVertex>,
-    size: f32,
-    height: f32,
-    base_distance: usize,
+    params: MapParams,
 }
 
 impl Map {
-    pub fn new(size: f32, radius: f32, height: f32, base_distance: usize) -> Self {
-        // we pad the poisson area with poisson_radius so that the boundary points
+    pub fn new(params: MapParams) -> Self {
+        // we pad the poisson area with radius so that the boundary points
         // added later will be a reasonable distance from the poisson area
         let poisson_points: Vec<Point2<f32>> = Poisson2D::new()
-            .with_dimensions([size - radius * 2.0, size - radius * 2.0], radius)
+            .with_dimensions(
+                [
+                    params.size - params.radius * 2.0,
+                    params.size - params.radius * 2.0,
+                ],
+                params.radius,
+            )
             .iter()
-            .map(|[x, y]| Point2::new(x + radius, y + radius))
+            .map(|[x, y]| Point2::new(x + params.radius, y + params.radius))
             .collect();
 
         // add points along bounding box as anchor points for the triangulation
         let mut boundary_points: Vec<Point2<f32>> = vec![];
 
         boundary_points.push(Point2::new(0.0, 0.0));
-        boundary_points.push(Point2::new(0.0, size));
-        boundary_points.push(Point2::new(size, 0.0));
-        boundary_points.push(Point2::new(size, size));
+        boundary_points.push(Point2::new(0.0, params.size));
+        boundary_points.push(Point2::new(params.size, 0.0));
+        boundary_points.push(Point2::new(params.size, params.size));
 
-        let npoints_on_edge = (size / radius) as i32;
+        let npoints_on_edge = (params.size / params.radius) as i32;
         for i in 1..npoints_on_edge {
             let i = i as f32;
 
-            boundary_points.push(Point2::new(i * radius, 0.0));
-            boundary_points.push(Point2::new(0.0, i * radius));
-            boundary_points.push(Point2::new(i * radius, size));
-            boundary_points.push(Point2::new(size, i * radius));
+            boundary_points.push(Point2::new(i * params.radius, 0.0));
+            boundary_points.push(Point2::new(0.0, i * params.radius));
+            boundary_points.push(Point2::new(i * params.radius, params.size));
+            boundary_points.push(Point2::new(params.size, i * params.radius));
         }
 
         let points = [boundary_points, poisson_points]
@@ -73,9 +93,7 @@ impl Map {
 
         let mut map = Self {
             triangulation,
-            size,
-            height,
-            base_distance,
+            params,
         };
 
         map.assign_distances();
@@ -87,7 +105,7 @@ impl Map {
         let mut visited = HashSet::new();
         let mut deque = VecDeque::new();
 
-        let midpoint = Point2::new(self.size / 2.0, self.size / 2.0);
+        let midpoint = Point2::new(self.params.size / 2.0, self.params.size / 2.0);
         let start_v = self.triangulation.nearest_neighbor(midpoint).unwrap().fix();
 
         deque.push_back(start_v);
@@ -114,32 +132,50 @@ impl Map {
         }
     }
 
-    fn get_vertex_height(&self, vertex: &MapVertex) -> f32 {
-        f32::max(
-            0.0,
-            self.height - self.height * vertex.distance_to_peak as f32 / self.base_distance as f32,
-        )
+    fn get_height_step(&self) -> f32 {
+        self.params.height / self.params.base_distance as f32
     }
 
-    fn get_vertex_position(&self, vertex: &MapVertex) -> Point3 {
-        Point3 {
-            x: vertex.position.x,
+    fn get_vertex_height(&self, vertex: VertexHandle<MapVertex>) -> f32 {
+        let height = f32::max(
+            0.0,
+            self.params.height - vertex.data().distance_to_peak as f32 * self.get_height_step(),
+        );
+
+        let mut rng = ChaCha8Rng::seed_from_u64(vertex.index() as u64);
+        let height = height + rng.random_range(self.params.jitter * -1.0..self.params.jitter);
+
+        return height;
+    }
+
+    fn get_vertex_position(&self, vertex: VertexHandle<MapVertex>) -> Vector3 {
+        Vector3 {
+            x: vertex.data().position.x,
             y: self.get_vertex_height(vertex),
-            z: vertex.position.y,
+            z: vertex.data().position.y,
         }
     }
 
-    pub fn get_vertices(&self) -> Vec<Point3> {
+    pub fn get_mesh_vertices(&self) -> Vec<Vector3> {
         self.triangulation
-            .vertices()
-            .map(|v| self.get_vertex_position(v.data()))
+            .inner_faces()
+            .flat_map(|f| f.vertices().map(|v| self.get_vertex_position(v)))
             .collect()
     }
 
-    pub fn get_mesh_vertices(&self) -> Vec<Point3> {
+    pub fn get_height(&self, point: Vector2) -> f32 {
         self.triangulation
-            .inner_faces()
-            .flat_map(|f| f.vertices().map(|v| self.get_vertex_position(v.data())))
-            .collect()
+            .barycentric()
+            .interpolate(|v| self.get_vertex_height(v), point.into())
+            .unwrap_or(0.0)
+    }
+}
+
+impl From<Vector2> for Point2<f32> {
+    fn from(value: Vector2) -> Self {
+        Self {
+            x: value.x,
+            y: value.y,
+        }
     }
 }

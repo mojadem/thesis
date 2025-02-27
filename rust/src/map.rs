@@ -1,4 +1,5 @@
-use crate::core::map::{Map as MapCore, Point3};
+use crate::core::map as map_core;
+use crate::core::map::{Map as MapCore, MapParams as MapParamsCore};
 use godot::{obj::WithBaseField, prelude::*};
 
 #[derive(GodotClass)]
@@ -12,12 +13,7 @@ impl Map {
     #[func]
     fn create(params: Gd<MapParams>) -> Gd<Self> {
         Gd::from_object(Self {
-            map: MapCore::new(
-                params.bind().size,
-                params.bind().radius,
-                params.bind().height,
-                params.bind().base_distance as usize,
-            ),
+            map: MapCore::new(params.into()),
         })
     }
 
@@ -29,32 +25,35 @@ impl Map {
             .map(|v| v.into())
             .collect()
     }
-}
 
-impl From<Point3> for Vector3 {
-    fn from(p: Point3) -> Self {
-        Vector3::new(p.x, p.y, p.z)
+    #[func]
+    fn get_height(&self, point: Vector2) -> f32 {
+        self.map.get_height(point.into())
     }
 }
 
 #[derive(GodotClass)]
 #[class(tool, base=Resource)]
-struct MapParams {
+pub struct MapParams {
     #[export]
     #[var(get, set = set_size)]
-    size: f32,
+    pub size: f32,
 
     #[export]
     #[var(get, set = set_height)]
-    height: f32,
+    pub height: f32,
 
     #[export]
     #[var(get, set = set_radius)]
-    radius: f32,
+    pub radius: f32,
 
     #[export]
     #[var(get, set = set_base_distance)]
-    base_distance: i32,
+    pub base_distance: i32,
+
+    #[export]
+    #[var(get, set = set_jitter)]
+    pub jitter: f32,
 
     base: Base<Resource>,
 }
@@ -67,6 +66,7 @@ impl IResource for MapParams {
             height: 100.0,
             radius: 25.0,
             base_distance: 5,
+            jitter: 5.0,
             base,
         }
     }
@@ -113,5 +113,63 @@ impl MapParams {
 
         self.base_distance = value;
         self.base_mut().emit_changed();
+    }
+
+    #[func]
+    pub fn set_jitter(&mut self, value: f32) {
+        if value == self.jitter {
+            return;
+        }
+
+        if value < 0.0 {
+            return;
+        }
+
+        self.jitter = value;
+        self.base_mut().emit_changed();
+    }
+}
+
+impl From<Vector2> for map_core::Vector2 {
+    fn from(v: Vector2) -> Self {
+        map_core::Vector2 { x: v.x, y: v.y }
+    }
+}
+
+impl From<Vector3> for map_core::Vector3 {
+    fn from(v: Vector3) -> Self {
+        map_core::Vector3 {
+            x: v.x,
+            y: v.y,
+            z: v.z,
+        }
+    }
+}
+
+impl From<map_core::Vector2> for Vector2 {
+    fn from(v: map_core::Vector2) -> Self {
+        Vector2 { x: v.x, y: v.y }
+    }
+}
+
+impl From<map_core::Vector3> for Vector3 {
+    fn from(v: map_core::Vector3) -> Self {
+        Vector3 {
+            x: v.x,
+            y: v.y,
+            z: v.z,
+        }
+    }
+}
+
+impl From<Gd<MapParams>> for MapParamsCore {
+    fn from(value: Gd<MapParams>) -> Self {
+        Self {
+            size: value.bind().size,
+            height: value.bind().height,
+            radius: value.bind().radius,
+            base_distance: value.bind().base_distance as usize,
+            jitter: value.bind().jitter,
+        }
     }
 }

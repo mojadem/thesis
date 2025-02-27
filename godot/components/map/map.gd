@@ -2,7 +2,9 @@
 extends MeshInstance3D
 
 @onready var collision_shape: CollisionShape3D = $StaticBody3D/CollisionShape3D
-@export var params: MapParams:
+@onready var sphere: MeshInstance3D = $MeshInstance3D
+
+@export var params: MapParams = null:
 	set(new_params):
 		params = new_params
 		if not params:
@@ -29,3 +31,7 @@ func update_mesh() -> void:
 
 	var shape := mesh.create_trimesh_shape()
 	collision_shape.shape = shape
+
+
+func _process(_delta: float) -> void:
+	sphere.position.y = map.get_height(Vector2(sphere.position.x, sphere.position.z))
