@@ -3,7 +3,10 @@
 [ext_resource type="PackedScene" uid="uid://l01k8666w1ou" path="res://components/dont_embed_resource/dont_embed_resource.tscn" id="1_h6jtl"]
 [ext_resource type="Script" path="res://components/map/map.gd" id="1_r1oid"]
 
-[sub_resource type="MapParams" id="MapParams_dpg2c"]
+[sub_resource type="MapParams" id="MapParams_sbwod"]
+size = 1000.0
+wall_distance = 12
+wall_height = 50.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bagj3"]
 albedo_color = Color(1, 0, 0, 1)
@@ -15,29 +18,37 @@ height = 5.0
 
 [node name="Map" type="Node3D"]
 script = ExtResource("1_r1oid")
-params = SubResource("MapParams_dpg2c")
+params = SubResource("MapParams_sbwod")
 
 [node name="MapOrigin" type="Node3D" parent="."]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -250, 0, -250)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -500, 0, -500)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="MapOrigin"]
+[node name="MountainMesh" type="MeshInstance3D" parent="MapOrigin"]
 unique_name_in_owner = true
 skeleton = NodePath("../..")
+
+[node name="WallMesh" type="MeshInstance3D" parent="MapOrigin"]
+unique_name_in_owner = true
 
 [node name="StaticBody3D" type="StaticBody3D" parent="MapOrigin"]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="MapOrigin/StaticBody3D"]
 unique_name_in_owner = true
 
+[node name="Sphere" type="MeshInstance3D" parent="MapOrigin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 356.69, -1.28174, 441.351)
+mesh = SubResource("SphereMesh_md7aw")
+skeleton = NodePath("../..")
+
 [node name="DontEmbedResourceMesh" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
-target_node = NodePath("../MapOrigin/MeshInstance3D")
+target_node = NodePath("../MapOrigin/MountainMesh")
 target_property = "mesh"
 
 [node name="DontEmbedResourceCollision" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
 target_node = NodePath("../MapOrigin/StaticBody3D/CollisionShape3D")
 target_property = "shape"
 
-[node name="Sphere" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 23.8696, 150)
-mesh = SubResource("SphereMesh_md7aw")
+[node name="DontEmbedResource" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
+target_node = NodePath("../MapOrigin/WallMesh")
+target_property = "mesh"

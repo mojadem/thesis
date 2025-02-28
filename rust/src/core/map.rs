@@ -39,11 +39,13 @@ pub struct MapParams {
     pub radius: f32,
     pub base_distance: usize,
     pub jitter: f32,
+    pub wall_distance: usize,
+    pub wall_height: f32,
 }
 
 pub struct Map {
     triangulation: DelaunayTriangulation<MapVertex>,
-    params: MapParams,
+    pub params: MapParams,
 }
 
 impl Map {
@@ -101,12 +103,16 @@ impl Map {
         map
     }
 
+    fn get_peak(&self) -> VertexHandle<MapVertex> {
+        let midpoint = Point2::new(self.params.size / 2.0, self.params.size / 2.0);
+        self.triangulation.nearest_neighbor(midpoint).unwrap()
+    }
+
     fn assign_distances(&mut self) {
         let mut visited = HashSet::new();
         let mut deque = VecDeque::new();
 
-        let midpoint = Point2::new(self.params.size / 2.0, self.params.size / 2.0);
-        let start_v = self.triangulation.nearest_neighbor(midpoint).unwrap().fix();
+        let start_v = self.get_peak().fix();
 
         deque.push_back(start_v);
         visited.insert(start_v);
@@ -156,6 +162,13 @@ impl Map {
         }
     }
 
+    pub fn get_height(&self, point: Vector2) -> f32 {
+        self.triangulation
+            .barycentric()
+            .interpolate(|v| self.get_vertex_height(v), point.into())
+            .unwrap_or(0.0)
+    }
+
     pub fn get_mesh_vertices(&self) -> Vec<Vector3> {
         self.triangulation
             .inner_faces()
@@ -163,11 +176,26 @@ impl Map {
             .collect()
     }
 
-    pub fn get_height(&self, point: Vector2) -> f32 {
+    pub fn get_wall_base_vertex_pairs(&self) -> Vec<(Vector3, Vector3)> {
         self.triangulation
-            .barycentric()
-            .interpolate(|v| self.get_vertex_height(v), point.into())
-            .unwrap_or(0.0)
+            .undirected_edges()
+            .filter(|e| {
+                e.vertices()
+                    .into_iter()
+                    .all(|v| v.data().distance_to_peak == self.params.wall_distance)
+            })
+            .map(|e| e.as_directed())
+            .map(|e| {
+                (
+                    self.get_vertex_position(e.from()),
+                    self.get_vertex_position(e.to()),
+                )
+            })
+            .collect()
+    }
+
+    pub fn get_peak_position(&self) -> Vector3 {
+        self.get_vertex_position(self.get_peak())
     }
 }
 

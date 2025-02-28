@@ -27,6 +27,61 @@ impl Map {
     }
 
     #[func]
+    fn get_wall_mesh_vertices(&self) -> PackedVector3Array {
+        let pairs = self
+            .map
+            .get_wall_base_vertex_pairs()
+            .into_iter()
+            .map(|(vec1, vec2)| (Vector3::from(vec1), Vector3::from(vec2)));
+
+        let mut verts = PackedVector3Array::new();
+
+        for base_pair in pairs {
+            let top_pair = (
+                Vector3::from(base_pair.0) + Vector3::UP * self.map.params.wall_height,
+                Vector3::from(base_pair.1) + Vector3::UP * self.map.params.wall_height,
+            );
+
+            let b0_to_b1 = base_pair.1 - base_pair.0;
+            let b0_to_t0 = top_pair.0 - base_pair.0;
+
+            let cross = b0_to_b1.cross(b0_to_t0);
+
+            let to_peak = Vector3::from(self.map.get_peak_position()) - base_pair.0;
+
+            let dot = to_peak.dot(cross);
+
+            if dot > 0.0 {
+                // clockwise winding order
+
+                // first face
+                verts.push(top_pair.0);
+                verts.push(base_pair.1);
+                verts.push(base_pair.0);
+
+                // second face
+                verts.push(top_pair.0);
+                verts.push(top_pair.1);
+                verts.push(base_pair.1);
+            } else {
+                // counter clockwise
+
+                // first face
+                verts.push(top_pair.0);
+                verts.push(base_pair.0);
+                verts.push(base_pair.1);
+
+                // second face
+                verts.push(top_pair.0);
+                verts.push(base_pair.1);
+                verts.push(top_pair.1);
+            }
+        }
+
+        verts
+    }
+
+    #[func]
     fn get_height(&self, point: Vector2) -> f32 {
         self.map.get_height(point.into())
     }
@@ -55,6 +110,14 @@ pub struct MapParams {
     #[var(get, set = set_jitter)]
     pub jitter: f32,
 
+    #[export]
+    #[var(get, set = set_wall_distance)]
+    pub wall_distance: i32,
+
+    #[export]
+    #[var(get, set = set_wall_height)]
+    pub wall_height: f32,
+
     base: Base<Resource>,
 }
 
@@ -67,6 +130,8 @@ impl IResource for MapParams {
             radius: 25.0,
             base_distance: 5,
             jitter: 5.0,
+            wall_distance: 10,
+            wall_height: 25.0,
             base,
         }
     }
@@ -128,6 +193,34 @@ impl MapParams {
         self.jitter = value;
         self.base_mut().emit_changed();
     }
+
+    #[func]
+    pub fn set_wall_distance(&mut self, value: i32) {
+        if value == self.wall_distance {
+            return;
+        }
+
+        if value < 0 {
+            return;
+        }
+
+        self.wall_distance = value;
+        self.base_mut().emit_changed();
+    }
+
+    #[func]
+    pub fn set_wall_height(&mut self, value: f32) {
+        if value == self.wall_height {
+            return;
+        }
+
+        if value < 0.0 {
+            return;
+        }
+
+        self.wall_height = value;
+        self.base_mut().emit_changed();
+    }
 }
 
 impl From<Vector2> for map_core::Vector2 {
@@ -170,6 +263,8 @@ impl From<Gd<MapParams>> for MapParamsCore {
             radius: value.bind().radius,
             base_distance: value.bind().base_distance as usize,
             jitter: value.bind().jitter,
+            wall_distance: value.bind().wall_distance as usize,
+            wall_height: value.bind().wall_height,
         }
     }
 }
