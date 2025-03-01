@@ -117,10 +117,11 @@ impl Map {
         multimesh
     }
 
-    fn get_spawn_point(&self, distance: usize) -> Vector3 {
+    #[func]
+    fn get_random_point_with_distance(&self, distance: i32) -> Vector3 {
         let verts: Array<Vector3> = self
             .map
-            .get_vertices_with_distance(distance)
+            .get_vertices_with_distance(distance as usize)
             .into_iter()
             .map(|v| v.into())
             .collect();
