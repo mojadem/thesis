@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://dajgqj808n6dy"]
+
+[ext_resource type="Shader" path="res://shaders/color.gdshader" id="1_ucyur"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ucyur")
+shader_parameter/color = Color(0.572549, 0.513726, 0.454902, 1)

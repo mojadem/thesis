@@ -1,0 +1,40 @@
+[gd_scene load_steps=7 format=3 uid="uid://cy3ni68wqel31"]
+
+[ext_resource type="PackedScene" uid="uid://cgitepy85qfu5" path="res://components/map/map.tscn" id="1_bg7nl"]
+[ext_resource type="Material" uid="uid://3sn4qytxuywd" path="res://materials/sun.tres" id="2_0scfm"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ys87j"]
+sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+ground_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+
+[sub_resource type="Sky" id="Sky_i3bf0"]
+sky_material = SubResource("ProceduralSkyMaterial_ys87j")
+
+[sub_resource type="Environment" id="Environment_q4vh4"]
+background_mode = 1
+background_color = Color(0.513726, 0.647059, 0.596078, 1)
+sky = SubResource("Sky_i3bf0")
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="SphereMesh" id="SphereMesh_nkwse"]
+material = ExtResource("2_0scfm")
+radius = 100.0
+height = 200.0
+radial_segments = 16
+rings = 8
+
+[node name="World" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_q4vh4")
+
+[node name="Map" parent="." instance=ExtResource("1_bg7nl")]
+
+[node name="SunAnchor" type="Node3D" parent="."]
+transform = Transform3D(0.5, 0.866025, 0, -0.866025, 0.5, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Sun" type="MeshInstance3D" parent="SunAnchor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 500, 0)
+mesh = SubResource("SphereMesh_nkwse")
+skeleton = NodePath("../..")

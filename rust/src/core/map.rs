@@ -4,16 +4,16 @@ use fast_poisson::Poisson2D;
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use spade::handles::{FixedVertexHandle, VertexHandle};
-use spade::Point2;
+use spade::Point2 as SpadePoint2;
 use spade::Triangulation;
 use spade::{DelaunayTriangulation, FloatTriangulation, HasPosition};
 
-pub struct Vector2 {
+pub struct Point2 {
     pub x: f32,
     pub y: f32,
 }
 
-pub struct Vector3 {
+pub struct Point3 {
     pub x: f32,
     pub y: f32,
     pub z: f32,
@@ -21,14 +21,14 @@ pub struct Vector3 {
 
 #[derive(Clone, Debug)]
 struct MapVertex {
-    position: Point2<f32>,
+    position: SpadePoint2<f32>,
     distance_to_peak: usize,
 }
 
 impl HasPosition for MapVertex {
     type Scalar = f32;
 
-    fn position(&self) -> Point2<Self::Scalar> {
+    fn position(&self) -> SpadePoint2<Self::Scalar> {
         self.position
     }
 }
@@ -52,7 +52,7 @@ impl Map {
     pub fn new(params: MapParams) -> Self {
         // we pad the poisson area with radius so that the boundary points
         // added later will be a reasonable distance from the poisson area
-        let poisson_points: Vec<Point2<f32>> = Poisson2D::new()
+        let poisson_points: Vec<SpadePoint2<f32>> = Poisson2D::new()
             .with_dimensions(
                 [
                     params.size - params.radius * 2.0,
@@ -61,25 +61,25 @@ impl Map {
                 params.radius,
             )
             .iter()
-            .map(|[x, y]| Point2::new(x + params.radius, y + params.radius))
+            .map(|[x, y]| SpadePoint2::new(x + params.radius, y + params.radius))
             .collect();
 
         // add points along bounding box as anchor points for the triangulation
-        let mut boundary_points: Vec<Point2<f32>> = vec![];
+        let mut boundary_points: Vec<SpadePoint2<f32>> = vec![];
 
-        boundary_points.push(Point2::new(0.0, 0.0));
-        boundary_points.push(Point2::new(0.0, params.size));
-        boundary_points.push(Point2::new(params.size, 0.0));
-        boundary_points.push(Point2::new(params.size, params.size));
+        boundary_points.push(SpadePoint2::new(0.0, 0.0));
+        boundary_points.push(SpadePoint2::new(0.0, params.size));
+        boundary_points.push(SpadePoint2::new(params.size, 0.0));
+        boundary_points.push(SpadePoint2::new(params.size, params.size));
 
         let npoints_on_edge = (params.size / params.radius) as i32;
         for i in 1..npoints_on_edge {
             let i = i as f32;
 
-            boundary_points.push(Point2::new(i * params.radius, 0.0));
-            boundary_points.push(Point2::new(0.0, i * params.radius));
-            boundary_points.push(Point2::new(i * params.radius, params.size));
-            boundary_points.push(Point2::new(params.size, i * params.radius));
+            boundary_points.push(SpadePoint2::new(i * params.radius, 0.0));
+            boundary_points.push(SpadePoint2::new(0.0, i * params.radius));
+            boundary_points.push(SpadePoint2::new(i * params.radius, params.size));
+            boundary_points.push(SpadePoint2::new(params.size, i * params.radius));
         }
 
         let points = [boundary_points, poisson_points]
@@ -104,7 +104,7 @@ impl Map {
     }
 
     fn get_peak(&self) -> VertexHandle<MapVertex> {
-        let midpoint = Point2::new(self.params.size / 2.0, self.params.size / 2.0);
+        let midpoint = SpadePoint2::new(self.params.size / 2.0, self.params.size / 2.0);
         self.triangulation.nearest_neighbor(midpoint).unwrap()
     }
 
@@ -154,29 +154,29 @@ impl Map {
         return height;
     }
 
-    fn get_vertex_position(&self, vertex: VertexHandle<MapVertex>) -> Vector3 {
-        Vector3 {
+    fn get_vertex_position(&self, vertex: VertexHandle<MapVertex>) -> Point3 {
+        Point3 {
             x: vertex.data().position.x,
             y: self.get_vertex_height(vertex),
             z: vertex.data().position.y,
         }
     }
 
-    pub fn get_height(&self, point: Vector2) -> f32 {
+    pub fn get_height(&self, point: Point2) -> f32 {
         self.triangulation
             .barycentric()
             .interpolate(|v| self.get_vertex_height(v), point.into())
             .unwrap_or(0.0)
     }
 
-    pub fn get_mesh_vertices(&self) -> Vec<Vector3> {
+    pub fn get_mesh_vertices(&self) -> Vec<Point3> {
         self.triangulation
             .inner_faces()
             .flat_map(|f| f.vertices().map(|v| self.get_vertex_position(v)))
             .collect()
     }
 
-    pub fn get_wall_base_vertex_pairs(&self) -> Vec<(Vector3, Vector3)> {
+    pub fn get_wall_base_vertex_pairs(&self) -> Vec<(Point3, Point3)> {
         self.triangulation
             .undirected_edges()
             .filter(|e| {
@@ -194,13 +194,21 @@ impl Map {
             .collect()
     }
 
-    pub fn get_peak_position(&self) -> Vector3 {
+    pub fn get_peak_position(&self) -> Point3 {
         self.get_vertex_position(self.get_peak())
+    }
+
+    pub fn get_vertices_with_distance(&self, distance: usize) -> Vec<Point3> {
+        self.triangulation
+            .vertices()
+            .filter(|v| v.data().distance_to_peak == distance)
+            .map(|v| self.get_vertex_position(v))
+            .collect()
     }
 }
 
-impl From<Vector2> for Point2<f32> {
-    fn from(value: Vector2) -> Self {
+impl From<Point2> for SpadePoint2<f32> {
+    fn from(value: Point2) -> Self {
         Self {
             x: value.x,
             y: value.y,

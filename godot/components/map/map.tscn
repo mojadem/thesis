@@ -1,54 +1,49 @@
-[gd_scene load_steps=6 format=3 uid="uid://cgitepy85qfu5"]
+[gd_scene load_steps=5 format=3 uid="uid://cgitepy85qfu5"]
 
 [ext_resource type="PackedScene" uid="uid://l01k8666w1ou" path="res://components/dont_embed_resource/dont_embed_resource.tscn" id="1_h6jtl"]
 [ext_resource type="Script" path="res://components/map/map.gd" id="1_r1oid"]
+[ext_resource type="PackedScene" uid="uid://dbgknjws703rm" path="res://components/flower/flower.tscn" id="2_04jic"]
 
-[sub_resource type="MapParams" id="MapParams_sbwod"]
-size = 1000.0
-wall_distance = 12
-wall_height = 50.0
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bagj3"]
-albedo_color = Color(1, 0, 0, 1)
-
-[sub_resource type="SphereMesh" id="SphereMesh_md7aw"]
-material = SubResource("StandardMaterial3D_bagj3")
-radius = 2.5
-height = 5.0
+[sub_resource type="MapParams" id="MapParams_63j5n"]
 
 [node name="Map" type="Node3D"]
 script = ExtResource("1_r1oid")
-params = SubResource("MapParams_sbwod")
+params = SubResource("MapParams_63j5n")
 
 [node name="MapOrigin" type="Node3D" parent="."]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -500, 0, -500)
-
-[node name="MountainMesh" type="MeshInstance3D" parent="MapOrigin"]
-unique_name_in_owner = true
-skeleton = NodePath("../..")
-
-[node name="WallMesh" type="MeshInstance3D" parent="MapOrigin"]
-unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -250, 0, -250)
 
 [node name="StaticBody3D" type="StaticBody3D" parent="MapOrigin"]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="MapOrigin/StaticBody3D"]
 unique_name_in_owner = true
 
-[node name="Sphere" type="MeshInstance3D" parent="MapOrigin"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 356.69, -1.28174, 441.351)
-mesh = SubResource("SphereMesh_md7aw")
-skeleton = NodePath("../..")
+[node name="GroundMesh" type="MeshInstance3D" parent="MapOrigin"]
+unique_name_in_owner = true
 
-[node name="DontEmbedResourceMesh" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
-target_node = NodePath("../MapOrigin/MountainMesh")
+[node name="WallMesh" type="MeshInstance3D" parent="MapOrigin"]
+unique_name_in_owner = true
+
+[node name="FlowerMesh" parent="MapOrigin" instance=ExtResource("2_04jic")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 0.04, 250)
+
+[node name="MultiMeshInstance3D" type="MultiMeshInstance3D" parent="MapOrigin"]
+unique_name_in_owner = true
+
+[node name="DontEmbedGroundMesh" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
+target_node = NodePath("../MapOrigin/GroundMesh")
 target_property = "mesh"
 
-[node name="DontEmbedResourceCollision" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
+[node name="DontEmbedWallMesh" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
+target_node = NodePath("../MapOrigin/WallMesh")
+target_property = "mesh"
+
+[node name="DontEmbedCollisionShape" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
 target_node = NodePath("../MapOrigin/StaticBody3D/CollisionShape3D")
 target_property = "shape"
 
-[node name="DontEmbedResource" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
-target_node = NodePath("../MapOrigin/WallMesh")
-target_property = "mesh"
+[node name="DontEmbedMultiMesh" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
+target_node = NodePath("../MapOrigin/MultiMeshInstance3D")
+target_property = "multimesh"

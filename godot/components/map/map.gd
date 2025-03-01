@@ -3,8 +3,11 @@ extends Node3D
 
 @onready var map_origin: Node3D = %MapOrigin
 @onready var collision_shape: CollisionShape3D = %CollisionShape3D
-@onready var mountain_mesh: MeshInstance3D = %MountainMesh
+@onready var ground_mesh: MeshInstance3D = %GroundMesh
 @onready var wall_mesh: MeshInstance3D = %WallMesh
+@onready var flower_multimesh: MultiMeshInstance3D = %MultiMeshInstance3D
+# TODO: this can be just a res
+@onready var flower_mesh: MeshInstance3D = %FlowerMesh
 
 @export var params: MapParams:
 	set(new_params):
@@ -15,8 +18,11 @@ extends Node3D
 		if not params:
 			return
 
-		update_mesh()
-		params.changed.connect(update_mesh)
+		regenerate()
+		params.changed.connect(regenerate)
+
+const ground_material: ShaderMaterial = preload("res://materials/ground.tres")
+const wall_material: ShaderMaterial = preload("res://materials/wall.tres")
 
 var map: Map
 
@@ -25,16 +31,20 @@ func _ready() -> void:
 	params = MapParams.new()
 
 
-func update_mesh() -> void:
+func regenerate() -> void:
+	print("regen")
 	map = Map.create(params)
-
-	generate_mountain_mesh()
-	generate_wall_mesh()
 
 	map_origin.position = Vector3(-params.size / 2, 0, -params.size / 2)
 
+	generate_ground_mesh()
+	generate_wall_mesh()
+	generate_flowers()
 
-func generate_mountain_mesh() -> void:
+	var flower
+
+
+func generate_ground_mesh() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
@@ -44,9 +54,10 @@ func generate_mountain_mesh() -> void:
 	st.generate_normals()
 
 	var mesh := st.commit()
-	var shape := mesh.create_trimesh_shape()
+	mesh.surface_set_material(0, ground_material)
+	ground_mesh.mesh = mesh
 
-	mountain_mesh.mesh = mesh
+	var shape := mesh.create_trimesh_shape()
 	collision_shape.shape = shape
 
 
@@ -60,5 +71,12 @@ func generate_wall_mesh() -> void:
 	st.generate_normals()
 
 	var mesh := st.commit()
-
+	mesh.surface_set_material(0, wall_material)
 	wall_mesh.mesh = mesh
+
+
+func generate_flowers() -> void:
+	print("flower")
+	var mesh := flower_mesh.mesh
+	var multimesh := map.populate_ground(mesh, 10000, basis)
+	flower_multimesh.multimesh = multimesh

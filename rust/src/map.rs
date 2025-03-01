@@ -1,5 +1,7 @@
 use crate::core::map as map_core;
 use crate::core::map::{Map as MapCore, MapParams as MapParamsCore};
+use godot::classes::multi_mesh::TransformFormat;
+use godot::classes::{Mesh, MultiMesh, RandomNumberGenerator};
 use godot::{obj::WithBaseField, prelude::*};
 
 #[derive(GodotClass)]
@@ -46,9 +48,7 @@ impl Map {
             let b0_to_t0 = top_pair.0 - base_pair.0;
 
             let cross = b0_to_b1.cross(b0_to_t0);
-
             let to_peak = Vector3::from(self.map.get_peak_position()) - base_pair.0;
-
             let dot = to_peak.dot(cross);
 
             if dot > 0.0 {
@@ -84,6 +84,48 @@ impl Map {
     #[func]
     fn get_height(&self, point: Vector2) -> f32 {
         self.map.get_height(point.into())
+    }
+
+    #[func]
+    fn get_random_point(&self) -> Vector2 {
+        let mut rng = RandomNumberGenerator::new_gd();
+
+        Vector2::new(
+            rng.randf_range(0.0, self.map.params.size),
+            rng.randf_range(0.0, self.map.params.size),
+        )
+    }
+
+    #[func]
+    fn populate_ground(&self, mesh: Gd<Mesh>, count: i32, basis: Basis) -> Gd<MultiMesh> {
+        let mut multimesh = MultiMesh::new_gd();
+        multimesh.set_transform_format(TransformFormat::TRANSFORM_3D);
+        multimesh.set_mesh(&mesh);
+        multimesh.set_instance_count(count);
+        multimesh.set_visible_instance_count(-1); // -1 draws all instances
+
+        // TODO: parameterize
+        let height_offset = 0.1;
+
+        for i in 0..count {
+            let point = self.get_random_point();
+            let instance_pos =
+                Vector3::new(point.x, self.get_height(point) + height_offset, point.y);
+            multimesh.set_instance_transform(i, Transform3D::new(basis, instance_pos));
+        }
+
+        multimesh
+    }
+
+    fn get_spawn_point(&self, distance: usize) -> Vector3 {
+        let verts: Array<Vector3> = self
+            .map
+            .get_vertices_with_distance(distance)
+            .into_iter()
+            .map(|v| v.into())
+            .collect();
+
+        verts.pick_random().unwrap()
     }
 }
 
@@ -128,9 +170,9 @@ impl IResource for MapParams {
             size: 500.0,
             height: 100.0,
             radius: 25.0,
-            base_distance: 5,
+            base_distance: 4,
             jitter: 5.0,
-            wall_distance: 10,
+            wall_distance: 6,
             wall_height: 25.0,
             base,
         }
@@ -223,15 +265,15 @@ impl MapParams {
     }
 }
 
-impl From<Vector2> for map_core::Vector2 {
+impl From<Vector2> for map_core::Point2 {
     fn from(v: Vector2) -> Self {
-        map_core::Vector2 { x: v.x, y: v.y }
+        map_core::Point2 { x: v.x, y: v.y }
     }
 }
 
-impl From<Vector3> for map_core::Vector3 {
+impl From<Vector3> for map_core::Point3 {
     fn from(v: Vector3) -> Self {
-        map_core::Vector3 {
+        map_core::Point3 {
             x: v.x,
             y: v.y,
             z: v.z,
@@ -239,14 +281,14 @@ impl From<Vector3> for map_core::Vector3 {
     }
 }
 
-impl From<map_core::Vector2> for Vector2 {
-    fn from(v: map_core::Vector2) -> Self {
+impl From<map_core::Point2> for Vector2 {
+    fn from(v: map_core::Point2) -> Self {
         Vector2 { x: v.x, y: v.y }
     }
 }
 
-impl From<map_core::Vector3> for Vector3 {
-    fn from(v: map_core::Vector3) -> Self {
+impl From<map_core::Point3> for Vector3 {
+    fn from(v: map_core::Point3) -> Self {
         Vector3 {
             x: v.x,
             y: v.y,
