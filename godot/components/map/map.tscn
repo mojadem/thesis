@@ -1,14 +1,11 @@
-[gd_scene load_steps=5 format=3 uid="uid://cgitepy85qfu5"]
+[gd_scene load_steps=4 format=3 uid="uid://cgitepy85qfu5"]
 
 [ext_resource type="PackedScene" uid="uid://l01k8666w1ou" path="res://components/dont_embed_resource/dont_embed_resource.tscn" id="1_h6jtl"]
 [ext_resource type="Script" path="res://components/map/map.gd" id="1_r1oid"]
 [ext_resource type="PackedScene" uid="uid://dbgknjws703rm" path="res://components/flower/flower.tscn" id="2_04jic"]
 
-[sub_resource type="MapParams" id="MapParams_63j5n"]
-
-[node name="Map" type="Node3D"]
+[node name="Map" type="Map"]
 script = ExtResource("1_r1oid")
-params = SubResource("MapParams_63j5n")
 
 [node name="MapOrigin" type="Node3D" parent="."]
 unique_name_in_owner = true
@@ -31,6 +28,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 0.04, 250)
 
 [node name="MultiMeshInstance3D" type="MultiMeshInstance3D" parent="MapOrigin"]
 unique_name_in_owner = true
+
+[node name="DontEmbedParams" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
+target_node = NodePath("..")
+target_property = "params"
 
 [node name="DontEmbedGroundMesh" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
 target_node = NodePath("../MapOrigin/GroundMesh")

@@ -1,5 +1,5 @@
 @tool
-extends Node3D
+extends Map
 
 @onready var map_origin: Node3D = %MapOrigin
 @onready var collision_shape: CollisionShape3D = %CollisionShape3D
@@ -19,12 +19,12 @@ extends Node3D
 			return
 
 		regenerate()
-		params.changed.connect(regenerate)
+
+		if not params.changed.is_connected(regenerate):
+			params.changed.connect(regenerate)
 
 const ground_material: ShaderMaterial = preload("res://materials/ground.tres")
 const wall_material: ShaderMaterial = preload("res://materials/wall.tres")
-
-var map: Map
 
 
 func _ready() -> void:
@@ -32,49 +32,15 @@ func _ready() -> void:
 
 
 func regenerate() -> void:
-	map = Map.create(params)
+	regenerate_map(params)
+
+	ground_mesh.mesh = generate_ground_mesh()
+	wall_mesh.mesh = generate_wall_mesh()
+	flower_multimesh.multimesh = populate_ground(flower_mesh.mesh, 10000)
+
+	ground_mesh.mesh.surface_set_material(0, ground_material)
+	wall_mesh.mesh.surface_set_material(0, wall_material)
+
+	collision_shape.shape = ground_mesh.mesh.create_trimesh_shape()
 
 	map_origin.position = Vector3(-params.size / 2, 0, -params.size / 2)
-
-	generate_ground_mesh()
-	generate_wall_mesh()
-	generate_flowers()
-
-	var flower
-
-
-func generate_ground_mesh() -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-
-	for v in map.get_mesh_vertices():
-		st.add_vertex(v)
-
-	st.generate_normals()
-
-	var mesh := st.commit()
-	mesh.surface_set_material(0, ground_material)
-	ground_mesh.mesh = mesh
-
-	var shape := mesh.create_trimesh_shape()
-	collision_shape.shape = shape
-
-
-func generate_wall_mesh() -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-
-	for v in map.get_wall_mesh_vertices():
-		st.add_vertex(v)
-
-	st.generate_normals()
-
-	var mesh := st.commit()
-	mesh.surface_set_material(0, wall_material)
-	wall_mesh.mesh = mesh
-
-
-func generate_flowers() -> void:
-	var mesh := flower_mesh.mesh
-	var multimesh := map.populate_ground(mesh, 10000, basis)
-	flower_multimesh.multimesh = multimesh

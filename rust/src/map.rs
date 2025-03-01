@@ -1,42 +1,121 @@
 use crate::core::map as map_core;
 use crate::core::map::{Map as MapCore, MapParams as MapParamsCore};
+use godot::classes::mesh::PrimitiveType;
 use godot::classes::multi_mesh::TransformFormat;
-use godot::classes::{Mesh, MultiMesh, RandomNumberGenerator};
+use godot::classes::{ArrayMesh, Mesh, MultiMesh, RandomNumberGenerator, SurfaceTool};
 use godot::{obj::WithBaseField, prelude::*};
 
 #[derive(GodotClass)]
-#[class(no_init, tool)]
+#[class(tool, base=Node3D)]
 struct Map {
     map: MapCore,
+    base: Base<Node3D>,
+}
+
+#[godot_api]
+impl INode3D for Map {
+    fn init(base: Base<Node3D>) -> Self {
+        let params = MapParams::new_gd();
+        let map = MapCore::new(params.clone().into());
+
+        Self { map, base }
+    }
 }
 
 #[godot_api]
 impl Map {
     #[func]
-    fn create(params: Gd<MapParams>) -> Gd<Self> {
-        Gd::from_object(Self {
-            map: MapCore::new(params.into()),
-        })
+    fn regenerate_map(&mut self, params: Gd<MapParams>) {
+        self.map = MapCore::new(params.into())
     }
 
     #[func]
-    fn get_mesh_vertices(&self) -> PackedVector3Array {
-        self.map
-            .get_mesh_vertices()
+    fn generate_ground_mesh(&self) -> Gd<ArrayMesh> {
+        let mut st = SurfaceTool::new_gd();
+
+        st.begin(PrimitiveType::TRIANGLES);
+
+        for v in self.map.get_mesh_vertices() {
+            st.add_vertex(v.into());
+        }
+
+        st.generate_normals();
+        st.commit().unwrap()
+    }
+
+    #[func]
+    fn generate_wall_mesh(&self) -> Gd<ArrayMesh> {
+        let mut st = SurfaceTool::new_gd();
+
+        st.begin(PrimitiveType::TRIANGLES);
+
+        for v in self.get_wall_mesh_vertices() {
+            st.add_vertex(v);
+        }
+
+        st.generate_normals();
+        st.commit().unwrap()
+    }
+
+    #[func]
+    fn get_height(&self, point: Vector2) -> f32 {
+        self.map.get_height(point.into())
+    }
+
+    #[func]
+    fn get_random_point(&self) -> Vector2 {
+        let mut rng = RandomNumberGenerator::new_gd();
+
+        Vector2::new(
+            rng.randf_range(0.0, self.map.params.size),
+            rng.randf_range(0.0, self.map.params.size),
+        )
+    }
+
+    #[func]
+    fn populate_ground(&self, mesh: Gd<Mesh>, count: i32) -> Gd<MultiMesh> {
+        let mut multimesh = MultiMesh::new_gd();
+        multimesh.set_transform_format(TransformFormat::TRANSFORM_3D);
+        multimesh.set_mesh(&mesh);
+        multimesh.set_instance_count(count);
+        multimesh.set_visible_instance_count(-1); // -1 draws all instances
+
+        // TODO: parameterize
+        let height_offset = 0.1;
+
+        for i in 0..count {
+            let point = self.get_random_point();
+            let instance_pos =
+                Vector3::new(point.x, self.get_height(point) + height_offset, point.y);
+            multimesh
+                .set_instance_transform(i, Transform3D::new(self.base().get_basis(), instance_pos));
+        }
+
+        multimesh
+    }
+
+    #[func]
+    fn get_random_vertex_with_distance(&self, distance: i32) -> Vector3 {
+        let verts: Array<Vector3> = self
+            .map
+            .get_vertices_with_distance(distance as usize)
             .into_iter()
             .map(|v| v.into())
-            .collect()
-    }
+            .collect();
 
-    #[func]
-    fn get_wall_mesh_vertices(&self) -> PackedVector3Array {
+        verts.pick_random().unwrap()
+    }
+}
+
+impl Map {
+    fn get_wall_mesh_vertices(&self) -> Vec<Vector3> {
         let pairs = self
             .map
             .get_wall_base_vertex_pairs()
             .into_iter()
             .map(|(vec1, vec2)| (Vector3::from(vec1), Vector3::from(vec2)));
 
-        let mut verts = PackedVector3Array::new();
+        let mut verts: Vec<Vector3> = vec![];
 
         for base_pair in pairs {
             let top_pair = (
@@ -79,54 +158,6 @@ impl Map {
         }
 
         verts
-    }
-
-    #[func]
-    fn get_height(&self, point: Vector2) -> f32 {
-        self.map.get_height(point.into())
-    }
-
-    #[func]
-    fn get_random_point(&self) -> Vector2 {
-        let mut rng = RandomNumberGenerator::new_gd();
-
-        Vector2::new(
-            rng.randf_range(0.0, self.map.params.size),
-            rng.randf_range(0.0, self.map.params.size),
-        )
-    }
-
-    #[func]
-    fn populate_ground(&self, mesh: Gd<Mesh>, count: i32, basis: Basis) -> Gd<MultiMesh> {
-        let mut multimesh = MultiMesh::new_gd();
-        multimesh.set_transform_format(TransformFormat::TRANSFORM_3D);
-        multimesh.set_mesh(&mesh);
-        multimesh.set_instance_count(count);
-        multimesh.set_visible_instance_count(-1); // -1 draws all instances
-
-        // TODO: parameterize
-        let height_offset = 0.1;
-
-        for i in 0..count {
-            let point = self.get_random_point();
-            let instance_pos =
-                Vector3::new(point.x, self.get_height(point) + height_offset, point.y);
-            multimesh.set_instance_transform(i, Transform3D::new(basis, instance_pos));
-        }
-
-        multimesh
-    }
-
-    #[func]
-    fn get_random_point_with_distance(&self, distance: i32) -> Vector3 {
-        let verts: Array<Vector3> = self
-            .map
-            .get_vertices_with_distance(distance as usize)
-            .into_iter()
-            .map(|v| v.into())
-            .collect();
-
-        verts.pick_random().unwrap()
     }
 }
 
