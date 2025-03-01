@@ -30,6 +30,15 @@ impl Map {
     }
 
     #[func]
+    fn get_map_origin(&self) -> Vector3 {
+        Vector3::new(
+            -self.map.params.size / 2.0,
+            0.0,
+            -self.map.params.size / 2.0,
+        )
+    }
+
+    #[func]
     fn generate_ground_mesh(&self) -> Gd<ArrayMesh> {
         let mut st = SurfaceTool::new_gd();
 
@@ -104,6 +113,11 @@ impl Map {
             .collect();
 
         verts.pick_random().unwrap()
+    }
+
+    #[func]
+    fn get_peak_position(&self) -> Vector3 {
+        self.map.get_peak_position().into()
     }
 }
 

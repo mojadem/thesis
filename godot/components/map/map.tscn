@@ -1,11 +1,15 @@
-[gd_scene load_steps=4 format=3 uid="uid://cgitepy85qfu5"]
+[gd_scene load_steps=6 format=3 uid="uid://cgitepy85qfu5"]
 
 [ext_resource type="PackedScene" uid="uid://l01k8666w1ou" path="res://components/dont_embed_resource/dont_embed_resource.tscn" id="1_h6jtl"]
 [ext_resource type="Script" path="res://components/map/map.gd" id="1_r1oid"]
 [ext_resource type="PackedScene" uid="uid://dbgknjws703rm" path="res://components/flower/flower.tscn" id="2_04jic"]
+[ext_resource type="Material" uid="uid://dvrkci1seqqs" path="res://materials/ground.tres" id="2_x6m7a"]
+[ext_resource type="Material" uid="uid://dajgqj808n6dy" path="res://materials/wall.tres" id="3_1jnek"]
 
 [node name="Map" type="Map"]
 script = ExtResource("1_r1oid")
+ground_material = ExtResource("2_x6m7a")
+wall_material = ExtResource("3_1jnek")
 
 [node name="MapOrigin" type="Node3D" parent="."]
 unique_name_in_owner = true

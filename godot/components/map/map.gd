@@ -9,6 +9,9 @@ extends Map
 # TODO: this can be just a res
 @onready var flower_mesh: MeshInstance3D = %FlowerMesh
 
+@export var ground_material: ShaderMaterial
+@export var wall_material: ShaderMaterial
+
 @export var params: MapParams:
 	set(new_params):
 		if not is_node_ready():
@@ -23,9 +26,6 @@ extends Map
 		if not params.changed.is_connected(regenerate):
 			params.changed.connect(regenerate)
 
-const ground_material: ShaderMaterial = preload("res://materials/ground.tres")
-const wall_material: ShaderMaterial = preload("res://materials/wall.tres")
-
 
 func _ready() -> void:
 	params = MapParams.new()
@@ -33,6 +33,7 @@ func _ready() -> void:
 
 func regenerate() -> void:
 	regenerate_map(params)
+	map_origin.position = get_map_origin()
 
 	ground_mesh.mesh = generate_ground_mesh()
 	wall_mesh.mesh = generate_wall_mesh()
@@ -42,5 +43,3 @@ func regenerate() -> void:
 	wall_mesh.mesh.surface_set_material(0, wall_material)
 
 	collision_shape.shape = ground_mesh.mesh.create_trimesh_shape()
-
-	map_origin.position = Vector3(-params.size / 2, 0, -params.size / 2)
