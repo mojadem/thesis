@@ -32,7 +32,6 @@ func _ready() -> void:
 
 
 func regenerate() -> void:
-	print("regen")
 	map = Map.create(params)
 
 	map_origin.position = Vector3(-params.size / 2, 0, -params.size / 2)
@@ -76,7 +75,6 @@ func generate_wall_mesh() -> void:
 
 
 func generate_flowers() -> void:
-	print("flower")
 	var mesh := flower_mesh.mesh
 	var multimesh := map.populate_ground(mesh, 10000, basis)
 	flower_multimesh.multimesh = multimesh
