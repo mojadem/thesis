@@ -52,4 +52,9 @@ impl SttManager {
 
         stt.start_transcribe(samples)
     }
+
+    #[func]
+    fn stereo_to_mono(samples: PackedVector2Array) -> PackedFloat32Array {
+        samples.as_slice().iter().map(|vec| vec.x).collect()
+    }
 }
