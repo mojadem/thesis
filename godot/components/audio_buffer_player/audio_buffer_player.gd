@@ -5,10 +5,7 @@ var cur_frame := 0
 var playback: AudioStreamGeneratorPlayback
 var cur_buffer: PackedFloat32Array
 
-
-func set_buffer(buffer: PackedFloat32Array) -> void:
-	cur_buffer = buffer
-	cur_frame = 0
+signal playback_finished
 
 
 func _ready() -> void:
@@ -24,8 +21,14 @@ func _fill_buffer() -> void:
 
 	while to_fill > 0:
 		if cur_frame >= cur_buffer.size():
+			playback_finished.emit()
 			break
 
 		playback.push_frame(Vector2.ONE * cur_buffer[cur_frame])
 		cur_frame += 1
 		to_fill -= 1
+
+
+func set_buffer(buffer: PackedFloat32Array) -> void:
+	cur_buffer = buffer
+	cur_frame = 0
