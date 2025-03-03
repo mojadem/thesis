@@ -4,8 +4,10 @@ extends Node
 
 @onready var subtitle_manager: SubtitleManager = $SubtitleManager
 @onready var stt_manager: SttManager = $SttManager
+@onready var tts_manager: TtsManager = $TtsManager
 
 var current_npc: Npc
+var current_response: String
 
 
 func _ready() -> void:
@@ -36,3 +38,15 @@ func _on_body_exited(body: Node3D) -> void:
 
 func _on_transcribed(transcription: String) -> void:
 	subtitle_manager.display_subtitle(transcription)
+	_on_responded(transcription)
+
+
+func _on_responded(response: String) -> void:
+	current_response = response
+	var samples := tts_manager.synthesize(response)
+	_on_synthesized(samples)
+
+
+func _on_synthesized(samples: PackedFloat32Array) -> void:
+	current_npc.say(samples)
+	subtitle_manager.display_subtitle(current_response)

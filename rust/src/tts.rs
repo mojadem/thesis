@@ -1,53 +1,53 @@
-use crate::core::tts::TtsRunner;
+use crate::core::tts::Tts;
 use godot::{classes::ProjectSettings, prelude::*};
 
 #[derive(GodotClass)]
 #[class(init, base=Node)]
 struct TtsManager {
-    #[export(file = "*.onnx.json")]
-    model_path: GString,
-    #[export]
-    speaker_id: i64,
+    tts: Option<Tts>,
+    base: Base<Node>,
+}
 
-    runner: Option<TtsRunner>,
+#[godot_api]
+impl INode for TtsManager {
+    fn process(&mut self, _delta: f64) {
+        let tts = match &self.tts {
+            Some(tts) => tts,
+            None => return,
+        };
+
+        let samples: PackedFloat32Array = match tts.check_synthesis_result() {
+            Some(samples) => samples.into(),
+            None => return,
+        };
+
+        self.base_mut()
+            .emit_signal("synthesized", &[Variant::from(samples)]);
+    }
 }
 
 #[godot_api]
 impl TtsManager {
+    #[signal]
+    fn synthesized(samples: PackedFloat32Array);
+
     #[func]
-    fn setup(&mut self) {
-        if self.runner.is_some() {
-            godot_error!("TtsManager::setup called when already set up");
-            return;
-        }
-
+    fn setup(&mut self, model_path: GString, speaker_id: i64) {
         let project_settings = ProjectSettings::singleton();
-        let model_path: String = project_settings
-            .globalize_path(&self.model_path.clone())
-            .into();
+        let model_path: String = project_settings.globalize_path(&model_path).into();
 
-        let runner = TtsRunner::new(model_path.as_str(), self.speaker_id);
-
-        self.runner = Some(runner);
+        self.tts = Some(Tts::new(&model_path, speaker_id));
         godot_print!("TtsManager::setup complete");
     }
 
     #[func]
-    fn synthesize(&self, text: GString) -> PackedFloat32Array {
+    fn start_synthesis(&self, text: GString) {
+        let tts = match &self.tts {
+            Some(tts) => tts,
+            None => return,
+        };
+
         let text = String::from(text);
-
-        match &self.runner {
-            Some(r) => {
-                godot_print!("TtsManager::synthesize called with text: {}", text);
-
-                let samples = r.synthesize(text.as_str());
-                PackedFloat32Array::from(samples)
-            }
-            None => {
-                godot_error!("TtsManager::synthesize called before setup");
-
-                PackedFloat32Array::new()
-            }
-        }
+        tts.start_synthesis(text);
     }
 }
