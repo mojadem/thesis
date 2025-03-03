@@ -11,9 +11,9 @@ signal responded(response: String)
 
 
 func _ready() -> void:
-	chat.start_worker()
 	chat.system_prompt = get_prompt_text()
 	chat.response_finished.connect(_on_response_finished)
+	chat.start_worker()
 
 
 func get_prompt_text() -> String:
