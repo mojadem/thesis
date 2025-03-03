@@ -13,6 +13,12 @@ signal responded(response: String)
 func _ready() -> void:
 	chat.system_prompt = get_prompt_text()
 	chat.response_finished.connect(_on_response_finished)
+	if chat.model_node:
+		chat.start_worker()
+
+
+func set_model(model: NobodyWhoModel) -> void:
+	chat.model_node = model
 	chat.start_worker()
 
 
