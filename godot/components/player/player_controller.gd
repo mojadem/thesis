@@ -1,4 +1,5 @@
 extends CharacterBody3D
+class_name Player
 
 const SPEED = 5.0
 const JUMP_VELOCITY = 4.5
@@ -6,6 +7,7 @@ const JUMP_VELOCITY = 4.5
 @export var controller_sensitivity: float = 1.0
 
 @onready var camera: Camera3D = %Camera3D
+@onready var npc_detector: Area3D = $NpcDetector
 
 
 func _physics_process(delta: float) -> void:
