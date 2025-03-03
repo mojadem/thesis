@@ -1,15 +1,15 @@
-use crate::core::stt::{self, Stt as SttCore};
+use crate::core::stt::{self, Stt};
 use godot::{classes::ProjectSettings, prelude::*};
 
 #[derive(GodotClass)]
 #[class(init, base=Node)]
-struct Stt {
-    stt: Option<SttCore>,
+struct SttManager {
+    stt: Option<Stt>,
     base: Base<Node>,
 }
 
 #[godot_api]
-impl INode for Stt {
+impl INode for SttManager {
     fn process(&mut self, _delta: f64) {
         let stt = match &self.stt {
             Some(stt) => stt,
@@ -22,21 +22,22 @@ impl INode for Stt {
         };
 
         self.base_mut()
-            .emit_signal("transcribe_finished", &[Variant::from(transcription)]);
+            .emit_signal("transcribed", &[Variant::from(transcription)]);
     }
 }
 
 #[godot_api]
-impl Stt {
+impl SttManager {
     #[signal]
-    fn transcribe_finished(transcription: String);
+    fn transcribed(transcription: String);
 
     #[func]
     fn setup(&mut self, model_path: GString) {
         let project_settings = ProjectSettings::singleton();
         let model_path: String = project_settings.globalize_path(&model_path).into();
 
-        self.stt = Some(SttCore::new(&model_path));
+        self.stt = Some(Stt::new(&model_path));
+        godot_print!("SttManager::setup complete");
     }
 
     #[func]

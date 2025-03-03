@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://components/stt_manager/stt_manager.gd" id="1_rvlhv"]
 [ext_resource type="PackedScene" uid="uid://c52btfrd8ossq" path="res://components/audio_recorder/audio_recorder.tscn" id="2_g4nbo"]
 
-[node name="SttManager" type="Stt"]
+[node name="SttManager" type="SttManager"]
 script = ExtResource("1_rvlhv")
 model_path = "res://bin/ggml-tiny.bin"
 

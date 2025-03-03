@@ -1,9 +1,10 @@
+use super::common::AudioSamples;
 use core::panic;
 use rubato::{FftFixedInOut, Resampler};
 use std::sync::mpsc::{Receiver, Sender};
 use whisper_rs::{FullParams, SamplingStrategy, WhisperContext, WhisperContextParameters};
 
-pub fn resample(samples_in: Vec<f32>, sr_in: usize, sr_out: usize) -> Vec<f32> {
+pub fn resample(samples_in: AudioSamples, sr_in: usize, sr_out: usize) -> AudioSamples {
     let mut samples_out = Vec::with_capacity(
         (samples_in.len() as f64 * sr_out as f64 / sr_in as f64) as usize + 1024,
     );
@@ -28,8 +29,6 @@ pub fn resample(samples_in: Vec<f32>, sr_in: usize, sr_out: usize) -> Vec<f32> {
 
     samples_out
 }
-
-pub type AudioSamples = Vec<f32>;
 
 fn transcribe(ctx: &WhisperContext, samples: AudioSamples) -> String {
     let mut state = ctx.create_state().unwrap();
@@ -82,7 +81,7 @@ impl Stt {
         match self.transcription_rx.try_recv() {
             Ok(transcription) => Some(transcription),
             Err(std::sync::mpsc::TryRecvError::Empty) => None,
-            Err(std::sync::mpsc::TryRecvError::Disconnected) => panic!("channel disconnected"),
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => panic!("stt channel disconnected"),
         }
     }
 }
