@@ -11,12 +11,12 @@
 script = ExtResource("1_yce4u")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 mesh = SubResource("CapsuleMesh_1vc85")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("CapsuleShape3D_vg4dq")
 
 [node name="AudioBufferPlayer" parent="." instance=ExtResource("1_bslwi")]
-
-[node name="TtsManager" type="TtsManager" parent="."]
-model_path = "res://bin/en_US-libritts_r-medium.onnx.json"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
