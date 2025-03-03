@@ -1,4 +1,6 @@
+use core::panic;
 use rubato::{FftFixedInOut, Resampler};
+use std::sync::mpsc::{Receiver, Sender};
 use whisper_rs::{FullParams, SamplingStrategy, WhisperContext, WhisperContextParameters};
 
 pub fn resample(samples_in: Vec<f32>, sr_in: usize, sr_out: usize) -> Vec<f32> {
@@ -27,33 +29,60 @@ pub fn resample(samples_in: Vec<f32>, sr_in: usize, sr_out: usize) -> Vec<f32> {
     samples_out
 }
 
+pub type AudioSamples = Vec<f32>;
+
+fn transcribe(ctx: &WhisperContext, samples: AudioSamples) -> String {
+    let mut state = ctx.create_state().unwrap();
+    let params = FullParams::new(SamplingStrategy::Greedy { best_of: 1 });
+
+    state.full(params, &samples).unwrap();
+
+    let num_segments = state.full_n_segments().unwrap();
+
+    let mut result = String::new();
+
+    for i in 0..num_segments {
+        let segment = state.full_get_segment_text(i).unwrap();
+        result += segment.as_str();
+    }
+
+    result
+}
+
 pub struct Stt {
-    ctx: WhisperContext,
+    samples_tx: Sender<AudioSamples>,
+    transcription_rx: Receiver<String>,
 }
 
 impl Stt {
     pub fn new(model_path: &str) -> Self {
         let ctx = WhisperContext::new_with_params(model_path, WhisperContextParameters::default())
             .unwrap();
+        let (samples_tx, samples_rx) = std::sync::mpsc::channel();
+        let (transcription_tx, transcription_rx) = std::sync::mpsc::channel();
 
-        Self { ctx }
+        std::thread::spawn(move || {
+            while let Ok(samples) = samples_rx.recv() {
+                let transcription = transcribe(&ctx, samples);
+                transcription_tx.send(transcription).unwrap();
+            }
+        });
+
+        Self {
+            samples_tx,
+            transcription_rx,
+        }
     }
 
-    pub fn transcribe(&self, samples: Vec<f32>) -> String {
-        let mut state = self.ctx.create_state().unwrap();
-        let params = FullParams::new(SamplingStrategy::Greedy { best_of: 1 });
+    pub fn start_transcribe(&self, samples: AudioSamples) {
+        self.samples_tx.send(samples).unwrap();
+    }
 
-        state.full(params, &samples).unwrap();
-
-        let num_segments = state.full_n_segments().unwrap();
-
-        let mut result = String::new();
-
-        for i in 0..num_segments {
-            let segment = state.full_get_segment_text(i).unwrap();
-            result += segment.as_str();
+    pub fn check_transcribe_result(&self) -> Option<String> {
+        match self.transcription_rx.try_recv() {
+            Ok(transcription) => Some(transcription),
+            Err(std::sync::mpsc::TryRecvError::Empty) => None,
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => panic!("channel disconnected"),
         }
-
-        result
     }
 }

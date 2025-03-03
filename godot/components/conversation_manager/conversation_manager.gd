@@ -4,7 +4,6 @@ extends Node
 @onready var stt_manager: SttManager = $SttManager
 
 
-# Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	stt_manager.transcribed.connect(_on_transcribed)
 
