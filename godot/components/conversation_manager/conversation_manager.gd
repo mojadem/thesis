@@ -61,4 +61,6 @@ func conversation():
 	subtitle_manager.show_subtitle(response)
 	npc.speak(samples)
 	await npc.audio_buffer_player.playback_finished
+	# TODO: better handle the delay between playback_finished and audio end
+	await get_tree().create_timer(1.0).timeout
 	subtitle_manager.hide_subtitle()
