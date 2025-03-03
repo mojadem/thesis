@@ -5,6 +5,6 @@
 
 [node name="SttManager" type="SttManager"]
 script = ExtResource("1_rvlhv")
-model_path = "res://bin/ggml-tiny.bin"
+model_path = "res://bin/whisper-tiny.bin"
 
 [node name="AudioRecorder" parent="." instance=ExtResource("2_g4nbo")]
