@@ -2,20 +2,14 @@ extends Control
 class_name SubtitleManager
 
 @onready var label: Label = $Label
-@onready var timer: Timer = $Timer
+@onready var label_bg: ColorRect = $Label/ColorRect
 
 
-func _ready() -> void:
-	timer.timeout.connect(_on_timeout)
-
-
-func display_subtitle(text: String) -> void:
-	if not timer.is_stopped():
-		timer.stop()
-
+func show_subtitle(text: String) -> void:
 	label.text = text
-	timer.start()
+	label_bg.show()
 
 
-func _on_timeout() -> void:
+func hide_subtitle() -> void:
 	label.text = ""
+	label_bg.hide()
