@@ -10,6 +10,9 @@ func _ready() -> void:
 
 
 func display_subtitle(text: String) -> void:
+	if not timer.is_stopped():
+		timer.stop()
+
 	label.text = text
 	timer.start()
 
