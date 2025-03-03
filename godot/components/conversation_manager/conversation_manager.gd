@@ -1,6 +1,5 @@
 extends Node
-
-@export var npc_detector: Area3D
+class_name ConversationManager
 
 @onready var subtitle_manager: SubtitleManager = $SubtitleManager
 @onready var audio_recorder: AudioRecorder = $AudioRecorder
@@ -12,9 +11,12 @@ var current_npc: Npc
 
 
 func _ready() -> void:
-	npc_detector.body_entered.connect(_on_body_entered)
-	npc_detector.body_exited.connect(_on_body_exited)
 	audio_recorder.recorded.connect(_on_recorded)
+
+
+func set_player(player: Player) -> void:
+	player.npc_detector.body_entered.connect(_on_body_entered)
+	player.npc_detector.body_exited.connect(_on_body_exited)
 
 
 func _on_body_entered(body: Node3D) -> void:
