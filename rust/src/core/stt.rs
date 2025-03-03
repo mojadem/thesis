@@ -27,11 +27,11 @@ pub fn resample(samples_in: Vec<f32>, sr_in: usize, sr_out: usize) -> Vec<f32> {
     samples_out
 }
 
-pub struct SttRunner {
+pub struct Stt {
     ctx: WhisperContext,
 }
 
-impl SttRunner {
+impl Stt {
     pub fn new(model_path: &str) -> Self {
         let ctx = WhisperContext::new_with_params(model_path, WhisperContextParameters::default())
             .unwrap();
