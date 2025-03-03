@@ -1,10 +1,7 @@
-[gd_scene load_steps=3 format=3 uid="uid://c16nukqtrdvp3"]
+[gd_scene load_steps=2 format=3 uid="uid://c16nukqtrdvp3"]
 
 [ext_resource type="Script" path="res://components/stt_manager/stt_manager.gd" id="1_rvlhv"]
-[ext_resource type="PackedScene" uid="uid://c52btfrd8ossq" path="res://components/audio_recorder/audio_recorder.tscn" id="2_g4nbo"]
 
 [node name="SttManager" type="SttManager"]
 script = ExtResource("1_rvlhv")
 model_path = "res://bin/whisper-tiny.bin"
-
-[node name="AudioRecorder" parent="." instance=ExtResource("2_g4nbo")]
