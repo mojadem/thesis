@@ -1,6 +1,5 @@
 extends AudioStreamPlayer
-
-@export var sample_rate := 16000
+class_name AudioRecorder
 
 const EFFECT_NAME = "Capture"
 
