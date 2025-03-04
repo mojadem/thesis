@@ -16,7 +16,4 @@ script = ExtResource("1_q17e0")
 [node name="TtsManager" parent="." instance=ExtResource("4_56id2")]
 model_path = "res://bin/en_US-libritts_r-medium.onnx.json"
 
-[node name="NobodyWhoModel" type="NobodyWhoModel" parent="."]
-model_path = "res://bin/model.gguf"
-
 [node name="AudioRecorder" parent="." instance=ExtResource("5_vjiqb")]

@@ -5,7 +5,6 @@ class_name ConversationManager
 @onready var audio_recorder: AudioRecorder = $AudioRecorder
 @onready var stt_manager: SttManager = $SttManager
 @onready var tts_manager: TtsManager = $TtsManager
-@onready var model: NobodyWhoModel = $NobodyWhoModel
 
 var current_npc: Npc
 
