@@ -143,10 +143,15 @@ impl Map {
     }
 
     fn get_vertex_height(&self, vertex: VertexHandle<MapVertex>) -> f32 {
-        let height = f32::max(
-            0.0,
-            self.params.height - vertex.data().distance_to_peak as f32 * self.get_height_step(),
-        );
+        // TODO: handle special case better to flatten peak
+        let height = if vertex.data().distance_to_peak == 0 {
+            self.params.height - self.get_height_step() * 0.5
+        } else {
+            f32::max(
+                0.0,
+                self.params.height - vertex.data().distance_to_peak as f32 * self.get_height_step(),
+            )
+        };
 
         let mut rng = ChaCha8Rng::seed_from_u64(vertex.index() as u64);
         let height = height + rng.random_range(self.params.jitter * -1.0..self.params.jitter);
