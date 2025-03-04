@@ -33,6 +33,9 @@ script = ExtResource("1_32d2j")
 player = ExtResource("2_fr5ys")
 npc = ExtResource("3_5161y")
 
+[node name="NobodyWhoModel" type="NobodyWhoModel" parent="."]
+model_path = "res://bin/model.gguf"
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_q4vh4")
 
