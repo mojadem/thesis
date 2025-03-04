@@ -55,7 +55,7 @@ func conversation():
 	npc.say(transcription)
 
 	var response: String = await npc.responded
-	tts_manager.start_synthesis(response)
+	tts_manager.start_synthesis(response, npc.speaker_id)
 
 	var samples: PackedFloat32Array = await tts_manager.synthesized
 	# TODO: split response into sentences to synthesize each one

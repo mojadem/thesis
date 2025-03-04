@@ -21,39 +21,45 @@ fn synthesize(synth: &PiperSpeechSynthesizer, text: String) -> AudioSamples {
     samples
 }
 
+struct SynthesisRequest {
+    text: String,
+    speaker_id: i64,
+}
+
 pub struct Tts {
-    text_tx: Sender<String>,
+    request_tx: Sender<SynthesisRequest>,
     samples_rx: Receiver<AudioSamples>,
 }
 
 impl Tts {
-    // TODO: support changing speaker_id at synthesis time
-    pub fn new(model_path: &str, speaker_id: i64) -> Self {
+    pub fn new(model_path: &str) -> Self {
         init_ort_environment();
 
         let model_path = Path::new(model_path);
         let model = piper_rs::from_config_path(model_path).unwrap();
-        model.set_speaker(speaker_id);
-        let synth = PiperSpeechSynthesizer::new(model).unwrap();
 
-        let (text_tx, text_rx) = std::sync::mpsc::channel();
+        let (request_tx, request_rx) = std::sync::mpsc::channel::<SynthesisRequest>();
         let (samples_tx, samples_rx) = std::sync::mpsc::channel();
 
         std::thread::spawn(move || {
-            while let Ok(text) = text_rx.recv() {
-                let samples = synthesize(&synth, text);
+            while let Ok(request) = request_rx.recv() {
+                model.set_speaker(request.speaker_id);
+                let synth = PiperSpeechSynthesizer::new(model.clone()).unwrap();
+
+                let samples = synthesize(&synth, request.text);
                 samples_tx.send(samples).unwrap();
             }
         });
 
         Self {
-            text_tx,
+            request_tx,
             samples_rx,
         }
     }
 
-    pub fn start_synthesis(&self, text: String) {
-        self.text_tx.send(text).unwrap();
+    pub fn start_synthesis(&self, text: String, speaker_id: i64) {
+        let synthesis_request = SynthesisRequest { text, speaker_id };
+        self.request_tx.send(synthesis_request).unwrap();
     }
 
     pub fn check_synthesis_result(&self) -> Option<AudioSamples> {

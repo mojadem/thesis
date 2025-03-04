@@ -32,22 +32,22 @@ impl TtsManager {
     fn synthesized(samples: PackedFloat32Array);
 
     #[func]
-    fn setup(&mut self, model_path: GString, speaker_id: i64) {
+    fn setup(&mut self, model_path: GString) {
         let project_settings = ProjectSettings::singleton();
         let model_path: String = project_settings.globalize_path(&model_path).into();
 
-        self.tts = Some(Tts::new(&model_path, speaker_id));
+        self.tts = Some(Tts::new(&model_path));
         godot_print!("TtsManager::setup complete");
     }
 
     #[func]
-    fn start_synthesis(&self, text: GString) {
+    fn start_synthesis(&self, text: GString, speaker_id: i64) {
         let tts = match &self.tts {
             Some(tts) => tts,
             None => return,
         };
 
         let text = String::from(text);
-        tts.start_synthesis(text);
+        tts.start_synthesis(text, speaker_id);
     }
 }
