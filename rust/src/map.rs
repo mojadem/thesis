@@ -43,6 +43,12 @@ impl Map {
         let mut st = SurfaceTool::new_gd();
 
         st.begin(PrimitiveType::TRIANGLES);
+        st.set_color(Color {
+            r: 1.0,
+            g: 0.0,
+            b: 0.0,
+            a: 1.0,
+        });
 
         for v in self.map.get_mesh_vertices() {
             st.add_vertex(v.into());
@@ -86,18 +92,29 @@ impl Map {
         let mut multimesh = MultiMesh::new_gd();
         multimesh.set_transform_format(TransformFormat::TRANSFORM_3D);
         multimesh.set_mesh(&mesh);
+        multimesh.set_use_colors(true);
         multimesh.set_instance_count(count);
         multimesh.set_visible_instance_count(-1); // -1 draws all instances
 
         // TODO: parameterize
         let height_offset = 0.1;
+        let colors = array![
+            // yellow
+            Color::from_u32_rgba(0xd79921ff, ColorChannelOrder::RGBA),
+            // blue
+            Color::from_u32_rgba(0x458588ff, ColorChannelOrder::RGBA),
+            // red
+            Color::from_u32_rgba(0xcc241dff, ColorChannelOrder::RGBA),
+        ];
 
         for i in 0..count {
             let point = self.get_random_point();
-            let instance_pos =
-                Vector3::new(point.x, self.get_height(point) + height_offset, point.y);
-            multimesh
-                .set_instance_transform(i, Transform3D::new(self.base().get_basis(), instance_pos));
+            let position = Vector3::new(point.x, self.get_height(point) + height_offset, point.y);
+            let transform = Transform3D::new(self.base().get_basis(), position);
+            let color = colors.pick_random().unwrap();
+
+            multimesh.set_instance_transform(i, transform);
+            multimesh.set_instance_color(i, color);
         }
 
         multimesh
