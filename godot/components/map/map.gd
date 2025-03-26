@@ -28,7 +28,10 @@ extends Map
 
 
 func _ready() -> void:
-	params = MapParams.new()
+	if not params:
+		print("ERROR: no params in map.gd")
+
+	regenerate()
 
 
 func regenerate() -> void:
@@ -37,7 +40,7 @@ func regenerate() -> void:
 
 	ground_mesh.mesh = generate_ground_mesh()
 	wall_mesh.mesh = generate_wall_mesh()
-	flower_multimesh.multimesh = populate_ground(flower_mesh.mesh, 50000)
+	flower_multimesh.multimesh = populate_ground(flower_mesh.mesh, 10000)
 
 	ground_mesh.mesh.surface_set_material(0, ground_material)
 	wall_mesh.mesh.surface_set_material(0, wall_material)
