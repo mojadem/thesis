@@ -1,6 +1,8 @@
 @tool
 extends Map
 
+@export_tool_button("Regenerate", "Callable") var regenerate_action = regenerate
+
 @onready var map_origin: Node3D = %MapOrigin
 @onready var collision_shape: CollisionShape3D = %CollisionShape3D
 @onready var ground_mesh: MeshInstance3D = %GroundMesh
@@ -35,6 +37,11 @@ func _ready() -> void:
 
 
 func regenerate() -> void:
+	if not params:
+		params = MapParams.new()
+		# regenerate will be called again from params setter
+		return
+
 	regenerate_map(params)
 	map_origin.position = get_map_origin()
 
