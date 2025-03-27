@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3 uid="uid://dw0n3kspsmsgx"]
 
-[ext_resource type="Script" path="res://components/player/player_controller.gd" id="1_cnhvg"]
+[ext_resource type="Script" uid="uid://cehmj65jg41a8" path="res://components/player/player_controller.gd" id="1_cnhvg"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_7k87o"]
 

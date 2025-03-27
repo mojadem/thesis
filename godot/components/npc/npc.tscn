@@ -1,8 +1,8 @@
 [gd_scene load_steps=8 format=3 uid="uid://chx28tf2fk5m"]
 
 [ext_resource type="PackedScene" uid="uid://b14mi05vxq73j" path="res://components/audio_buffer_player/audio_buffer_player.tscn" id="1_bslwi"]
-[ext_resource type="Script" path="res://components/npc/npc.gd" id="1_yce4u"]
-[ext_resource type="Shader" path="res://shaders/color.gdshader" id="2_d1evc"]
+[ext_resource type="Script" uid="uid://dmn46t6jnuas" path="res://components/npc/npc.gd" id="1_yce4u"]
+[ext_resource type="Shader" uid="uid://b471xkq1kmkn" path="res://shaders/color.gdshader" id="2_d1evc"]
 [ext_resource type="NobodyWhoSampler" uid="uid://cgs4b0k17shsx" path="res://res/default_nobody_who_sampler.tres" id="3_4lruw"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ds2ol"]
