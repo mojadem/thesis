@@ -8,11 +8,13 @@ use spade::Point2 as SpadePoint2;
 use spade::Triangulation;
 use spade::{DelaunayTriangulation, FloatTriangulation, HasPosition};
 
+#[derive(Copy, Clone, Debug)]
 pub struct Point2 {
     pub x: f32,
     pub y: f32,
 }
 
+#[derive(Copy, Clone, Debug)]
 pub struct Point3 {
     pub x: f32,
     pub y: f32,
