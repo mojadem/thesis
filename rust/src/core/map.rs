@@ -176,6 +176,13 @@ impl Map {
             .unwrap_or(0.0)
     }
 
+    pub fn get_mesh_faces(&self) -> Vec<[Point3; 3]> {
+        self.triangulation
+            .inner_faces()
+            .map(|f| f.vertices().map(|v| self.get_vertex_position(v)))
+            .collect()
+    }
+
     pub fn get_mesh_vertices(&self) -> Vec<Point3> {
         self.triangulation
             .inner_faces()
