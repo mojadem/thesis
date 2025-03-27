@@ -30,8 +30,8 @@ extends Map
 func _ready() -> void:
 	if not params:
 		print("ERROR: no params in map.gd")
-
-	regenerate()
+	else:
+		regenerate()
 
 
 func regenerate() -> void:
