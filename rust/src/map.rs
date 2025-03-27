@@ -50,11 +50,18 @@ impl Map {
             a: 1.0,
         });
 
-        for v in self.map.get_mesh_vertices() {
-            st.add_vertex(v.into());
+        for f in self.map.get_mesh_faces() {
+            let v0_to_v1 = Vector3::from(f[1]) - Vector3::from(f[0]);
+            let v0_to_v2 = Vector3::from(f[2]) - Vector3::from(f[0]);
+
+            let normal = v0_to_v1.cross(v0_to_v2);
+            st.set_normal(normal);
+
+            for v in f {
+                st.add_vertex(v.into());
+            }
         }
 
-        st.generate_normals();
         st.commit().unwrap()
     }
 
