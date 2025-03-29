@@ -1,7 +1,7 @@
 extends AudioStreamPlayer
 class_name AudioRecorder
 
-const EFFECT_NAME = "Capture"
+const BUS_NAME = "Capture"
 
 var is_recording := false
 
@@ -12,8 +12,8 @@ signal recorded(recording: PackedVector2Array, sample_rate: float)
 
 
 func _ready() -> void:
-	var bus_i := AudioServer.get_bus_index(EFFECT_NAME)
-	effect = AudioServer.get_bus_effect(bus_i, 0)
+	var i := AudioServer.get_bus_index(BUS_NAME)
+	effect = AudioServer.get_bus_effect(i, 0)
 
 
 func _process(_delta: float) -> void:
