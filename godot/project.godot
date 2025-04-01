@@ -19,6 +19,10 @@ config/icon="res://icon.svg"
 
 driver/enable_input=true
 
+[autoload]
+
+ConversationManager="*res://components/conversation_manager/conversation_manager.tscn"
+
 [display]
 
 window/size/mode=3

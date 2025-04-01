@@ -1,10 +1,10 @@
 extends Node
-class_name ConversationManager
 
-@onready var subtitle_manager: SubtitleManager = $SubtitleManager
 @onready var audio_recorder: AudioRecorder = $AudioRecorder
 @onready var stt_manager: SttManager = $SttManager
 @onready var tts_manager: TtsManager = $TtsManager
+@onready var model: NobodyWhoModel = $NobodyWhoModel
+@onready var subtitle_manager: SubtitleManager = $SubtitleManager
 
 var current_npc: Npc
 
@@ -13,27 +13,15 @@ func _ready() -> void:
 	audio_recorder.recorded.connect(_on_recorded)
 
 
-func set_player(player: Player) -> void:
-	player.npc_detector.body_entered.connect(_on_body_entered)
-	player.npc_detector.body_exited.connect(_on_body_exited)
-
-
-func _on_body_entered(body: Node3D) -> void:
-	var npc := body as Npc
-	if not npc:
-		return
-
+func set_npc(npc: Npc):
 	if current_npc:
 		print("ERROR: encountered a second NPC in ConversationManager")
 
 	current_npc = npc
+	npc.set_model(model)
 
 
-func _on_body_exited(body: Node3D) -> void:
-	var npc := body as Npc
-	if not npc:
-		return
-
+func remove_npc(npc: Npc):
 	assert(npc == current_npc, "ERROR: npc and current_npc is out of sync in ConversationManager")
 	current_npc = null
 

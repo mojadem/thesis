@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://bsoorm8qde0d6"]
+[gd_scene load_steps=6 format=3 uid="uid://clwsg4b1fxya0"]
 
 [ext_resource type="Script" uid="uid://buanvutonles3" path="res://components/conversation_manager/conversation_manager.gd" id="1_q17e0"]
 [ext_resource type="PackedScene" uid="uid://cltctx87dtflx" path="res://components/subtitle_manager/subtitle_manager.tscn" id="1_qgp3u"]
@@ -9,11 +9,14 @@
 [node name="ConversationManager" type="Node"]
 script = ExtResource("1_q17e0")
 
-[node name="SubtitleManager" parent="." instance=ExtResource("1_qgp3u")]
+[node name="AudioRecorder" parent="." instance=ExtResource("5_vjiqb")]
 
 [node name="SttManager" parent="." instance=ExtResource("2_7a542")]
 
 [node name="TtsManager" parent="." instance=ExtResource("4_56id2")]
 model_path = "res://bin/en_US-libritts_r-medium.onnx.json"
 
-[node name="AudioRecorder" parent="." instance=ExtResource("5_vjiqb")]
+[node name="NobodyWhoModel" type="NobodyWhoModel" parent="."]
+model_path = "res://bin/model.gguf"
+
+[node name="SubtitleManager" parent="." instance=ExtResource("1_qgp3u")]

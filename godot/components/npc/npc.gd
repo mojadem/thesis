@@ -1,4 +1,4 @@
-extends CharacterBody3D
+extends Area3D
 class_name Npc
 
 @export_file("*.md") var prompt_file: String
