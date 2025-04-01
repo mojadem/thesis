@@ -44,6 +44,7 @@ func _on_recorded(recording: PackedVector2Array, sample_rate: float) -> void:
 
 	var samples := SttManager.stereo_to_mono(recording)
 	stt_manager.start_transcribe(samples, sample_rate)
+	print("recording received, starting conversation")
 	conversation()
 
 
@@ -51,13 +52,16 @@ func conversation():
 	var npc := current_npc
 
 	var transcription: String = await stt_manager.transcribed
+	print("transcription:", transcription)
 	subtitle_manager.show_subtitle(transcription)
 	npc.say(transcription)
 
 	var response: String = await npc.responded
+	print("response:", response)
 	tts_manager.start_synthesis(response, npc.speaker_id)
 
 	var samples: PackedFloat32Array = await tts_manager.synthesized
+	print("speech synthesized, playing now")
 	# TODO: split response into sentences to synthesize each one
 	subtitle_manager.show_subtitle(response)
 	npc.speak(samples)
