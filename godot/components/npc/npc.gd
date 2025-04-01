@@ -30,6 +30,7 @@ func get_prompt_text() -> String:
 func say(text: String) -> void:
 	if not chat.model_node:
 		print("ERROR: NobodyWhoChat.model_node not initialized in Npc")
+		return
 
 	chat.say(text)
 
