@@ -1,6 +1,5 @@
-[gd_scene load_steps=9 format=3 uid="uid://u1lurhplvfeb"]
+[gd_scene load_steps=8 format=3 uid="uid://u1lurhplvfeb"]
 
-[ext_resource type="PackedScene" uid="uid://bsoorm8qde0d6" path="res://components/conversation_manager/conversation_manager.tscn" id="1_aw5pg"]
 [ext_resource type="PackedScene" uid="uid://dw0n3kspsmsgx" path="res://components/player/player.tscn" id="1_fag76"]
 [ext_resource type="PackedScene" uid="uid://chx28tf2fk5m" path="res://components/npc/npc.tscn" id="2_vfl6b"]
 
@@ -24,9 +23,6 @@ size = Vector2(50, 50)
 
 [node name="Test" type="Node3D"]
 
-[node name="ConversationManager" parent="." node_paths=PackedStringArray("npc_detector") instance=ExtResource("1_aw5pg")]
-npc_detector = NodePath("../Player/NpcDetector")
-
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_indnc")
 
@@ -46,10 +42,10 @@ shape = SubResource("WorldBoundaryShape3D_al8ds")
 
 [node name="NPC" parent="." instance=ExtResource("2_vfl6b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+prompt_file = "res://prompts/extra-npc-1.md"
 
-[node name="NobodyWhoChat" parent="NPC" index="3" node_paths=PackedStringArray("model_node")]
-model_node = NodePath("../../ConversationManager/NobodyWhoModel")
+[node name="MeshInstance3D" parent="NPC" index="0"]
+interpolation_speed = 4.0
 
-[editable path="ConversationManager"]
 [editable path="Player"]
 [editable path="NPC"]
