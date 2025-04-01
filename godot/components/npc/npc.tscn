@@ -1,34 +1,51 @@
-[gd_scene load_steps=8 format=3 uid="uid://chx28tf2fk5m"]
+[gd_scene load_steps=12 format=3 uid="uid://chx28tf2fk5m"]
 
 [ext_resource type="PackedScene" uid="uid://b14mi05vxq73j" path="res://components/audio_buffer_player/audio_buffer_player.tscn" id="1_bslwi"]
 [ext_resource type="Script" uid="uid://dmn46t6jnuas" path="res://components/npc/npc.gd" id="1_yce4u"]
-[ext_resource type="Shader" uid="uid://b471xkq1kmkn" path="res://shaders/color.gdshader" id="2_d1evc"]
+[ext_resource type="Shader" uid="uid://llvggcfy7v2w" path="res://shaders/npc.gdshader" id="2_rd8mp"]
 [ext_resource type="NobodyWhoSampler" uid="uid://cgs4b0k17shsx" path="res://res/default_nobody_who_sampler.tres" id="3_4lruw"]
+[ext_resource type="Script" uid="uid://c614q7m74jy33" path="res://components/npc/npc_mesh.gd" id="3_eckpm"]
+[ext_resource type="AudioStream" uid="uid://cgl175m073co4" path="res://components/npc/test_audio.wav" id="5_720ri"]
+[ext_resource type="PackedScene" uid="uid://duejt8uud70pm" path="res://components/audio_analyzer/audio_analyzer.tscn" id="6_a77qe"]
+[ext_resource type="Script" uid="uid://bb4bv861h210g" path="res://components/npc/audio_tester.gd" id="6_eckpm"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ds2ol"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_720ri"]
 render_priority = 0
-shader = ExtResource("2_d1evc")
+shader = ExtResource("2_rd8mp")
+shader_parameter/scale = 1.01066
 shader_parameter/color = Color(1, 1, 1, 1)
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_1vc85"]
-material = SubResource("ShaderMaterial_ds2ol")
+[sub_resource type="SphereMesh" id="SphereMesh_b7f4q"]
+material = SubResource("ShaderMaterial_720ri")
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_vg4dq"]
+[sub_resource type="SphereShape3D" id="SphereShape3D_a77qe"]
 
 [node name="NPC" type="Area3D"]
 script = ExtResource("1_yce4u")
 prompt_file = "res://prompts/conversational.md"
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." node_paths=PackedStringArray("audio_analyzer")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-mesh = SubResource("CapsuleMesh_1vc85")
+mesh = SubResource("SphereMesh_b7f4q")
+script = ExtResource("3_eckpm")
+audio_analyzer = NodePath("../AudioAnalyzer")
+scale_multiplier = 10.0
+interpolation_speed = 5.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-shape = SubResource("CapsuleShape3D_vg4dq")
+shape = SubResource("SphereShape3D_a77qe")
 
 [node name="AudioBufferPlayer" parent="." instance=ExtResource("1_bslwi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+bus = &"Speech"
+
+[node name="AudioTester" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("5_720ri")
+bus = &"Speech"
+script = ExtResource("6_eckpm")
+
+[node name="AudioAnalyzer" parent="." instance=ExtResource("6_a77qe")]
 
 [node name="NobodyWhoChat" type="NobodyWhoChat" parent="."]
 sampler = ExtResource("3_4lruw")
