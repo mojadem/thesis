@@ -1,0 +1,9 @@
+[gd_resource type="CylinderMesh" load_steps=2 format=3 uid="uid://blpjyb820y8i5"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_awvkg"]
+billboard_mode = 2
+
+[resource]
+material = SubResource("StandardMaterial3D_awvkg")
+height = 10.0
+radial_segments = 5

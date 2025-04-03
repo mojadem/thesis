@@ -1,18 +1,31 @@
-[gd_scene load_steps=7 format=3 uid="uid://cgitepy85qfu5"]
+[gd_scene load_steps=9 format=3 uid="uid://cgitepy85qfu5"]
 
 [ext_resource type="PackedScene" uid="uid://l01k8666w1ou" path="res://components/dont_embed_resource/dont_embed_resource.tscn" id="1_h6jtl"]
 [ext_resource type="Script" uid="uid://cw4kjhxfsixwa" path="res://components/map/map.gd" id="1_r1oid"]
-[ext_resource type="PackedScene" uid="uid://dbgknjws703rm" path="res://components/flower/flower.tscn" id="2_04jic"]
+[ext_resource type="Script" uid="uid://ci0miqdf18s4s" path="res://components/map/map_params.gd" id="2_4gef0"]
 [ext_resource type="Material" uid="uid://dvrkci1seqqs" path="res://materials/ground.tres" id="2_x6m7a"]
 [ext_resource type="Material" uid="uid://dajgqj808n6dy" path="res://materials/wall.tres" id="3_1jnek"]
+[ext_resource type="SphereMesh" uid="uid://b7u8slxiaf2x4" path="res://res/flower_mesh.tres" id="3_tb0tq"]
+[ext_resource type="CylinderMesh" uid="uid://blpjyb820y8i5" path="res://res/tree_mesh.tres" id="4_4gef0"]
 
-[sub_resource type="MapParams" id="MapParams_awvkg"]
+[sub_resource type="Resource" id="Resource_f4eee"]
+script = ExtResource("2_4gef0")
+size = 500.0
+height = 100.0
+radius = 25.0
+base_distance = 4
+wall_distance = 6
+wall_height = 25.0
+flower_density = 20.0
+tree_density = 1.0
 
 [node name="Map" type="Node3D"]
 script = ExtResource("1_r1oid")
+params = SubResource("Resource_f4eee")
+flower_mesh = ExtResource("3_tb0tq")
+tree_mesh = ExtResource("4_4gef0")
 ground_material = ExtResource("2_x6m7a")
 wall_material = ExtResource("3_1jnek")
-params = SubResource("MapParams_awvkg")
 
 [node name="MapOrigin" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -250, 0, -250)
@@ -28,11 +41,10 @@ unique_name_in_owner = true
 [node name="WallMesh" type="MeshInstance3D" parent="MapOrigin"]
 unique_name_in_owner = true
 
-[node name="FlowerMesh" parent="MapOrigin" instance=ExtResource("2_04jic")]
+[node name="FlowerMultiMesh" type="MultiMeshInstance3D" parent="MapOrigin"]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 0.04, 250)
 
-[node name="MultiMeshInstance3D" type="MultiMeshInstance3D" parent="MapOrigin"]
+[node name="TreeMultiMesh" type="MultiMeshInstance3D" parent="MapOrigin"]
 unique_name_in_owner = true
 
 [node name="DontEmbedGroundMesh" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
@@ -47,6 +59,10 @@ target_property = "mesh"
 target_node = NodePath("../MapOrigin/StaticBody3D/CollisionShape3D")
 target_property = "shape"
 
-[node name="DontEmbedMultiMesh" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
-target_node = NodePath("../MapOrigin/MultiMeshInstance3D")
+[node name="DontEmbedFlowerMultiMesh" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
+target_node = NodePath("../MapOrigin/FlowerMultiMesh")
+target_property = "multimesh"
+
+[node name="DontEmbedTreeMultiMesh" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
+target_node = NodePath("../MapOrigin/TreeMultiMesh")
 target_property = "multimesh"

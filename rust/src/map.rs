@@ -29,16 +29,17 @@ impl HasPosition for MapVertex {
 #[class(tool, no_init)]
 struct Map {
     triangulation: DelaunayTriangulation<MapVertex>,
-    params: Gd<MapParams>,
+    size: f32,
+    height: f32,
+    height_step: f32,
 }
 
 #[godot_api]
 impl Map {
     #[func]
-    fn create(params: Gd<MapParams>) -> Gd<Self> {
-        let poisson_points = Map::generate_poisson_points(params.bind().size, params.bind().radius);
-        let boundary_points =
-            Map::generate_boundary_points(params.bind().size, params.bind().radius);
+    fn create(size: f32, radius: f32, height: f32, height_step: f32) -> Gd<Self> {
+        let poisson_points = Map::generate_poisson_points(size, radius);
+        let boundary_points = Map::generate_boundary_points(size, radius);
 
         let points = [boundary_points, poisson_points]
             .concat()
@@ -53,7 +54,9 @@ impl Map {
 
         let mut map = Self {
             triangulation,
-            params,
+            size,
+            height,
+            height_step,
         };
 
         map.assign_distances();
@@ -63,11 +66,7 @@ impl Map {
 
     #[func]
     fn get_map_origin(&self) -> Vector3 {
-        Vector3::new(
-            -self.params.bind().size / 2.0,
-            0.0,
-            -self.params.bind().size / 2.0,
-        )
+        Vector3::new(-self.size / 2.0, 0.0, -self.size / 2.0)
     }
 
     #[func]
@@ -104,12 +103,12 @@ impl Map {
     }
 
     #[func]
-    fn generate_wall_mesh(&self) -> Gd<ArrayMesh> {
+    fn generate_wall_mesh(&self, wall_distance: i32, wall_height: f32) -> Gd<ArrayMesh> {
         let mut st = SurfaceTool::new_gd();
 
         st.begin(PrimitiveType::TRIANGLES);
 
-        for v in self.generate_wall_mesh_vertices(self.params.bind().wall_height) {
+        for v in self.generate_wall_mesh_vertices(wall_distance as usize, wall_height) {
             st.add_vertex(v);
         }
 
@@ -136,8 +135,8 @@ impl Map {
         let mut rng = RandomNumberGenerator::new_gd();
 
         Vector2::new(
-            rng.randf_range(0.0, self.params.bind().size),
-            rng.randf_range(0.0, self.params.bind().size),
+            rng.randf_range(0.0, self.size),
+            rng.randf_range(0.0, self.size),
         )
     }
 
@@ -226,7 +225,7 @@ impl Map {
     }
 
     fn get_peak(&self) -> VertexHandle<MapVertex> {
-        let midpoint = Point2::new(self.params.bind().size / 2.0, self.params.bind().size / 2.0);
+        let midpoint = Point2::new(self.size / 2.0, self.size / 2.0);
         self.triangulation.nearest_neighbor(midpoint).unwrap()
     }
 
@@ -260,19 +259,14 @@ impl Map {
         }
     }
 
-    fn get_height_step(&self) -> f32 {
-        self.params.bind().height / self.params.bind().base_distance as f32
-    }
-
     fn get_vertex_height(&self, vertex: VertexHandle<MapVertex>) -> f32 {
         // TODO: handle special case better to flatten peak
         let height = if vertex.data().distance_to_peak == 0 {
-            self.params.bind().height - self.get_height_step() * 0.5
+            self.height - self.height_step * 0.5
         } else {
             f32::max(
                 0.0,
-                self.params.bind().height
-                    - vertex.data().distance_to_peak as f32 * self.get_height_step(),
+                self.height - vertex.data().distance_to_peak as f32 * self.height_step,
             )
         };
 
@@ -302,24 +296,25 @@ impl Map {
             .collect()
     }
 
-    fn get_wall_base_vertex_pairs(
+    fn get_vertex_pairs_with_distance(
         &self,
+        distance: usize,
     ) -> Vec<(VertexHandle<MapVertex>, VertexHandle<MapVertex>)> {
         self.triangulation
             .undirected_edges()
             .filter(|e| {
                 e.vertices()
                     .into_iter()
-                    .all(|v| v.data().distance_to_peak as i32 == self.params.bind().wall_distance)
+                    .all(|v| v.data().distance_to_peak == distance)
             })
             .map(|e| e.as_directed())
             .map(|e| (e.from(), e.to()))
             .collect()
     }
 
-    fn generate_wall_mesh_vertices(&self, wall_height: f32) -> Vec<Vector3> {
+    fn generate_wall_mesh_vertices(&self, distance: usize, height: f32) -> Vec<Vector3> {
         let pairs = self
-            .get_wall_base_vertex_pairs()
+            .get_vertex_pairs_with_distance(distance)
             .into_iter()
             .map(|(v1, v2)| (self.get_vertex_position(v1), self.get_vertex_position(v2)));
 
@@ -327,8 +322,8 @@ impl Map {
 
         for base_pair in pairs {
             let top_pair = (
-                Vector3::from(base_pair.0) + Vector3::UP * wall_height,
-                Vector3::from(base_pair.1) + Vector3::UP * wall_height,
+                Vector3::from(base_pair.0) + Vector3::UP * height,
+                Vector3::from(base_pair.1) + Vector3::UP * height,
             );
 
             let b0_to_b1 = base_pair.1 - base_pair.0;
@@ -366,122 +361,5 @@ impl Map {
         }
 
         verts
-    }
-}
-
-#[derive(GodotClass)]
-#[class(tool, base=Resource)]
-struct MapParams {
-    #[export]
-    #[var(get, set = set_size)]
-    size: f32,
-
-    #[export]
-    #[var(get, set = set_height)]
-    height: f32,
-
-    #[export]
-    #[var(get, set = set_radius)]
-    radius: f32,
-
-    #[export]
-    #[var(get, set = set_base_distance)]
-    base_distance: i32,
-
-    #[export]
-    #[var(get, set = set_wall_distance)]
-    wall_distance: i32,
-
-    #[export]
-    #[var(get, set = set_wall_height)]
-    wall_height: f32,
-
-    base: Base<Resource>,
-}
-
-#[godot_api]
-impl IResource for MapParams {
-    fn init(base: Base<Resource>) -> Self {
-        Self {
-            size: 500.0,
-            height: 100.0,
-            radius: 25.0,
-            base_distance: 4,
-            wall_distance: 6,
-            wall_height: 25.0,
-            base,
-        }
-    }
-}
-
-#[godot_api]
-impl MapParams {
-    #[func]
-    pub fn set_size(&mut self, value: f32) {
-        if value == self.size {
-            return;
-        }
-        self.size = value;
-        self.base_mut().emit_changed();
-    }
-
-    #[func]
-    pub fn set_height(&mut self, value: f32) {
-        if value == self.height {
-            return;
-        }
-        self.height = value;
-        self.base_mut().emit_changed();
-    }
-
-    #[func]
-    pub fn set_radius(&mut self, value: f32) {
-        if value == self.radius {
-            return;
-        }
-        self.radius = value;
-        self.base_mut().emit_changed();
-    }
-
-    #[func]
-    pub fn set_base_distance(&mut self, value: i32) {
-        if value == self.base_distance {
-            return;
-        }
-
-        if value < 0 {
-            return;
-        }
-
-        self.base_distance = value;
-        self.base_mut().emit_changed();
-    }
-
-    #[func]
-    pub fn set_wall_distance(&mut self, value: i32) {
-        if value == self.wall_distance {
-            return;
-        }
-
-        if value < 0 {
-            return;
-        }
-
-        self.wall_distance = value;
-        self.base_mut().emit_changed();
-    }
-
-    #[func]
-    pub fn set_wall_height(&mut self, value: f32) {
-        if value == self.wall_height {
-            return;
-        }
-
-        if value < 0.0 {
-            return;
-        }
-
-        self.wall_height = value;
-        self.base_mut().emit_changed();
     }
 }
