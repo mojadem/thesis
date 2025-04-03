@@ -1,8 +1,6 @@
 use std::collections::{HashSet, VecDeque};
 
 use fast_poisson::Poisson2D;
-use rand::{Rng, SeedableRng};
-use rand_chacha::ChaCha8Rng;
 use spade::handles::{FixedVertexHandle, VertexHandle};
 use spade::Point2 as SpadePoint2;
 use spade::Triangulation;
@@ -40,7 +38,6 @@ pub struct MapParams {
     pub height: f32,
     pub radius: f32,
     pub base_distance: usize,
-    pub jitter: f32,
     pub wall_distance: usize,
     pub wall_height: f32,
 }
@@ -154,9 +151,6 @@ impl Map {
                 self.params.height - vertex.data().distance_to_peak as f32 * self.get_height_step(),
             )
         };
-
-        let mut rng = ChaCha8Rng::seed_from_u64(vertex.index() as u64);
-        let height = height + rng.random_range(self.params.jitter * -1.0..self.params.jitter);
 
         return height;
     }

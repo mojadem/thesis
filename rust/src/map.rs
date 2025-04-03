@@ -219,10 +219,6 @@ pub struct MapParams {
     pub base_distance: i32,
 
     #[export]
-    #[var(get, set = set_jitter)]
-    pub jitter: f32,
-
-    #[export]
     #[var(get, set = set_wall_distance)]
     pub wall_distance: i32,
 
@@ -241,7 +237,6 @@ impl IResource for MapParams {
             height: 100.0,
             radius: 25.0,
             base_distance: 4,
-            jitter: 5.0,
             wall_distance: 6,
             wall_height: 25.0,
             base,
@@ -289,20 +284,6 @@ impl MapParams {
         }
 
         self.base_distance = value;
-        self.base_mut().emit_changed();
-    }
-
-    #[func]
-    pub fn set_jitter(&mut self, value: f32) {
-        if value == self.jitter {
-            return;
-        }
-
-        if value < 0.0 {
-            return;
-        }
-
-        self.jitter = value;
         self.base_mut().emit_changed();
     }
 
@@ -374,7 +355,6 @@ impl From<Gd<MapParams>> for MapParamsCore {
             height: value.bind().height,
             radius: value.bind().radius,
             base_distance: value.bind().base_distance as usize,
-            jitter: value.bind().jitter,
             wall_distance: value.bind().wall_distance as usize,
             wall_height: value.bind().wall_height,
         }
