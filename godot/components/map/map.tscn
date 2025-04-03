@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://cgitepy85qfu5"]
+[gd_scene load_steps=7 format=3 uid="uid://cgitepy85qfu5"]
 
 [ext_resource type="PackedScene" uid="uid://l01k8666w1ou" path="res://components/dont_embed_resource/dont_embed_resource.tscn" id="1_h6jtl"]
 [ext_resource type="Script" uid="uid://cw4kjhxfsixwa" path="res://components/map/map.gd" id="1_r1oid"]
@@ -6,13 +6,15 @@
 [ext_resource type="Material" uid="uid://dvrkci1seqqs" path="res://materials/ground.tres" id="2_x6m7a"]
 [ext_resource type="Material" uid="uid://dajgqj808n6dy" path="res://materials/wall.tres" id="3_1jnek"]
 
-[node name="Map" type="Map"]
+[sub_resource type="MapParams" id="MapParams_awvkg"]
+
+[node name="Map" type="Node3D"]
 script = ExtResource("1_r1oid")
 ground_material = ExtResource("2_x6m7a")
 wall_material = ExtResource("3_1jnek")
+params = SubResource("MapParams_awvkg")
 
 [node name="MapOrigin" type="Node3D" parent="."]
-unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -250, 0, -250)
 
 [node name="StaticBody3D" type="StaticBody3D" parent="MapOrigin"]
@@ -32,10 +34,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 0.04, 250)
 
 [node name="MultiMeshInstance3D" type="MultiMeshInstance3D" parent="MapOrigin"]
 unique_name_in_owner = true
-
-[node name="DontEmbedParams" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
-target_node = NodePath("..")
-target_property = "params"
 
 [node name="DontEmbedGroundMesh" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
 target_node = NodePath("../MapOrigin/GroundMesh")

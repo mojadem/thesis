@@ -1,9 +1,9 @@
 @tool
-extends Map
+extends Node3D
 
 @export_tool_button("Regenerate", "Callable") var regenerate_action = regenerate
 
-@onready var map_origin: Node3D = %MapOrigin
+@onready var map_origin: Node3D = $MapOrigin
 @onready var collision_shape: CollisionShape3D = %CollisionShape3D
 @onready var ground_mesh: MeshInstance3D = %GroundMesh
 @onready var wall_mesh: MeshInstance3D = %WallMesh
@@ -28,6 +28,8 @@ extends Map
 		if not params.changed.is_connected(regenerate):
 			params.changed.connect(regenerate)
 
+var map: Map
+
 
 func _ready() -> void:
 	if not params:
@@ -42,12 +44,12 @@ func regenerate() -> void:
 		# regenerate will be called again from params setter
 		return
 
-	regenerate_map(params)
-	map_origin.position = get_map_origin()
+	map = Map.create(params)
+	map_origin.position = map.get_map_origin()
 
-	ground_mesh.mesh = generate_ground_mesh()
-	wall_mesh.mesh = generate_wall_mesh()
-	flower_multimesh.multimesh = populate_ground(flower_mesh.mesh, 10000)
+	ground_mesh.mesh = map.generate_ground_mesh()
+	wall_mesh.mesh = map.generate_wall_mesh()
+	flower_multimesh.multimesh = map.populate_ground(flower_mesh.mesh, basis, 10000)
 
 	ground_mesh.mesh.surface_set_material(0, ground_material)
 	wall_mesh.mesh.surface_set_material(0, wall_material)
