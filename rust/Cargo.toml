@@ -8,7 +8,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 fast_poisson = { version = "1.0.0", features = ["single_precision"] }
-godot = "0.2.4"
+godot = { version = "0.2.4", features = ["experimental-threads"] }
 ort = "2.0.0-rc.9"
 piper-rs = "0.1.4"
 rubato = "0.16.1"
