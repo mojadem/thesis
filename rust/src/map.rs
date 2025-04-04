@@ -4,7 +4,7 @@ use fast_poisson::Poisson2D;
 use godot::classes::mesh::PrimitiveType;
 use godot::classes::multi_mesh::TransformFormat;
 use godot::classes::{ArrayMesh, Mesh, MultiMesh, RandomNumberGenerator, SurfaceTool};
-use godot::{obj::WithBaseField, prelude::*};
+use godot::prelude::*;
 use spade::handles::{FixedVertexHandle, VertexHandle};
 use spade::{DelaunayTriangulation, FloatTriangulation, HasPosition, Point2, Triangulation};
 
@@ -26,47 +26,90 @@ impl HasPosition for MapVertex {
 }
 
 #[derive(GodotClass)]
-#[class(tool, no_init)]
+#[class(tool, base=Resource)]
+struct MapParams {
+    #[export]
+    size: f32,
+
+    #[export]
+    height: f32,
+
+    #[export]
+    radius: f32,
+
+    #[export]
+    base_distance: i32,
+
+    #[export]
+    wall_distance: i32,
+
+    #[export]
+    wall_height: f32,
+
+    #[export]
+    flower_density: f32,
+
+    #[export]
+    tree_density: f32,
+
+    #[export]
+    noise_scale: f32,
+}
+
+#[godot_api]
+impl IResource for MapParams {
+    fn init(_: Base<Resource>) -> Self {
+        Self {
+            size: 500.0,
+            height: 100.0,
+            radius: 25.0,
+            base_distance: 4,
+            wall_distance: 6,
+            wall_height: 25.0,
+            flower_density: 20.0,
+            tree_density: 1.0,
+            noise_scale: 5.0,
+        }
+    }
+}
+
+#[derive(GodotClass)]
+#[class(tool, base=Node3D)]
 struct Map {
     triangulation: DelaunayTriangulation<MapVertex>,
-    size: f32,
-    height: f32,
-    height_step: f32,
+    params: Gd<MapParams>,
+    base: Base<Node3D>,
+}
+
+#[godot_api]
+impl INode3D for Map {
+    fn init(base: Base<Node3D>) -> Self {
+        let params = MapParams::new_gd();
+        let triangulation = Self::generate_triangulation(params.bind().size, params.bind().radius);
+
+        Self {
+            triangulation,
+            params,
+            base,
+        }
+    }
 }
 
 #[godot_api]
 impl Map {
     #[func]
-    fn create(size: f32, radius: f32, height: f32, height_step: f32) -> Gd<Self> {
-        let poisson_points = Map::generate_poisson_points(size, radius);
-        let boundary_points = Map::generate_boundary_points(size, radius);
-
-        let points = [boundary_points, poisson_points]
-            .concat()
-            .into_iter()
-            .map(|p| MapVertex {
-                position: p,
-                distance_to_peak: 0, // assigned later
-            })
-            .collect();
-
-        let triangulation = DelaunayTriangulation::<MapVertex>::bulk_load_stable(points).unwrap();
-
-        let mut map = Self {
-            triangulation,
-            size,
-            height,
-            height_step,
-        };
-
-        map.assign_distances();
-
-        Gd::from_object(map)
+    fn update_params(&mut self, params: Gd<MapParams>) {
+        self.triangulation = Self::generate_triangulation(params.bind().size, params.bind().radius);
+        self.params = params;
     }
 
     #[func]
     fn get_map_origin(&self) -> Vector3 {
-        Vector3::new(-self.size / 2.0, 0.0, -self.size / 2.0)
+        Vector3::new(
+            -self.params.bind().size / 2.0,
+            0.0,
+            -self.params.bind().size / 2.0,
+        )
     }
 
     #[func]
@@ -103,12 +146,15 @@ impl Map {
     }
 
     #[func]
-    fn generate_wall_mesh(&self, wall_distance: i32, wall_height: f32) -> Gd<ArrayMesh> {
+    fn generate_wall_mesh(&self) -> Gd<ArrayMesh> {
         let mut st = SurfaceTool::new_gd();
 
         st.begin(PrimitiveType::TRIANGLES);
 
-        for v in self.generate_wall_mesh_vertices(wall_distance as usize, wall_height) {
+        for v in self.generate_wall_mesh_vertices(
+            self.params.bind().wall_distance as usize,
+            self.params.bind().wall_height,
+        ) {
             st.add_vertex(v);
         }
 
@@ -135,8 +181,8 @@ impl Map {
         let mut rng = RandomNumberGenerator::new_gd();
 
         Vector2::new(
-            rng.randf_range(0.0, self.size),
-            rng.randf_range(0.0, self.size),
+            rng.randf_range(0.0, self.params.bind().size),
+            rng.randf_range(0.0, self.params.bind().size),
         )
     }
 
@@ -186,12 +232,33 @@ impl Map {
 
     #[func]
     fn get_peak_position(&self) -> Vector3 {
-        let peak = self.get_peak();
+        let peak = Self::get_midpoint(&self.triangulation, self.params.bind().size);
         self.get_vertex_position(peak)
     }
 }
 
 impl Map {
+    fn generate_triangulation(size: f32, radius: f32) -> DelaunayTriangulation<MapVertex> {
+        let poisson_points = Map::generate_poisson_points(size, radius);
+        let boundary_points = Map::generate_boundary_points(size, radius);
+
+        let points = [boundary_points, poisson_points]
+            .concat()
+            .into_iter()
+            .map(|p| MapVertex {
+                position: p,
+                distance_to_peak: 0, // assigned later
+            })
+            .collect();
+
+        let mut triangulation =
+            DelaunayTriangulation::<MapVertex>::bulk_load_stable(points).unwrap();
+        let midpoint = Self::get_midpoint(&triangulation, size).fix();
+        Self::assign_distances(&mut triangulation, midpoint);
+
+        triangulation
+    }
+
     fn generate_poisson_points(size: f32, radius: f32) -> Vec<Vector2> {
         // we pad the poisson area with radius so that the boundary points
         // added later will be a reasonable distance from the poisson area
@@ -224,23 +291,26 @@ impl Map {
         boundary_points
     }
 
-    fn get_peak(&self) -> VertexHandle<MapVertex> {
-        let midpoint = Point2::new(self.size / 2.0, self.size / 2.0);
-        self.triangulation.nearest_neighbor(midpoint).unwrap()
+    fn get_midpoint(
+        triangulation: &DelaunayTriangulation<MapVertex>,
+        size: f32,
+    ) -> VertexHandle<MapVertex> {
+        let midpoint = Point2::new(size / 2.0, size / 2.0);
+        triangulation.nearest_neighbor(midpoint).unwrap()
     }
 
-    fn assign_distances(&mut self) {
+    fn assign_distances(
+        triangulation: &mut DelaunayTriangulation<MapVertex>,
+        start_vertex: FixedVertexHandle,
+    ) {
         let mut visited = HashSet::new();
         let mut deque = VecDeque::new();
 
-        let start_v = self.get_peak().fix();
-
-        deque.push_back(start_v);
-        visited.insert(start_v);
+        deque.push_back(start_vertex);
+        visited.insert(start_vertex);
 
         while let Some(cur_v) = deque.pop_front() {
-            let next_verts: Vec<FixedVertexHandle> = self
-                .triangulation
+            let next_verts: Vec<FixedVertexHandle> = triangulation
                 .vertex(cur_v)
                 .out_edges()
                 .flat_map(|e| e.vertices().into_iter().filter(|v| v.fix() != cur_v))
@@ -249,9 +319,9 @@ impl Map {
                 .collect();
 
             for v in next_verts {
-                let cur_distance = self.triangulation.vertex(cur_v).data().distance_to_peak;
+                let cur_distance = triangulation.vertex(cur_v).data().distance_to_peak;
 
-                let v_mut = self.triangulation.vertex_data_mut(v);
+                let v_mut = triangulation.vertex_data_mut(v);
                 v_mut.distance_to_peak = cur_distance + 1;
 
                 deque.push_back(v);
@@ -259,14 +329,19 @@ impl Map {
         }
     }
 
+    fn get_height_step(&self) -> f32 {
+        self.params.bind().height / self.params.bind().base_distance as f32
+    }
+
     fn get_vertex_height(&self, vertex: VertexHandle<MapVertex>) -> f32 {
         // TODO: handle special case better to flatten peak
         let height = if vertex.data().distance_to_peak == 0 {
-            self.height - self.height_step * 0.5
+            self.params.bind().height - self.get_height_step() * 0.5
         } else {
             f32::max(
                 0.0,
-                self.height - vertex.data().distance_to_peak as f32 * self.height_step,
+                self.params.bind().height
+                    - vertex.data().distance_to_peak as f32 * self.get_height_step(),
             )
         };
 

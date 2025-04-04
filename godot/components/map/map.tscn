@@ -2,30 +2,23 @@
 
 [ext_resource type="PackedScene" uid="uid://l01k8666w1ou" path="res://components/dont_embed_resource/dont_embed_resource.tscn" id="1_h6jtl"]
 [ext_resource type="Script" uid="uid://cw4kjhxfsixwa" path="res://components/map/map.gd" id="1_r1oid"]
-[ext_resource type="Script" uid="uid://ci0miqdf18s4s" path="res://components/map/map_params.gd" id="2_4gef0"]
-[ext_resource type="Material" uid="uid://dvrkci1seqqs" path="res://materials/ground.tres" id="2_x6m7a"]
-[ext_resource type="Material" uid="uid://dajgqj808n6dy" path="res://materials/wall.tres" id="3_1jnek"]
-[ext_resource type="SphereMesh" uid="uid://b7u8slxiaf2x4" path="res://res/flower_mesh.tres" id="3_tb0tq"]
-[ext_resource type="CylinderMesh" uid="uid://blpjyb820y8i5" path="res://res/tree_mesh.tres" id="4_4gef0"]
+[ext_resource type="SphereMesh" uid="uid://b7u8slxiaf2x4" path="res://res/flower_mesh.tres" id="2_tb0tq"]
+[ext_resource type="CylinderMesh" uid="uid://blpjyb820y8i5" path="res://res/tree_mesh.tres" id="3_4gef0"]
+[ext_resource type="Material" uid="uid://dvrkci1seqqs" path="res://materials/ground.tres" id="4_f4eee"]
+[ext_resource type="Material" uid="uid://dajgqj808n6dy" path="res://materials/wall.tres" id="5_bv7ef"]
 
-[sub_resource type="Resource" id="Resource_f4eee"]
-script = ExtResource("2_4gef0")
-size = 500.0
-height = 100.0
-radius = 25.0
-base_distance = 4
-wall_distance = 6
-wall_height = 25.0
-flower_density = 20.0
-tree_density = 1.0
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_tb0tq"]
 
-[node name="Map" type="Node3D"]
+[sub_resource type="MapParams" id="MapParams_4gef0"]
+noise = SubResource("NoiseTexture2D_tb0tq")
+
+[node name="Map" type="Map"]
 script = ExtResource("1_r1oid")
-params = SubResource("Resource_f4eee")
-flower_mesh = ExtResource("3_tb0tq")
-tree_mesh = ExtResource("4_4gef0")
-ground_material = ExtResource("2_x6m7a")
-wall_material = ExtResource("3_1jnek")
+params = SubResource("MapParams_4gef0")
+flower_mesh = ExtResource("2_tb0tq")
+tree_mesh = ExtResource("3_4gef0")
+ground_material = ExtResource("4_f4eee")
+wall_material = ExtResource("5_bv7ef")
 
 [node name="MapOrigin" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -250, 0, -250)
