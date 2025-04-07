@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://cgitepy85qfu5"]
+[gd_scene load_steps=10 format=3 uid="uid://cgitepy85qfu5"]
 
 [ext_resource type="PackedScene" uid="uid://l01k8666w1ou" path="res://components/dont_embed_resource/dont_embed_resource.tscn" id="1_h6jtl"]
 [ext_resource type="Script" uid="uid://cw4kjhxfsixwa" path="res://components/map/map.gd" id="1_r1oid"]
@@ -7,14 +7,23 @@
 [ext_resource type="Material" uid="uid://dvrkci1seqqs" path="res://materials/ground.tres" id="4_f4eee"]
 [ext_resource type="Material" uid="uid://dajgqj808n6dy" path="res://materials/wall.tres" id="5_bv7ef"]
 
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_tb0tq"]
+[sub_resource type="MapParams" id="MapParams_tb0tq"]
+noise_scale = 50.0
 
-[sub_resource type="MapParams" id="MapParams_4gef0"]
-noise = SubResource("NoiseTexture2D_tb0tq")
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_tb0tq"]
+frequency = 0.002
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_4gef0"]
+width = 500
+height = 500
+seamless = true
+seamless_blend_skirt = 1.0
+noise = SubResource("FastNoiseLite_tb0tq")
 
 [node name="Map" type="Map"]
 script = ExtResource("1_r1oid")
-params = SubResource("MapParams_4gef0")
+params = SubResource("MapParams_tb0tq")
+noise_tex = SubResource("NoiseTexture2D_4gef0")
 flower_mesh = ExtResource("2_tb0tq")
 tree_mesh = ExtResource("3_4gef0")
 ground_material = ExtResource("4_f4eee")

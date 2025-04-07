@@ -3,7 +3,9 @@ use std::collections::{HashSet, VecDeque};
 use fast_poisson::Poisson2D;
 use godot::classes::mesh::PrimitiveType;
 use godot::classes::multi_mesh::TransformFormat;
-use godot::classes::{ArrayMesh, Mesh, MultiMesh, RandomNumberGenerator, SurfaceTool};
+use godot::classes::{
+    ArrayMesh, FastNoiseLite, Mesh, MultiMesh, RandomNumberGenerator, SurfaceTool,
+};
 use godot::prelude::*;
 use spade::handles::{FixedVertexHandle, VertexHandle};
 use spade::{DelaunayTriangulation, FloatTriangulation, HasPosition, Point2, Triangulation};
@@ -78,6 +80,8 @@ impl IResource for MapParams {
 struct Map {
     triangulation: DelaunayTriangulation<MapVertex>,
     params: Gd<MapParams>,
+    noise: Option<Gd<FastNoiseLite>>,
+    is_heightmap_assigned: bool,
     base: Base<Node3D>,
 }
 
@@ -91,6 +95,8 @@ impl INode3D for Map {
             triangulation,
             params,
             base,
+            noise: None,
+            is_heightmap_assigned: false,
         }
     }
 }
@@ -99,8 +105,26 @@ impl INode3D for Map {
 impl Map {
     #[func]
     fn update_params(&mut self, params: Gd<MapParams>) {
-        self.triangulation = Self::generate_triangulation(params.bind().size, params.bind().radius);
         self.params = params;
+    }
+
+    #[func]
+    fn regenerate_triangulation(&mut self) {
+        self.triangulation =
+            Self::generate_triangulation(self.params.bind().size, self.params.bind().radius);
+        self.is_heightmap_assigned = false;
+    }
+
+    #[func]
+    fn set_noise(&mut self, noise: Gd<FastNoiseLite>) {
+        self.noise = Some(noise)
+    }
+
+    #[func]
+    fn assign_heightmap(&mut self) {
+        let midpoint = self.get_peak().fix();
+        Self::assign_distances(&mut self.triangulation, midpoint);
+        self.is_heightmap_assigned = true;
     }
 
     #[func]
@@ -232,7 +256,7 @@ impl Map {
 
     #[func]
     fn get_peak_position(&self) -> Vector3 {
-        let peak = Self::get_midpoint(&self.triangulation, self.params.bind().size);
+        let peak = self.get_peak();
         self.get_vertex_position(peak)
     }
 }
@@ -251,10 +275,7 @@ impl Map {
             })
             .collect();
 
-        let mut triangulation =
-            DelaunayTriangulation::<MapVertex>::bulk_load_stable(points).unwrap();
-        let midpoint = Self::get_midpoint(&triangulation, size).fix();
-        Self::assign_distances(&mut triangulation, midpoint);
+        let triangulation = DelaunayTriangulation::<MapVertex>::bulk_load_stable(points).unwrap();
 
         triangulation
     }
@@ -291,14 +312,6 @@ impl Map {
         boundary_points
     }
 
-    fn get_midpoint(
-        triangulation: &DelaunayTriangulation<MapVertex>,
-        size: f32,
-    ) -> VertexHandle<MapVertex> {
-        let midpoint = Point2::new(size / 2.0, size / 2.0);
-        triangulation.nearest_neighbor(midpoint).unwrap()
-    }
-
     fn assign_distances(
         triangulation: &mut DelaunayTriangulation<MapVertex>,
         start_vertex: FixedVertexHandle,
@@ -329,21 +342,35 @@ impl Map {
         }
     }
 
+    fn get_peak(&self) -> VertexHandle<MapVertex> {
+        let midpoint = Point2::new(self.params.bind().size / 2.0, self.params.bind().size / 2.0);
+        self.triangulation.nearest_neighbor(midpoint).unwrap()
+    }
+
     fn get_height_step(&self) -> f32 {
         self.params.bind().height / self.params.bind().base_distance as f32
     }
 
     fn get_vertex_height(&self, vertex: VertexHandle<MapVertex>) -> f32 {
-        // TODO: handle special case better to flatten peak
-        let height = if vertex.data().distance_to_peak == 0 {
-            self.params.bind().height - self.get_height_step() * 0.5
-        } else {
+        let mut height = if self.is_heightmap_assigned {
             f32::max(
                 0.0,
                 self.params.bind().height
-                    - vertex.data().distance_to_peak as f32 * self.get_height_step(),
+                    - (vertex.data().distance_to_peak as f32 * self.get_height_step()),
             )
+        } else {
+            0.0
         };
+
+        if let Some(noise) = &self.noise {
+            let global_pos = self.base().get_global_position();
+            let noise_pos = Vector2 {
+                x: global_pos.x + vertex.position().x,
+                y: global_pos.z + vertex.position().y,
+            };
+
+            height += noise.get_noise_2d(noise_pos.x, noise_pos.y) * self.params.bind().noise_scale;
+        }
 
         return height;
     }

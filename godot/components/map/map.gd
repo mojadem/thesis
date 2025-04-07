@@ -1,11 +1,11 @@
 @tool
 extends Map
-class_name MapInstance
 
 @export_tool_button("Regenerate", "Callable") var regenerate_action = regenerate
 
 @export var params: MapParams
-@export var noise: NoiseTexture2D
+@export var noise_tex: NoiseTexture2D
+@export var do_assign_heightmap: bool = true
 @export var flower_mesh: Mesh
 @export var tree_mesh: Mesh
 @export var ground_material: ShaderMaterial
@@ -28,10 +28,17 @@ func _ready() -> void:
 
 func regenerate() -> void:
 	if not params:
-		print("ERROR: regenerate called with no params")
-		return
+		params = MapParams.new()
 
 	update_params(params)
+	regenerate_triangulation()
+
+	if noise_tex and noise_tex.noise:
+		set_noise(noise_tex.noise)
+
+	if do_assign_heightmap:
+		assign_heightmap()
+
 	map_origin.position = get_map_origin()
 
 	ground_mesh.mesh = generate_ground_mesh()
