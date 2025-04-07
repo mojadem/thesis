@@ -1,42 +1,53 @@
-use std::path::Path;
+use crate::core::tts::Tts;
+use godot::{classes::ProjectSettings, prelude::*};
 
-use piper_rs::synth::PiperSpeechSynthesizer;
-
-fn init_ort_environment() {
-    ort::init()
-        .with_name("tts")
-        .commit()
-        .expect("Failed to initialize onnxruntime");
+#[derive(GodotClass)]
+#[class(init, base=Node)]
+struct TtsManager {
+    tts: Option<Tts>,
+    base: Base<Node>,
 }
 
-pub struct TtsRunner {
-    synth: PiperSpeechSynthesizer,
+#[godot_api]
+impl INode for TtsManager {
+    fn process(&mut self, _delta: f64) {
+        let tts = match &self.tts {
+            Some(tts) => tts,
+            None => return,
+        };
+
+        let samples: PackedFloat32Array = match tts.check_synthesis_result() {
+            Some(samples) => samples.into(),
+            None => return,
+        };
+
+        self.base_mut()
+            .emit_signal("synthesized", &[Variant::from(samples)]);
+    }
 }
 
-impl TtsRunner {
-    // TODO: paramaterize path
-    pub fn new(model_path: &str, speaker_id: i64) -> Self {
-        init_ort_environment();
+#[godot_api]
+impl TtsManager {
+    #[signal]
+    fn synthesized(samples: PackedFloat32Array);
 
-        let model_path = Path::new(model_path);
-        let model = piper_rs::from_config_path(model_path).unwrap();
-        model.set_speaker(speaker_id);
-        let synth = PiperSpeechSynthesizer::new(model).unwrap();
+    #[func]
+    fn setup(&mut self, model_path: GString) {
+        let project_settings = ProjectSettings::singleton();
+        let model_path: String = project_settings.globalize_path(&model_path).into();
 
-        Self { synth }
+        self.tts = Some(Tts::new(&model_path));
+        godot_print!("TtsManager::setup complete");
     }
 
-    pub fn synthesize(&self, text: &str) -> Vec<f32> {
-        let mut samples: Vec<f32> = Vec::new();
-        let audio = self
-            .synth
-            .synthesize_parallel(text.to_string(), None)
-            .unwrap();
+    #[func]
+    fn start_synthesis(&self, text: GString, speaker_id: i64) {
+        let tts = match &self.tts {
+            Some(tts) => tts,
+            None => return,
+        };
 
-        for result in audio {
-            samples.append(&mut result.unwrap().into_vec());
-        }
-
-        samples
+        let text = String::from(text);
+        tts.start_synthesis(text, speaker_id);
     }
 }

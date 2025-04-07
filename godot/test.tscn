@@ -1,0 +1,51 @@
+[gd_scene load_steps=8 format=3 uid="uid://u1lurhplvfeb"]
+
+[ext_resource type="PackedScene" uid="uid://dw0n3kspsmsgx" path="res://components/player/player.tscn" id="1_fag76"]
+[ext_resource type="PackedScene" uid="uid://chx28tf2fk5m" path="res://components/npc/npc.tscn" id="2_vfl6b"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7iwk1"]
+sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+ground_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+
+[sub_resource type="Sky" id="Sky_ie4br"]
+sky_material = SubResource("ProceduralSkyMaterial_7iwk1")
+
+[sub_resource type="Environment" id="Environment_indnc"]
+background_mode = 2
+sky = SubResource("Sky_ie4br")
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_r1uen"]
+size = Vector2(50, 50)
+
+[sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_al8ds"]
+
+[node name="Test" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_indnc")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.866023, -0.433016, 0.250001, 0, 0.499998, 0.866027, -0.500003, 0.749999, -0.43301, 0, 0, 0)
+shadow_enabled = true
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_r1uen")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+shape = SubResource("WorldBoundaryShape3D_al8ds")
+
+[node name="Player" parent="." instance=ExtResource("1_fag76")]
+
+[node name="NPC" parent="." instance=ExtResource("2_vfl6b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+prompt_file = "res://prompts/extra-npc-1.md"
+
+[node name="MeshInstance3D" parent="NPC" index="0"]
+interpolation_speed = 4.0
+
+[editable path="Player"]
+[editable path="NPC"]

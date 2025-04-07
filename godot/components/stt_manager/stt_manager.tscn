@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3 uid="uid://c16nukqtrdvp3"]
+
+[ext_resource type="Script" uid="uid://bqc5feit8j2y5" path="res://components/stt_manager/stt_manager.gd" id="1_rvlhv"]
+
+[node name="SttManager" type="SttManager"]
+script = ExtResource("1_rvlhv")
+model_path = "res://bin/whisper-tiny.bin"

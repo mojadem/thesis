@@ -1,0 +1,61 @@
+[gd_scene load_steps=9 format=3 uid="uid://cgitepy85qfu5"]
+
+[ext_resource type="PackedScene" uid="uid://l01k8666w1ou" path="res://components/dont_embed_resource/dont_embed_resource.tscn" id="1_h6jtl"]
+[ext_resource type="Script" uid="uid://cw4kjhxfsixwa" path="res://components/map/map.gd" id="1_r1oid"]
+[ext_resource type="SphereMesh" uid="uid://b7u8slxiaf2x4" path="res://res/flower_mesh.tres" id="2_tb0tq"]
+[ext_resource type="CylinderMesh" uid="uid://blpjyb820y8i5" path="res://res/tree_mesh.tres" id="3_4gef0"]
+[ext_resource type="Material" uid="uid://dvrkci1seqqs" path="res://materials/ground.tres" id="4_f4eee"]
+[ext_resource type="Material" uid="uid://dajgqj808n6dy" path="res://materials/wall.tres" id="5_bv7ef"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_tb0tq"]
+
+[sub_resource type="MapParams" id="MapParams_4gef0"]
+noise = SubResource("NoiseTexture2D_tb0tq")
+
+[node name="Map" type="Map"]
+script = ExtResource("1_r1oid")
+params = SubResource("MapParams_4gef0")
+flower_mesh = ExtResource("2_tb0tq")
+tree_mesh = ExtResource("3_4gef0")
+ground_material = ExtResource("4_f4eee")
+wall_material = ExtResource("5_bv7ef")
+
+[node name="MapOrigin" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -250, 0, -250)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="MapOrigin"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MapOrigin/StaticBody3D"]
+unique_name_in_owner = true
+
+[node name="GroundMesh" type="MeshInstance3D" parent="MapOrigin"]
+unique_name_in_owner = true
+
+[node name="WallMesh" type="MeshInstance3D" parent="MapOrigin"]
+unique_name_in_owner = true
+
+[node name="FlowerMultiMesh" type="MultiMeshInstance3D" parent="MapOrigin"]
+unique_name_in_owner = true
+
+[node name="TreeMultiMesh" type="MultiMeshInstance3D" parent="MapOrigin"]
+unique_name_in_owner = true
+
+[node name="DontEmbedGroundMesh" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
+target_node = NodePath("../MapOrigin/GroundMesh")
+target_property = "mesh"
+
+[node name="DontEmbedWallMesh" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
+target_node = NodePath("../MapOrigin/WallMesh")
+target_property = "mesh"
+
+[node name="DontEmbedCollisionShape" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
+target_node = NodePath("../MapOrigin/StaticBody3D/CollisionShape3D")
+target_property = "shape"
+
+[node name="DontEmbedFlowerMultiMesh" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
+target_node = NodePath("../MapOrigin/FlowerMultiMesh")
+target_property = "multimesh"
+
+[node name="DontEmbedTreeMultiMesh" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
+target_node = NodePath("../MapOrigin/TreeMultiMesh")
+target_property = "multimesh"

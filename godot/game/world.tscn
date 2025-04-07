@@ -1,0 +1,54 @@
+[gd_scene load_steps=11 format=3 uid="uid://cy3ni68wqel31"]
+
+[ext_resource type="Script" uid="uid://eipd810v5ldl" path="res://game/world.gd" id="1_32d2j"]
+[ext_resource type="PackedScene" uid="uid://cgitepy85qfu5" path="res://components/map/map.tscn" id="1_bg7nl"]
+[ext_resource type="Material" uid="uid://3sn4qytxuywd" path="res://materials/sun.tres" id="2_0scfm"]
+[ext_resource type="PackedScene" uid="uid://dw0n3kspsmsgx" path="res://components/player/player.tscn" id="2_fr5ys"]
+[ext_resource type="PackedScene" uid="uid://chx28tf2fk5m" path="res://components/npc/npc.tscn" id="3_5161y"]
+[ext_resource type="PackedScene" uid="uid://bsoorm8qde0d6" path="res://components/conversation_manager/conversation_manager.tscn" id="6_mi8gt"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ys87j"]
+sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+ground_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+
+[sub_resource type="Sky" id="Sky_i3bf0"]
+sky_material = SubResource("ProceduralSkyMaterial_ys87j")
+
+[sub_resource type="Environment" id="Environment_q4vh4"]
+background_mode = 1
+background_color = Color(0.513726, 0.647059, 0.596078, 1)
+sky = SubResource("Sky_i3bf0")
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="SphereMesh" id="SphereMesh_nkwse"]
+material = ExtResource("2_0scfm")
+radius = 100.0
+height = 200.0
+radial_segments = 16
+rings = 8
+
+[node name="World" type="Node3D"]
+script = ExtResource("1_32d2j")
+player = ExtResource("2_fr5ys")
+npc = ExtResource("3_5161y")
+
+[node name="NobodyWhoModel" type="NobodyWhoModel" parent="."]
+model_path = "res://bin/model.gguf"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_q4vh4")
+
+[node name="Map" parent="." instance=ExtResource("1_bg7nl")]
+
+[node name="SunOrigin" type="Node3D" parent="."]
+
+[node name="SunAnchor" type="Node3D" parent="SunOrigin"]
+transform = Transform3D(-3.09086e-08, -3.09086e-08, 1, -0.707107, 0.707107, 0, -0.707107, -0.707107, -4.37114e-08, 0, 0, 0)
+
+[node name="Sun" type="MeshInstance3D" parent="SunOrigin/SunAnchor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 500, 0)
+mesh = SubResource("SphereMesh_nkwse")
+skeleton = NodePath("../../..")
+
+[node name="ConversationManager" parent="." instance=ExtResource("6_mi8gt")]

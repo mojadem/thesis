@@ -1,59 +1,60 @@
-use rubato::{FftFixedInOut, Resampler};
-use whisper_rs::{FullParams, SamplingStrategy, WhisperContext, WhisperContextParameters};
+use crate::core::stt::{self, Stt};
+use godot::{classes::ProjectSettings, prelude::*};
 
-pub fn resample(samples_in: Vec<f32>, sr_in: usize, sr_out: usize) -> Vec<f32> {
-    let mut samples_out = Vec::with_capacity(
-        (samples_in.len() as f64 * sr_out as f64 / sr_in as f64) as usize + 1024,
-    );
-
-    let mut resampler = FftFixedInOut::<f32>::new(sr_in, sr_out, 1024, 1).unwrap();
-    let mut output_buffer = resampler.output_buffer_allocate(true);
-    let mut pos_in = 0;
-    while pos_in + resampler.input_frames_next() < samples_in.len() {
-        let (in_len, out_len) = resampler
-            .process_into_buffer(&[&samples_in[pos_in..]], &mut output_buffer, None)
-            .unwrap();
-        pos_in += in_len;
-        samples_out.extend_from_slice(&output_buffer[0][..out_len]);
-    }
-
-    if pos_in < samples_in.len() {
-        let (_in_len, out_len) = resampler
-            .process_partial_into_buffer(Some(&[&samples_in[pos_in..]]), &mut output_buffer, None)
-            .unwrap();
-        samples_out.extend_from_slice(&output_buffer[0][..out_len]);
-    }
-
-    samples_out
+#[derive(GodotClass)]
+#[class(init, base=Node)]
+struct SttManager {
+    stt: Option<Stt>,
+    base: Base<Node>,
 }
 
-pub struct SttRunner {
-    ctx: WhisperContext,
+#[godot_api]
+impl INode for SttManager {
+    fn process(&mut self, _delta: f64) {
+        let stt = match &self.stt {
+            Some(stt) => stt,
+            None => return,
+        };
+
+        let transcription = match stt.check_transcribe_result() {
+            Some(transcription) => transcription,
+            None => return,
+        };
+
+        self.base_mut()
+            .emit_signal("transcribed", &[Variant::from(transcription)]);
+    }
 }
 
-impl SttRunner {
-    pub fn new(model_path: &str) -> Self {
-        let ctx = WhisperContext::new_with_params(model_path, WhisperContextParameters::default())
-            .unwrap();
+#[godot_api]
+impl SttManager {
+    #[signal]
+    fn transcribed(transcription: String);
 
-        Self { ctx }
+    #[func]
+    fn setup(&mut self, model_path: GString) {
+        let project_settings = ProjectSettings::singleton();
+        let model_path: String = project_settings.globalize_path(&model_path).into();
+
+        self.stt = Some(Stt::new(&model_path));
+        godot_print!("SttManager::setup complete");
     }
 
-    pub fn transcribe(&self, samples: Vec<f32>) -> String {
-        let mut state = self.ctx.create_state().unwrap();
-        let params = FullParams::new(SamplingStrategy::Greedy { best_of: 1 });
+    #[func]
+    fn start_transcribe(&self, samples: PackedFloat32Array, sample_rate: f64) {
+        let stt = match &self.stt {
+            Some(stt) => stt,
+            None => return,
+        };
 
-        state.full(params, &samples).unwrap();
+        let whisper_sample_rate = 16000;
+        let samples = stt::resample(samples.to_vec(), sample_rate as usize, whisper_sample_rate);
 
-        let num_segments = state.full_n_segments().unwrap();
+        stt.start_transcribe(samples)
+    }
 
-        let mut result = String::new();
-
-        for i in 0..num_segments {
-            let segment = state.full_get_segment_text(i).unwrap();
-            result += segment.as_str();
-        }
-
-        result
+    #[func]
+    fn stereo_to_mono(samples: PackedVector2Array) -> PackedFloat32Array {
+        samples.as_slice().iter().map(|vec| vec.x).collect()
     }
 }

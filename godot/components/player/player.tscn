@@ -1,0 +1,33 @@
+[gd_scene load_steps=6 format=3 uid="uid://dw0n3kspsmsgx"]
+
+[ext_resource type="Script" uid="uid://cehmj65jg41a8" path="res://components/player/player_controller.gd" id="1_cnhvg"]
+[ext_resource type="Script" uid="uid://8h3gds1v8nqw" path="res://components/player/npc_detector.gd" id="2_kfe3d"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_7k87o"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_p0nmj"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_lphoq"]
+radius = 5.0
+
+[node name="Player" type="CharacterBody3D"]
+script = ExtResource("1_cnhvg")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("CapsuleMesh_7k87o")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_p0nmj")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+
+[node name="NpcDetector" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("2_kfe3d")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NpcDetector"]
+shape = SubResource("CylinderShape3D_lphoq")

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://l01k8666w1ou"]
+
+[ext_resource type="Script" uid="uid://dgciu8ihkchqr" path="res://components/dont_embed_resource/dont_embed_resource.gd" id="1_baki8"]
+
+[node name="DontEmbedResource" type="Node"]
+script = ExtResource("1_baki8")
