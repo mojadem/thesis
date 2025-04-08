@@ -12,7 +12,7 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_720ri"]
 render_priority = 0
 shader = ExtResource("2_rd8mp")
-shader_parameter/scale = 1.01066
+shader_parameter/scale = 1.0
 shader_parameter/color = Color(1, 1, 1, 1)
 
 [sub_resource type="SphereMesh" id="SphereMesh_b7f4q"]
