@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://cv0uqdrujgeno"]
+
+[ext_resource type="Shader" uid="uid://b471xkq1kmkn" path="res://shaders/color.gdshader" id="1_i6wwc"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_i6wwc")
+shader_parameter/color = Color(0.588235, 0.294118, 0, 1)
