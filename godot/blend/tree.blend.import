@@ -34,17 +34,17 @@ animation/import_rest_as_RESET=false
 import_script/path=""
 _subresources={
 "materials": {
-"Material.001": {
+"Leaves": {
 "use_external/enabled": true,
 "use_external/path": "uid://0sq6tat3k4y8"
 },
-"Material.002": {
+"Trunk": {
 "use_external/enabled": true,
 "use_external/path": "uid://cv0uqdrujgeno"
 }
 },
 "meshes": {
-"tree_Cube_002": {
+"tree_Tree": {
 "generate/lightmap_uv": 0,
 "generate/lods": 0,
 "generate/shadow_meshes": 0,
