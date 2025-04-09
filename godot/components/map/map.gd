@@ -38,19 +38,17 @@ func regenerate() -> void:
 
 	if do_assign_heightmap:
 		assign_heightmap()
+		wall_mesh.mesh = generate_wall_mesh()
+		wall_mesh.mesh.surface_set_material(0, wall_material)
 
 	map_origin.position = get_map_origin()
 
 	ground_mesh.mesh = generate_ground_mesh()
-	wall_mesh.mesh = generate_wall_mesh()
+	ground_mesh.mesh.surface_set_material(0, ground_material)
+	collision_shape.shape = ground_mesh.mesh.create_trimesh_shape()
 
 	var flower_count := int(params.size) * int(params.flower_density)
 	flower_multimesh.multimesh = populate_ground(flower_mesh, basis, flower_count)
 
 	var tree_count := int(params.size) * int(params.tree_density)
 	tree_multimesh.multimesh = populate_ground(tree_mesh, basis, tree_count)
-
-	ground_mesh.mesh.surface_set_material(0, ground_material)
-	wall_mesh.mesh.surface_set_material(0, wall_material)
-
-	collision_shape.shape = ground_mesh.mesh.create_trimesh_shape()
