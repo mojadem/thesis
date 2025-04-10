@@ -263,7 +263,14 @@ impl Map {
 
 impl Map {
     fn generate_triangulation(size: f32, radius: f32) -> DelaunayTriangulation<MapVertex> {
-        let poisson_points = Map::generate_poisson_points(size, radius);
+        // we pad the poisson area with radius so that the boundary points
+        // added later will be a reasonable distance from the poisson area
+        let poisson_size = size - radius * 2.0;
+        let poisson_points = Map::generate_poisson_points(poisson_size, radius)
+            .into_iter()
+            .map(|v| Vector2::new(v.x + radius, v.y + radius))
+            .collect();
+
         let boundary_points = Map::generate_boundary_points(size, radius);
 
         let points = [boundary_points, poisson_points]
@@ -281,12 +288,10 @@ impl Map {
     }
 
     fn generate_poisson_points(size: f32, radius: f32) -> Vec<Vector2> {
-        // we pad the poisson area with radius so that the boundary points
-        // added later will be a reasonable distance from the poisson area
         Poisson2D::new()
-            .with_dimensions([size - radius * 2.0, size - radius * 2.0], radius)
+            .with_dimensions([size, size], radius)
             .iter()
-            .map(|[x, y]| Vector2::new(x + radius, y + radius))
+            .map(|[x, y]| Vector2::new(x, y))
             .collect()
     }
 
