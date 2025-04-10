@@ -30,6 +30,7 @@ func regenerate() -> void:
 	if not params:
 		params = MapParams.new()
 
+	_clear_geometry()
 	update_params(params)
 	regenerate_triangulation()
 
@@ -52,3 +53,11 @@ func regenerate() -> void:
 
 	var tree_count := int(params.size) * int(params.tree_density)
 	tree_multimesh.multimesh = populate_ground(tree_mesh, basis, tree_count)
+
+
+func _clear_geometry() -> void:
+	ground_mesh.mesh = null
+	wall_mesh.mesh = null
+	flower_multimesh.multimesh = null
+	tree_multimesh.multimesh = null
+	collision_shape.shape = null
