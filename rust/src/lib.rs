@@ -1,5 +1,6 @@
 mod core;
 mod map;
+mod map_params;
 mod stt;
 mod tts;
 

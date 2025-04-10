@@ -10,6 +10,8 @@ use godot::prelude::*;
 use spade::handles::{FixedVertexHandle, VertexHandle};
 use spade::{DelaunayTriangulation, FloatTriangulation, HasPosition, Point2, Triangulation};
 
+use crate::map_params::MapParams;
+
 #[derive(Clone, Debug)]
 struct MapVertex {
     position: Vector2,
@@ -26,55 +28,6 @@ impl HasPosition for MapVertex {
         }
     }
 }
-
-#[derive(GodotClass)]
-#[class(tool, base=Resource)]
-struct MapParams {
-    #[export]
-    size: f32,
-
-    #[export]
-    height: f32,
-
-    #[export]
-    radius: f32,
-
-    #[export]
-    base_distance: i32,
-
-    #[export]
-    wall_distance: i32,
-
-    #[export]
-    wall_height: f32,
-
-    #[export]
-    flower_density: f32,
-
-    #[export]
-    tree_density: f32,
-
-    #[export]
-    noise_scale: f32,
-}
-
-#[godot_api]
-impl IResource for MapParams {
-    fn init(_: Base<Resource>) -> Self {
-        Self {
-            size: 500.0,
-            height: 100.0,
-            radius: 25.0,
-            base_distance: 4,
-            wall_distance: 6,
-            wall_height: 25.0,
-            flower_density: 20.0,
-            tree_density: 1.0,
-            noise_scale: 5.0,
-        }
-    }
-}
-
 #[derive(GodotClass)]
 #[class(tool, base=Node3D)]
 struct Map {
