@@ -21,6 +21,7 @@ float get_linear_depth(vec2 uv) {
   vec3 ndc = vec3(uv * 2.0 - 1.0, raw_depth);
   vec4 view = params.inv_proj_mat * vec4(ndc, 1.0);
   view.xyz /= view.w;
+
   return -view.z;
 }
 
@@ -39,17 +40,23 @@ void main() {
 
   for (float x = -sample_size; x <= sample_size; x++) {
     for (float y = -sample_size; y <= sample_size; y++) {
-      if (length(vec2(x, y)) > sample_size)
+      if (length(vec2(x, y)) > sample_size) {
         continue;
+      }
+
       float offset_depth =
           get_linear_depth(uv_normalized + vec2(x, y) / size + offset);
-      if (abs(depth - offset_depth) > 1.0) {
+      float threshold = depth * 0.1;
+
+      if (abs(depth - offset_depth) > threshold) {
         depth_border = 0.0;
         break;
       }
     }
-    if (depth_border == 0.0)
+
+    if (depth_border == 0.0) {
       break;
+    }
   }
 
   imageStore(color_image, uv, vec4(color.rgb * depth_border, 1.0));
