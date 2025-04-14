@@ -6,9 +6,11 @@ use godot::classes::{
     ArrayMesh, FastNoiseLite, Mesh, MultiMesh, RandomNumberGenerator, SurfaceTool,
 };
 use godot::prelude::*;
+use rand::seq::IteratorRandom;
 use spade::handles::VertexHandle;
 use spade::{DelaunayTriangulation, FloatTriangulation, Point2, Triangulation};
 
+use crate::common::Point2D;
 use crate::spawn::{PointOccupant, SpawnPoints};
 
 use super::params::MapParams;
@@ -211,8 +213,13 @@ impl Map {
     fn generate_tree_multimesh(&mut self, tree_mesh: Gd<Mesh>) -> Gd<MultiMesh> {
         let mut multimesh = Self::initialize_multimesh(tree_mesh);
 
-        // TODO: parameterize tree fill percentage
         let spawn_points = self.get_spawn_points().get_points();
+        let count = spawn_points.len() as f32 * self.params.bind().get_tree_fill_percentage();
+        // TODO: extract rng to struct field
+        let mut rng = rand::rng();
+        let spawn_points = spawn_points
+            .into_iter()
+            .choose_multiple(&mut rng, count.floor() as usize);
 
         for p in &spawn_points {
             self.get_mut_spawn_points()

@@ -28,6 +28,9 @@ pub struct MapParams {
     pub spawn_radius: f32,
 
     #[export]
+    pub tree_fill_percentage: f32,
+
+    #[export]
     pub noise_scale: f32,
 }
 
@@ -43,6 +46,7 @@ impl IResource for MapParams {
             wall_height: 25.0,
             flower_count: 10000,
             spawn_radius: 10.0,
+            tree_fill_percentage: 0.8,
             noise_scale: 5.0,
         }
     }
