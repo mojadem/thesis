@@ -115,6 +115,15 @@ impl Map {
     }
 
     #[func]
+    fn get_nearest_tree(&self, position: Vector3) -> Vector3 {
+        let point = self
+            .get_spawn_points()
+            .nearest_point_with_occupancy(&position.into(), PointOccupant::Tree);
+
+        self.get_point_position(point.into())
+    }
+
+    #[func]
     fn generate_ground_mesh(&mut self, use_heightmap: bool) -> Gd<ArrayMesh> {
         self.use_heightmap = use_heightmap;
 

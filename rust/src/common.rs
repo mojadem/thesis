@@ -1,4 +1,4 @@
-use godot::builtin::Vector2;
+use godot::builtin::{Vector2, Vector3};
 
 #[derive(Copy, Clone, PartialEq, Debug)]
 pub struct Point2D {
@@ -11,6 +11,15 @@ impl From<Vector2> for Point2D {
         Self {
             x: value.x,
             y: value.y,
+        }
+    }
+}
+
+impl From<Vector3> for Point2D {
+    fn from(value: Vector3) -> Self {
+        Self {
+            x: value.x,
+            y: value.z,
         }
     }
 }

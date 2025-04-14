@@ -91,10 +91,11 @@ impl SpawnPoints {
         &self,
         point: &Point2D,
         occupant: PointOccupant,
-    ) -> Option<Point2D> {
+    ) -> Point2D {
         self.rtree
             .nearest_neighbor_iter(point)
             .find(|point| point.occupant == occupant)
             .map(|point| point.position)
+            .unwrap()
     }
 }
