@@ -22,10 +22,10 @@ pub struct MapParams {
     pub wall_height: f32,
 
     #[export]
-    pub flower_density: f32,
+    pub flower_count: i32,
 
     #[export]
-    pub tree_density: f32,
+    pub spawn_radius: f32,
 
     #[export]
     pub noise_scale: f32,
@@ -41,8 +41,8 @@ impl IResource for MapParams {
             base_distance: 4,
             wall_distance: 6,
             wall_height: 25.0,
-            flower_density: 20.0,
-            tree_density: 1.0,
+            flower_count: 10000,
+            spawn_radius: 10.0,
             noise_scale: 5.0,
         }
     }

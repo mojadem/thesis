@@ -45,13 +45,19 @@ impl INode3D for Map {
 #[godot_api]
 impl Map {
     #[func]
-    fn update_params(&mut self, params: Gd<MapParams>) {
+    fn set_params(&mut self, params: Gd<MapParams>) {
         self.params = params;
     }
 
     #[func]
     fn set_noise(&mut self, noise: Gd<FastNoiseLite>) {
         self.noise = Some(noise)
+    }
+
+    #[func]
+    fn clear_geometry(&mut self) {
+        let _ = self.triangulation.take();
+        let _ = self.spawn_points.take();
     }
 
     #[func]
@@ -64,7 +70,61 @@ impl Map {
     }
 
     #[func]
-    fn generate_ground_mesh(&self) -> Gd<ArrayMesh> {
+    fn get_height(&self, point: Vector2) -> f32 {
+        self.get_triangulation()
+            .barycentric()
+            .interpolate(
+                |v| self.get_vertex_height(v),
+                Point2 {
+                    x: point.x,
+                    y: point.y,
+                },
+            )
+            .unwrap_or(0.0)
+    }
+
+    #[func]
+    fn get_point_position(&self, point: Vector2) -> Vector3 {
+        Vector3 {
+            x: point.x,
+            y: self.get_height(point),
+            z: point.y,
+        }
+    }
+
+    #[func]
+    fn get_peak_position(&self) -> Vector3 {
+        let peak = self.get_peak();
+        self.get_vertex_position(peak)
+    }
+
+    #[func]
+    fn get_random_vertex_with_distance(&self, distance: i32) -> Vector3 {
+        let verts: Array<Vector3> = self
+            .get_vertices_with_distance(distance as usize)
+            .into_iter()
+            .map(|v| v.into())
+            .collect();
+
+        verts.pick_random().unwrap()
+    }
+
+    #[func]
+    fn get_random_point(&self) -> Vector3 {
+        let mut rng = RandomNumberGenerator::new_gd();
+
+        let vec2 = Vector2::new(
+            rng.randf_range(0.0, self.params.bind().size),
+            rng.randf_range(0.0, self.params.bind().size),
+        );
+
+        self.get_point_position(vec2)
+    }
+
+    #[func]
+    fn generate_ground_mesh(&mut self, use_heightmap: bool) -> Gd<ArrayMesh> {
+        self.use_heightmap = use_heightmap;
+
         let mut st = SurfaceTool::new_gd();
 
         st.begin(PrimitiveType::TRIANGLES);
@@ -114,40 +174,22 @@ impl Map {
     }
 
     #[func]
-    fn get_height(&self, point: Vector2) -> f32 {
-        self.get_triangulation()
-            .barycentric()
-            .interpolate(
-                |v| self.get_vertex_height(v),
-                Point2 {
-                    x: point.x,
-                    y: point.y,
-                },
-            )
-            .unwrap_or(0.0)
-    }
-
-    #[func]
-    fn get_random_point(&self) -> Vector2 {
-        let mut rng = RandomNumberGenerator::new_gd();
-
-        Vector2::new(
-            rng.randf_range(0.0, self.params.bind().size),
-            rng.randf_range(0.0, self.params.bind().size),
-        )
-    }
-
-    #[func]
-    fn populate_ground(&self, mesh: Gd<Mesh>, basis: Basis, count: i32) -> Gd<MultiMesh> {
-        let mut multimesh = MultiMesh::new_gd();
-        multimesh.set_transform_format(TransformFormat::TRANSFORM_3D);
-        multimesh.set_mesh(&mesh);
+    fn generate_flower_multimesh(&self, flower_mesh: Gd<Mesh>) -> Gd<MultiMesh> {
+        let mut multimesh = Self::initialize_multimesh(flower_mesh);
         multimesh.set_use_colors(true);
-        multimesh.set_instance_count(count);
-        multimesh.set_visible_instance_count(-1); // -1 draws all instances
+
+        let positions = (0..self.params.bind().flower_count)
+            .into_iter()
+            .map(|_| {
+                let mut p = self.get_random_point();
+                p.y += 0.1; // add small height offset
+                p
+            })
+            .collect();
+
+        Self::initialize_multimesh_instances(&mut multimesh, positions, self.base().get_basis());
 
         // TODO: parameterize
-        let height_offset = 0.1;
         let colors = array![
             // yellow
             Color::from_u32_rgba(0xd79921ff, ColorChannelOrder::RGBA),
@@ -157,13 +199,8 @@ impl Map {
             Color::from_u32_rgba(0xcc241dff, ColorChannelOrder::RGBA),
         ];
 
-        for i in 0..count {
-            let point = self.get_random_point();
-            let position = Vector3::new(point.x, self.get_height(point) + height_offset, point.y);
-            let transform = Transform3D::new(basis, position);
+        for i in 0..multimesh.get_instance_count() {
             let color = colors.pick_random().unwrap();
-
-            multimesh.set_instance_transform(i, transform);
             multimesh.set_instance_color(i, color);
         }
 
@@ -171,20 +208,27 @@ impl Map {
     }
 
     #[func]
-    fn get_random_vertex_with_distance(&self, distance: i32) -> Vector3 {
-        let verts: Array<Vector3> = self
-            .get_vertices_with_distance(distance as usize)
-            .into_iter()
-            .map(|v| v.into())
-            .collect();
+    fn generate_tree_multimesh(&mut self, tree_mesh: Gd<Mesh>) -> Gd<MultiMesh> {
+        let mut multimesh = Self::initialize_multimesh(tree_mesh);
 
-        verts.pick_random().unwrap()
-    }
+        // TODO: parameterize tree fill percentage
+        let spawn_points = self.get_spawn_points().get_points();
 
-    #[func]
-    fn get_peak_position(&self) -> Vector3 {
-        let peak = self.get_peak();
-        self.get_vertex_position(peak)
+        for p in &spawn_points {
+            self.get_mut_spawn_points()
+                .update_point_occupancy(p, PointOccupant::Tree);
+        }
+
+        Self::initialize_multimesh_instances(
+            &mut multimesh,
+            spawn_points
+                .into_iter()
+                .map(|p| self.get_point_position(p.into()))
+                .collect(),
+            self.base().get_basis(),
+        );
+
+        multimesh
     }
 }
 
@@ -200,11 +244,16 @@ impl Map {
             SpawnPoints::from_points(
                 utils::generate_poisson_points(
                     self.params.bind().size,
-                    1.0 / self.params.bind().tree_density,
+                    self.params.bind().spawn_radius,
                 ),
                 PointOccupant::Empty,
             )
         })
+    }
+
+    fn get_mut_spawn_points(&mut self) -> &mut SpawnPoints {
+        let _ = self.get_spawn_points();
+        self.spawn_points.get_mut().unwrap()
     }
 
     fn get_peak(&self) -> VertexHandle<MapVertex> {
@@ -241,11 +290,7 @@ impl Map {
     }
 
     fn get_vertex_position(&self, vertex: VertexHandle<MapVertex>) -> Vector3 {
-        Vector3 {
-            x: vertex.data().position.x,
-            y: self.get_vertex_height(vertex),
-            z: vertex.data().position.y,
-        }
+        self.get_point_position(vertex.data().position.into())
     }
 
     fn get_mesh_faces(&self) -> Vec<[VertexHandle<MapVertex>; 3]> {
@@ -328,5 +373,28 @@ impl Map {
         }
 
         verts
+    }
+
+    fn initialize_multimesh(mesh: Gd<Mesh>) -> Gd<MultiMesh> {
+        let mut multimesh = MultiMesh::new_gd();
+        multimesh.set_transform_format(TransformFormat::TRANSFORM_3D);
+        multimesh.set_mesh(&mesh);
+
+        multimesh
+    }
+
+    fn initialize_multimesh_instances(
+        multimesh: &mut Gd<MultiMesh>,
+        positions: Vec<Vector3>,
+        basis: Basis,
+    ) {
+        multimesh.set_instance_count(positions.len() as i32);
+        // TODO: optimize
+        multimesh.set_visible_instance_count(-1); // -1 draws all instances
+
+        for (i, position) in positions.into_iter().enumerate() {
+            let transform = Transform3D::new(basis, position);
+            multimesh.set_instance_transform(i as i32, transform);
+        }
     }
 }
