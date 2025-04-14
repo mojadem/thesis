@@ -14,3 +14,12 @@ impl From<Vector2> for Point2D {
         }
     }
 }
+
+impl From<Point2D> for Vector2 {
+    fn from(value: Point2D) -> Self {
+        Self {
+            x: value.x,
+            y: value.y,
+        }
+    }
+}
