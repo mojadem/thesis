@@ -10,11 +10,12 @@ use godot::prelude::*;
 use spade::handles::{FixedVertexHandle, VertexHandle};
 use spade::{DelaunayTriangulation, FloatTriangulation, HasPosition, Point2, Triangulation};
 
+use crate::common::Point2D;
 use crate::map_params::MapParams;
 
 #[derive(Clone, Debug)]
 struct MapVertex {
-    position: Vector2,
+    position: Point2D,
     distance_to_peak: usize,
 }
 
@@ -221,7 +222,10 @@ impl Map {
         let poisson_size = size - radius * 2.0;
         let poisson_points = Map::generate_poisson_points(poisson_size, radius)
             .into_iter()
-            .map(|v| Vector2::new(v.x + radius, v.y + radius))
+            .map(|v| Point2D {
+                x: v.x + radius,
+                y: v.y + radius,
+            })
             .collect();
 
         let boundary_points = Map::generate_boundary_points(size, radius);
@@ -240,31 +244,43 @@ impl Map {
         triangulation
     }
 
-    fn generate_poisson_points(size: f32, radius: f32) -> Vec<Vector2> {
+    fn generate_poisson_points(size: f32, radius: f32) -> Vec<Point2D> {
         Poisson2D::new()
             .with_dimensions([size, size], radius)
             .iter()
-            .map(|[x, y]| Vector2::new(x, y))
+            .map(|[x, y]| Point2D { x, y })
             .collect()
     }
 
-    fn generate_boundary_points(size: f32, radius: f32) -> Vec<Vector2> {
+    fn generate_boundary_points(size: f32, radius: f32) -> Vec<Point2D> {
         // add points along bounding box as anchor points for the triangulation
-        let mut boundary_points: Vec<Vector2> = vec![];
-
-        boundary_points.push(Vector2::new(0.0, 0.0));
-        boundary_points.push(Vector2::new(0.0, size));
-        boundary_points.push(Vector2::new(size, 0.0));
-        boundary_points.push(Vector2::new(size, size));
+        let mut boundary_points = vec![
+            Point2D { x: 0.0, y: 0.0 },
+            Point2D { x: 0.0, y: size },
+            Point2D { x: size, y: 0.0 },
+            Point2D { x: size, y: size },
+        ];
 
         let npoints_on_edge = (size / radius) as i32;
         for i in 1..npoints_on_edge {
             let i = i as f32;
 
-            boundary_points.push(Vector2::new(i * radius, 0.0));
-            boundary_points.push(Vector2::new(0.0, i * radius));
-            boundary_points.push(Vector2::new(i * radius, size));
-            boundary_points.push(Vector2::new(size, i * radius));
+            boundary_points.push(Point2D {
+                x: i * radius,
+                y: 0.0,
+            });
+            boundary_points.push(Point2D {
+                x: 0.0,
+                y: i * radius,
+            });
+            boundary_points.push(Point2D {
+                x: i * radius,
+                y: size,
+            });
+            boundary_points.push(Point2D {
+                x: size,
+                y: i * radius,
+            });
         }
 
         boundary_points
