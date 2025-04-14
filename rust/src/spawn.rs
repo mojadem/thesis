@@ -77,23 +77,23 @@ impl SpawnPoints {
         Self { rtree }
     }
 
-    pub fn get_points(&self) -> Vec<&SpawnPoint> {
-        self.rtree.iter().collect()
+    pub fn get_points(&self) -> Vec<Point2D> {
+        self.rtree.iter().map(|p| p.position).collect()
     }
 
-    pub fn update_point_occupancy(&mut self, point: Point2D, occupant: PointOccupant) {
-        if let Some(point) = self.rtree.locate_at_point_mut(&point) {
+    pub fn update_point_occupancy(&mut self, point: &Point2D, occupant: PointOccupant) {
+        if let Some(point) = self.rtree.locate_at_point_mut(point) {
             point.occupant = occupant;
         }
     }
 
     pub fn nearest_point_with_occupancy(
         &self,
-        point: Point2D,
+        point: &Point2D,
         occupant: PointOccupant,
     ) -> Option<Point2D> {
         self.rtree
-            .nearest_neighbor_iter(&point)
+            .nearest_neighbor_iter(point)
             .find(|point| point.occupant == occupant)
             .map(|point| point.position)
     }
