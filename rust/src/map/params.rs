@@ -47,7 +47,7 @@ impl IResource for MapParams {
             flower_count: 10000,
             spawn_radius: 10.0,
             tree_fill_percentage: 0.8,
-            noise_scale: 5.0,
+            noise_scale: 50.0,
         }
     }
 }
