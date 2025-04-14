@@ -47,8 +47,6 @@ func regenerate() -> void:
 	flower_multimesh.multimesh = generate_flower_multimesh(flower_mesh)
 	tree_multimesh.multimesh = generate_tree_multimesh(tree_mesh)
 
-	map_origin.position = get_map_origin()
-
 
 func _clear_geometry() -> void:
 	clear_geometry()

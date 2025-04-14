@@ -63,15 +63,6 @@ impl Map {
     }
 
     #[func]
-    fn get_map_origin(&self) -> Vector3 {
-        Vector3::new(
-            -self.params.bind().size / 2.0,
-            0.0,
-            -self.params.bind().size / 2.0,
-        )
-    }
-
-    #[func]
     fn get_height(&self, point: Vector2) -> f32 {
         self.get_triangulation()
             .barycentric()
