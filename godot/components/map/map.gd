@@ -48,11 +48,8 @@ func regenerate() -> void:
 	ground_mesh.mesh.surface_set_material(0, ground_material)
 	collision_shape.shape = ground_mesh.mesh.create_trimesh_shape()
 
-	var flower_count := int(params.size) * int(params.flower_density)
-	flower_multimesh.multimesh = populate_ground(flower_mesh, basis, flower_count)
-
-	var tree_count := int(params.size) * int(params.tree_density)
-	tree_multimesh.multimesh = populate_ground(tree_mesh, basis, tree_count)
+	flower_multimesh.multimesh = generate_flower_multimesh(flower_mesh)
+	tree_multimesh.multimesh = generate_tree_multimesh(tree_mesh)
 
 
 func _clear_geometry() -> void:

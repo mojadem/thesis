@@ -7,14 +7,17 @@ use godot::classes::{
     ArrayMesh, FastNoiseLite, Mesh, MultiMesh, RandomNumberGenerator, SurfaceTool,
 };
 use godot::prelude::*;
+use rand::seq::IteratorRandom;
 use spade::handles::{FixedVertexHandle, VertexHandle};
 use spade::{DelaunayTriangulation, FloatTriangulation, HasPosition, Point2, Triangulation};
 
+use crate::common::Point2D;
 use crate::map_params::MapParams;
+use crate::spawn::{PointOccupant, SpawnPoints};
 
 #[derive(Clone, Debug)]
 struct MapVertex {
-    position: Vector2,
+    position: Point2D,
     distance_to_peak: usize,
 }
 
@@ -35,6 +38,7 @@ struct Map {
     params: Gd<MapParams>,
     noise: Option<Gd<FastNoiseLite>>,
     is_heightmap_assigned: bool,
+    spawn_points: SpawnPoints,
     base: Base<Node3D>,
 }
 
@@ -43,13 +47,21 @@ impl INode3D for Map {
     fn init(base: Base<Node3D>) -> Self {
         let params = MapParams::new_gd();
         let triangulation = Self::generate_triangulation(params.bind().size, params.bind().radius);
+        let spawn_points = SpawnPoints::from_points(
+            Self::generate_poisson_points(params.bind().size, 1.0 / params.bind().spawn_density)
+                .into_iter()
+                .map(|v| v.into())
+                .collect(),
+            PointOccupant::Empty,
+        );
 
         Self {
             triangulation,
             params,
-            base,
             noise: None,
             is_heightmap_assigned: false,
+            spawn_points,
+            base,
         }
     }
 }
@@ -140,40 +152,24 @@ impl Map {
     }
 
     #[func]
-    fn get_height(&self, point: Vector2) -> f32 {
-        self.triangulation
-            .barycentric()
-            .interpolate(
-                |v| self.get_vertex_height(v),
-                Point2 {
-                    x: point.x,
-                    y: point.y,
-                },
-            )
-            .unwrap_or(0.0)
-    }
-
-    #[func]
-    fn get_random_point(&self) -> Vector2 {
-        let mut rng = RandomNumberGenerator::new_gd();
-
-        Vector2::new(
-            rng.randf_range(0.0, self.params.bind().size),
-            rng.randf_range(0.0, self.params.bind().size),
-        )
-    }
-
-    #[func]
-    fn populate_ground(&self, mesh: Gd<Mesh>, basis: Basis, count: i32) -> Gd<MultiMesh> {
-        let mut multimesh = MultiMesh::new_gd();
-        multimesh.set_transform_format(TransformFormat::TRANSFORM_3D);
-        multimesh.set_mesh(&mesh);
+    fn generate_flower_multimesh(&self, flower_mesh: Gd<Mesh>) -> Gd<MultiMesh> {
+        let mut multimesh = Self::initialize_multimesh(flower_mesh);
         multimesh.set_use_colors(true);
-        multimesh.set_instance_count(count);
-        multimesh.set_visible_instance_count(-1); // -1 draws all instances
+
+        let positions = Self::generate_poisson_points(
+            self.params.bind().size,
+            1.0 / self.params.bind().flower_density,
+        )
+        .into_iter()
+        .map(|p| {
+            let height = self.get_height(p.into()) + 0.1; // offset height
+            Vector3::new(p.x, height, p.y)
+        })
+        .collect();
+
+        Self::initialize_multimesh_instances(&mut multimesh, positions, self.base().get_basis());
 
         // TODO: parameterize
-        let height_offset = 0.1;
         let colors = array![
             // yellow
             Color::from_u32_rgba(0xd79921ff, ColorChannelOrder::RGBA),
@@ -183,15 +179,45 @@ impl Map {
             Color::from_u32_rgba(0xcc241dff, ColorChannelOrder::RGBA),
         ];
 
-        for i in 0..count {
-            let point = self.get_random_point();
-            let position = Vector3::new(point.x, self.get_height(point) + height_offset, point.y);
-            let transform = Transform3D::new(basis, position);
+        for i in 0..multimesh.get_instance_count() {
             let color = colors.pick_random().unwrap();
-
-            multimesh.set_instance_transform(i, transform);
             multimesh.set_instance_color(i, color);
         }
+
+        multimesh
+    }
+
+    #[func]
+    fn generate_tree_multimesh(&mut self, tree_mesh: Gd<Mesh>) -> Gd<MultiMesh> {
+        let mut multimesh = Self::initialize_multimesh(tree_mesh);
+
+        let mut rng = rand::rng();
+
+        // TODO: parameterize tree fill percentage
+        let spawn_points = self.spawn_points.get_points();
+        let count = (spawn_points.len() as f32 * 0.8).floor() as usize;
+        let tree_spawn_points: Vec<Point2D> = self
+            .spawn_points
+            .get_points()
+            .into_iter()
+            .choose_multiple(&mut rng, count);
+
+        for p in &tree_spawn_points {
+            self.spawn_points
+                .update_point_occupancy(p, PointOccupant::Tree);
+        }
+
+        Self::initialize_multimesh_instances(
+            &mut multimesh,
+            tree_spawn_points
+                .into_iter()
+                .map(|p| {
+                    let height = self.get_height(p.clone().into());
+                    Vector3::new(p.x, height, p.y)
+                })
+                .collect(),
+            self.base().get_basis(),
+        );
 
         multimesh
     }
@@ -212,6 +238,30 @@ impl Map {
         let peak = self.get_peak();
         self.get_vertex_position(peak)
     }
+
+    #[func]
+    fn get_random_point(&self) -> Vector2 {
+        let mut rng = RandomNumberGenerator::new_gd();
+
+        Vector2::new(
+            rng.randf_range(0.0, self.params.bind().size),
+            rng.randf_range(0.0, self.params.bind().size),
+        )
+    }
+
+    #[func]
+    fn get_height(&self, point: Vector2) -> f32 {
+        self.triangulation
+            .barycentric()
+            .interpolate(
+                |v| self.get_vertex_height(v),
+                Point2 {
+                    x: point.x,
+                    y: point.y,
+                },
+            )
+            .unwrap_or(0.0)
+    }
 }
 
 impl Map {
@@ -221,7 +271,10 @@ impl Map {
         let poisson_size = size - radius * 2.0;
         let poisson_points = Map::generate_poisson_points(poisson_size, radius)
             .into_iter()
-            .map(|v| Vector2::new(v.x + radius, v.y + radius))
+            .map(|v| Point2D {
+                x: v.x + radius,
+                y: v.y + radius,
+            })
             .collect();
 
         let boundary_points = Map::generate_boundary_points(size, radius);
@@ -240,31 +293,43 @@ impl Map {
         triangulation
     }
 
-    fn generate_poisson_points(size: f32, radius: f32) -> Vec<Vector2> {
+    fn generate_poisson_points(size: f32, radius: f32) -> Vec<Point2D> {
         Poisson2D::new()
             .with_dimensions([size, size], radius)
             .iter()
-            .map(|[x, y]| Vector2::new(x, y))
+            .map(|[x, y]| Point2D { x, y })
             .collect()
     }
 
-    fn generate_boundary_points(size: f32, radius: f32) -> Vec<Vector2> {
+    fn generate_boundary_points(size: f32, radius: f32) -> Vec<Point2D> {
         // add points along bounding box as anchor points for the triangulation
-        let mut boundary_points: Vec<Vector2> = vec![];
-
-        boundary_points.push(Vector2::new(0.0, 0.0));
-        boundary_points.push(Vector2::new(0.0, size));
-        boundary_points.push(Vector2::new(size, 0.0));
-        boundary_points.push(Vector2::new(size, size));
+        let mut boundary_points = vec![
+            Point2D { x: 0.0, y: 0.0 },
+            Point2D { x: 0.0, y: size },
+            Point2D { x: size, y: 0.0 },
+            Point2D { x: size, y: size },
+        ];
 
         let npoints_on_edge = (size / radius) as i32;
         for i in 1..npoints_on_edge {
             let i = i as f32;
 
-            boundary_points.push(Vector2::new(i * radius, 0.0));
-            boundary_points.push(Vector2::new(0.0, i * radius));
-            boundary_points.push(Vector2::new(i * radius, size));
-            boundary_points.push(Vector2::new(size, i * radius));
+            boundary_points.push(Point2D {
+                x: i * radius,
+                y: 0.0,
+            });
+            boundary_points.push(Point2D {
+                x: 0.0,
+                y: i * radius,
+            });
+            boundary_points.push(Point2D {
+                x: i * radius,
+                y: size,
+            });
+            boundary_points.push(Point2D {
+                x: size,
+                y: i * radius,
+            });
         }
 
         boundary_points
@@ -421,5 +486,28 @@ impl Map {
         }
 
         verts
+    }
+
+    fn initialize_multimesh(mesh: Gd<Mesh>) -> Gd<MultiMesh> {
+        let mut multimesh = MultiMesh::new_gd();
+        multimesh.set_transform_format(TransformFormat::TRANSFORM_3D);
+        multimesh.set_mesh(&mesh);
+
+        multimesh
+    }
+
+    fn initialize_multimesh_instances(
+        multimesh: &mut Gd<MultiMesh>,
+        positions: Vec<Vector3>,
+        basis: Basis,
+    ) {
+        multimesh.set_instance_count(positions.len() as i32);
+        // TODO: optimize
+        multimesh.set_visible_instance_count(-1); // -1 draws all instances
+
+        for (i, position) in positions.into_iter().enumerate() {
+            let transform = Transform3D::new(basis, position);
+            multimesh.set_instance_transform(i as i32, transform);
+        }
     }
 }
