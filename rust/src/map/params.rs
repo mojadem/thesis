@@ -45,7 +45,7 @@ impl IResource for MapParams {
             wall_distance: 6,
             wall_height: 25.0,
             flower_count: 10000,
-            spawn_radius: 10.0,
+            spawn_radius: 15.0,
             tree_fill_percentage: 0.8,
             noise_scale: 50.0,
         }
