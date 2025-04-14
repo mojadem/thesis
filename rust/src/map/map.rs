@@ -1,41 +1,28 @@
-use std::collections::{HashSet, VecDeque};
+use std::cell::OnceCell;
 
-use fast_poisson::Poisson2D;
 use godot::classes::mesh::PrimitiveType;
 use godot::classes::multi_mesh::TransformFormat;
 use godot::classes::{
     ArrayMesh, FastNoiseLite, Mesh, MultiMesh, RandomNumberGenerator, SurfaceTool,
 };
 use godot::prelude::*;
-use spade::handles::{FixedVertexHandle, VertexHandle};
-use spade::{DelaunayTriangulation, FloatTriangulation, HasPosition, Point2, Triangulation};
+use spade::handles::VertexHandle;
+use spade::{DelaunayTriangulation, FloatTriangulation, Point2, Triangulation};
 
-use crate::common::Point2D;
-use crate::map_params::MapParams;
+use crate::spawn::{PointOccupant, SpawnPoints};
 
-#[derive(Clone, Debug)]
-struct MapVertex {
-    position: Point2D,
-    distance_to_peak: usize,
-}
+use super::params::MapParams;
+use super::utils;
+use super::vertex::MapVertex;
 
-impl HasPosition for MapVertex {
-    type Scalar = f32;
-
-    fn position(&self) -> Point2<Self::Scalar> {
-        Point2 {
-            x: self.position.x,
-            y: self.position.y,
-        }
-    }
-}
 #[derive(GodotClass)]
 #[class(tool, base=Node3D)]
 struct Map {
-    triangulation: DelaunayTriangulation<MapVertex>,
     params: Gd<MapParams>,
+    triangulation: OnceCell<DelaunayTriangulation<MapVertex>>,
+    spawn_points: OnceCell<SpawnPoints>,
     noise: Option<Gd<FastNoiseLite>>,
-    is_heightmap_assigned: bool,
+    use_heightmap: bool,
     base: Base<Node3D>,
 }
 
@@ -43,14 +30,14 @@ struct Map {
 impl INode3D for Map {
     fn init(base: Base<Node3D>) -> Self {
         let params = MapParams::new_gd();
-        let triangulation = Self::generate_triangulation(params.bind().size, params.bind().radius);
 
         Self {
-            triangulation,
             params,
             base,
             noise: None,
-            is_heightmap_assigned: false,
+            use_heightmap: false,
+            triangulation: OnceCell::new(),
+            spawn_points: OnceCell::new(),
         }
     }
 }
@@ -63,22 +50,8 @@ impl Map {
     }
 
     #[func]
-    fn regenerate_triangulation(&mut self) {
-        self.triangulation =
-            Self::generate_triangulation(self.params.bind().size, self.params.bind().radius);
-        self.is_heightmap_assigned = false;
-    }
-
-    #[func]
     fn set_noise(&mut self, noise: Gd<FastNoiseLite>) {
         self.noise = Some(noise)
-    }
-
-    #[func]
-    fn assign_heightmap(&mut self) {
-        let midpoint = self.get_peak().fix();
-        Self::assign_distances(&mut self.triangulation, midpoint);
-        self.is_heightmap_assigned = true;
     }
 
     #[func]
@@ -142,7 +115,7 @@ impl Map {
 
     #[func]
     fn get_height(&self, point: Vector2) -> f32 {
-        self.triangulation
+        self.get_triangulation()
             .barycentric()
             .interpolate(
                 |v| self.get_vertex_height(v),
@@ -216,109 +189,27 @@ impl Map {
 }
 
 impl Map {
-    fn generate_triangulation(size: f32, radius: f32) -> DelaunayTriangulation<MapVertex> {
-        // we pad the poisson area with radius so that the boundary points
-        // added later will be a reasonable distance from the poisson area
-        let poisson_size = size - radius * 2.0;
-        let poisson_points = Map::generate_poisson_points(poisson_size, radius)
-            .into_iter()
-            .map(|v| Point2D {
-                x: v.x + radius,
-                y: v.y + radius,
-            })
-            .collect();
-
-        let boundary_points = Map::generate_boundary_points(size, radius);
-
-        let points = [boundary_points, poisson_points]
-            .concat()
-            .into_iter()
-            .map(|p| MapVertex {
-                position: p,
-                distance_to_peak: 0, // assigned later
-            })
-            .collect();
-
-        let triangulation = DelaunayTriangulation::<MapVertex>::bulk_load_stable(points).unwrap();
-
-        triangulation
+    fn get_triangulation(&self) -> &DelaunayTriangulation<MapVertex> {
+        self.triangulation.get_or_init(|| {
+            utils::generate_triangulation(self.params.bind().size, self.params.bind().radius)
+        })
     }
 
-    fn generate_poisson_points(size: f32, radius: f32) -> Vec<Point2D> {
-        Poisson2D::new()
-            .with_dimensions([size, size], radius)
-            .iter()
-            .map(|[x, y]| Point2D { x, y })
-            .collect()
-    }
-
-    fn generate_boundary_points(size: f32, radius: f32) -> Vec<Point2D> {
-        // add points along bounding box as anchor points for the triangulation
-        let mut boundary_points = vec![
-            Point2D { x: 0.0, y: 0.0 },
-            Point2D { x: 0.0, y: size },
-            Point2D { x: size, y: 0.0 },
-            Point2D { x: size, y: size },
-        ];
-
-        let npoints_on_edge = (size / radius) as i32;
-        for i in 1..npoints_on_edge {
-            let i = i as f32;
-
-            boundary_points.push(Point2D {
-                x: i * radius,
-                y: 0.0,
-            });
-            boundary_points.push(Point2D {
-                x: 0.0,
-                y: i * radius,
-            });
-            boundary_points.push(Point2D {
-                x: i * radius,
-                y: size,
-            });
-            boundary_points.push(Point2D {
-                x: size,
-                y: i * radius,
-            });
-        }
-
-        boundary_points
-    }
-
-    fn assign_distances(
-        triangulation: &mut DelaunayTriangulation<MapVertex>,
-        start_vertex: FixedVertexHandle,
-    ) {
-        let mut visited = HashSet::new();
-        let mut deque = VecDeque::new();
-
-        deque.push_back(start_vertex);
-        visited.insert(start_vertex);
-
-        while let Some(cur_v) = deque.pop_front() {
-            let next_verts: Vec<FixedVertexHandle> = triangulation
-                .vertex(cur_v)
-                .out_edges()
-                .flat_map(|e| e.vertices().into_iter().filter(|v| v.fix() != cur_v))
-                .map(|v| v.fix())
-                .filter(|v| visited.insert(v.clone()))
-                .collect();
-
-            for v in next_verts {
-                let cur_distance = triangulation.vertex(cur_v).data().distance_to_peak;
-
-                let v_mut = triangulation.vertex_data_mut(v);
-                v_mut.distance_to_peak = cur_distance + 1;
-
-                deque.push_back(v);
-            }
-        }
+    fn get_spawn_points(&self) -> &SpawnPoints {
+        self.spawn_points.get_or_init(|| {
+            SpawnPoints::from_points(
+                utils::generate_poisson_points(
+                    self.params.bind().size,
+                    1.0 / self.params.bind().tree_density,
+                ),
+                PointOccupant::Empty,
+            )
+        })
     }
 
     fn get_peak(&self) -> VertexHandle<MapVertex> {
         let midpoint = Point2::new(self.params.bind().size / 2.0, self.params.bind().size / 2.0);
-        self.triangulation.nearest_neighbor(midpoint).unwrap()
+        self.get_triangulation().nearest_neighbor(midpoint).unwrap()
     }
 
     fn get_height_step(&self) -> f32 {
@@ -326,7 +217,7 @@ impl Map {
     }
 
     fn get_vertex_height(&self, vertex: VertexHandle<MapVertex>) -> f32 {
-        let mut height = if self.is_heightmap_assigned {
+        let mut height = if self.use_heightmap {
             f32::max(
                 0.0,
                 self.params.bind().height
@@ -358,14 +249,14 @@ impl Map {
     }
 
     fn get_mesh_faces(&self) -> Vec<[VertexHandle<MapVertex>; 3]> {
-        self.triangulation
+        self.get_triangulation()
             .inner_faces()
             .map(|f| f.vertices())
             .collect()
     }
 
     fn get_vertices_with_distance(&self, distance: usize) -> Vec<Vector3> {
-        self.triangulation
+        self.get_triangulation()
             .vertices()
             .filter(|v| v.data().distance_to_peak == distance)
             .map(|v| self.get_vertex_position(v))
@@ -376,7 +267,7 @@ impl Map {
         &self,
         distance: usize,
     ) -> Vec<(VertexHandle<MapVertex>, VertexHandle<MapVertex>)> {
-        self.triangulation
+        self.get_triangulation()
             .undirected_edges()
             .filter(|e| {
                 e.vertices()

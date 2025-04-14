@@ -1,7 +1,6 @@
 mod common;
 mod core;
 mod map;
-mod map_params;
 mod spawn;
 mod stt;
 mod tts;
