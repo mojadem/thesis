@@ -34,7 +34,7 @@ impl Point for Point2D {
 pub enum PointOccupant {
     Empty = 0,
     Tree = 1,
-    NPC = 2,
+    Npc = 2,
 }
 
 struct SpawnPoint {
@@ -68,7 +68,7 @@ impl SpawnPoints {
             points
                 .into_iter()
                 .map(|p| SpawnPoint {
-                    position: p.into(),
+                    position: p,
                     occupant,
                 })
                 .collect(),

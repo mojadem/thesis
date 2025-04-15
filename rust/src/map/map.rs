@@ -10,7 +10,6 @@ use rand::seq::IteratorRandom;
 use spade::handles::VertexHandle;
 use spade::{DelaunayTriangulation, FloatTriangulation, Point2, Triangulation};
 
-use crate::common::Point2D;
 use crate::spawn::{PointOccupant, SpawnPoints};
 
 use super::params::MapParams;
@@ -96,7 +95,6 @@ impl Map {
         let verts: Array<Vector3> = self
             .get_vertices_with_distance(distance as usize)
             .into_iter()
-            .map(|v| v.into())
             .collect();
 
         verts.pick_random().unwrap()
@@ -151,7 +149,7 @@ impl Map {
             st.set_normal(normal);
 
             for v in f {
-                st.add_vertex(v.into());
+                st.add_vertex(v);
             }
         }
 
@@ -181,7 +179,6 @@ impl Map {
         multimesh.set_use_colors(true);
 
         let positions = (0..self.params.bind().flower_count)
-            .into_iter()
             .map(|_| {
                 let mut p = self.get_random_point();
                 p.y += 0.1; // add small height offset
@@ -293,7 +290,7 @@ impl Map {
             height += noise.get_noise_2d(noise_pos.x, noise_pos.y) * self.params.bind().noise_scale;
         }
 
-        return height;
+        height
     }
 
     fn get_vertex_position(&self, vertex: VertexHandle<MapVertex>) -> Vector3 {
@@ -341,15 +338,15 @@ impl Map {
 
         for base_pair in pairs {
             let top_pair = (
-                Vector3::from(base_pair.0) + Vector3::UP * height,
-                Vector3::from(base_pair.1) + Vector3::UP * height,
+                base_pair.0 + Vector3::UP * height,
+                base_pair.1 + Vector3::UP * height,
             );
 
             let b0_to_b1 = base_pair.1 - base_pair.0;
             let b0_to_t0 = top_pair.0 - base_pair.0;
 
             let cross = b0_to_b1.cross(b0_to_t0);
-            let to_peak = Vector3::from(self.get_peak_position()) - base_pair.0;
+            let to_peak = self.get_peak_position() - base_pair.0;
             let dot = to_peak.dot(cross);
 
             if dot > 0.0 {

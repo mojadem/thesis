@@ -97,7 +97,7 @@ fn assign_distances(
             .out_edges()
             .flat_map(|e| e.vertices().into_iter().filter(|v| v.fix() != cur_v))
             .map(|v| v.fix())
-            .filter(|v| visited.insert(v.clone()))
+            .filter(|v| visited.insert(*v))
             .collect();
 
         for v in next_verts {
