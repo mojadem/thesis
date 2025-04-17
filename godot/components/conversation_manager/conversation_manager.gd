@@ -4,12 +4,15 @@ extends Node
 @onready var stt_manager: SttManager = $SttManager
 @onready var tts_manager: TtsManager = $TtsManager
 @onready var model: NobodyWhoModel = $NobodyWhoModel
+@onready var chat: NobodyWhoChat = $NobodyWhoChat
 @onready var subtitle_manager: SubtitleManager = $SubtitleManager
 
 var current_npc: Npc
 
 
 func _ready() -> void:
+	chat.start_worker()
+
 	audio_recorder.recorded.connect(_on_recorded)
 
 
@@ -18,7 +21,8 @@ func set_npc(npc: Npc):
 		print("ERROR: encountered a second NPC in ConversationManager")
 
 	current_npc = npc
-	npc.set_model(model)
+	chat.system_prompt = npc.get_prompt_text()
+	chat.reset_context()
 
 
 func remove_npc(npc: Npc):
@@ -42,9 +46,9 @@ func conversation():
 	var transcription: String = await stt_manager.transcribed
 	print("transcription:", transcription)
 	subtitle_manager.show_subtitle(transcription)
-	npc.say(transcription)
+	chat.say(transcription)
 
-	var response: String = await npc.responded
+	var response: String = await chat.response_finished
 	print("response:", response)
 	tts_manager.start_synthesis(response, npc.speaker_id)
 

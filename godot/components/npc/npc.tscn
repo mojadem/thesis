@@ -1,9 +1,8 @@
-[gd_scene load_steps=12 format=3 uid="uid://chx28tf2fk5m"]
+[gd_scene load_steps=11 format=3 uid="uid://chx28tf2fk5m"]
 
 [ext_resource type="PackedScene" uid="uid://b14mi05vxq73j" path="res://components/audio_buffer_player/audio_buffer_player.tscn" id="1_bslwi"]
 [ext_resource type="Script" uid="uid://dmn46t6jnuas" path="res://components/npc/npc.gd" id="1_yce4u"]
 [ext_resource type="Shader" uid="uid://llvggcfy7v2w" path="res://shaders/npc.gdshader" id="2_rd8mp"]
-[ext_resource type="NobodyWhoSampler" uid="uid://cgs4b0k17shsx" path="res://res/default_nobody_who_sampler.tres" id="3_4lruw"]
 [ext_resource type="Script" uid="uid://c614q7m74jy33" path="res://components/npc/npc_mesh.gd" id="3_eckpm"]
 [ext_resource type="AudioStream" uid="uid://cgl175m073co4" path="res://components/npc/test_audio.wav" id="5_720ri"]
 [ext_resource type="PackedScene" uid="uid://duejt8uud70pm" path="res://components/audio_analyzer/audio_analyzer.tscn" id="6_a77qe"]
@@ -46,6 +45,3 @@ bus = &"Speech"
 script = ExtResource("6_eckpm")
 
 [node name="AudioAnalyzer" parent="." instance=ExtResource("6_a77qe")]
-
-[node name="NobodyWhoChat" type="NobodyWhoChat" parent="."]
-sampler = ExtResource("3_4lruw")
