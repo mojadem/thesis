@@ -22,7 +22,6 @@ driver/enable_input=true
 [autoload]
 
 ConversationManager="*res://components/conversation_manager/conversation_manager.tscn"
-Model="*res://components/nobodywho/model.tscn"
 
 [input]
 

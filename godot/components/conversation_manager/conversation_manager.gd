@@ -3,7 +3,8 @@ extends Node
 @onready var audio_recorder: AudioRecorder = $AudioRecorder
 @onready var stt_manager: SttManager = $SttManager
 @onready var tts_manager: TtsManager = $TtsManager
-@onready var chat: NobodyWhoChat = $Chat
+@onready var chat: NpcChat = $NpcChat
+@onready var personality_generator: PersonalityGenerator = $PersonalityGenerator
 @onready var subtitle_manager: SubtitleManager = $SubtitleManager
 
 var current_npc: Npc
@@ -11,6 +12,10 @@ var current_npc: Npc
 
 func _ready() -> void:
 	audio_recorder.recorded.connect(_on_recorded)
+	personality_generator.start_worker()
+	chat.start_worker()
+
+	personality_generator.generate(2)
 
 
 func set_npc(npc: Npc):
@@ -18,13 +23,23 @@ func set_npc(npc: Npc):
 		print("ERROR: encountered a second NPC in ConversationManager")
 
 	current_npc = npc
-	chat.system_prompt = npc.get_prompt_text()
+
+	print("ConversationManager: set npc")
+	var personality = personality_generator.get_personality()
+	if not personality:
+		print("ERROR: no personality ready")
+
+	print(personality)
+	chat.system_prompt = chat.get_prompt(personality)
 	chat.reset_context()
 
 
 func remove_npc(npc: Npc):
 	assert(npc == current_npc, "ERROR: npc and current_npc is out of sync in ConversationManager")
 	current_npc = null
+
+	print("ConversationManager: unset npc")
+	personality_generator.generate()
 
 
 func _on_recorded(recording: PackedVector2Array, sample_rate: float) -> void:
@@ -58,3 +73,8 @@ func conversation():
 	# TODO: better handle the delay between playback_finished and audio end
 	await get_tree().create_timer(1.0).timeout
 	subtitle_manager.hide_subtitle()
+
+
+func get_file_text(file_path: String) -> String:
+	var file := FileAccess.open(file_path, FileAccess.READ)
+	return file.get_as_text()
