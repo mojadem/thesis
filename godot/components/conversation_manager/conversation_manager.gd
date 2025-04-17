@@ -3,16 +3,13 @@ extends Node
 @onready var audio_recorder: AudioRecorder = $AudioRecorder
 @onready var stt_manager: SttManager = $SttManager
 @onready var tts_manager: TtsManager = $TtsManager
-@onready var model: NobodyWhoModel = $NobodyWhoModel
-@onready var chat: NobodyWhoChat = $NobodyWhoChat
+@onready var chat: NobodyWhoChat = $Chat
 @onready var subtitle_manager: SubtitleManager = $SubtitleManager
 
 var current_npc: Npc
 
 
 func _ready() -> void:
-	chat.start_worker()
-
 	audio_recorder.recorded.connect(_on_recorded)
 
 
