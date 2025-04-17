@@ -4,22 +4,38 @@ class_name Player
 const SPEED = 5.0
 const JUMP_VELOCITY = 4.5
 
-@export var controller_sensitivity: float = 1.0
+@export var controller_sensitivity := 100.0
+@export var mouse_sensitivity := 0.1
 
-@onready var camera: Camera3D = %Camera3D
+@onready var head: Node3D = $Head
+
+const MAX_PITCH := 90
+const MIN_PITCH := -90
+
+
+func _ready() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_handle_mouse_look(event)
 
 
 func _physics_process(delta: float) -> void:
-	# Add the gravity.
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	# Handle jump.
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 
-	# Get the input direction and handle the movement/deceleration.
-	# As good practice, you should replace UI actions with custom gameplay actions.
+	_handle_move()
+	_handle_controller_look()
+
+	move_and_slide()
+
+
+func _handle_move() -> void:
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forwards", "move_backwards")
 	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	if direction:
@@ -29,9 +45,21 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0, SPEED)
 		velocity.z = move_toward(velocity.z, 0, SPEED)
 
-	var look_dir := Input.get_vector("look_left", "look_right", "look_up", "look_down")
-	rotation_degrees.y -= look_dir.x * controller_sensitivity
-	camera.rotation_degrees.x -= look_dir.y * controller_sensitivity
-	camera.rotation_degrees.x = clamp(camera.rotation_degrees.x, -90, 90)
 
-	move_and_slide()
+func _handle_mouse_look(event: InputEventMouseMotion) -> void:
+	var yaw := -event.relative.x * mouse_sensitivity
+	var pitch := -event.relative.y * mouse_sensitivity
+	_handle_look(yaw, pitch)
+
+
+func _handle_controller_look() -> void:
+	var look_dir := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	var yaw := -look_dir.x * controller_sensitivity
+	var pitch := -look_dir.y * controller_sensitivity
+	_handle_look(yaw, pitch)
+
+
+func _handle_look(yaw: float, pitch: float) -> void:
+	rotation_degrees.y += yaw
+	head.rotation_degrees.x += pitch
+	head.rotation_degrees.x = clamp(head.rotation_degrees.x, MIN_PITCH, MAX_PITCH)
