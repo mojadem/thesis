@@ -1,0 +1,18 @@
+[gd_scene load_steps=5 format=3 uid="uid://bj8dt3vli1dlj"]
+
+[ext_resource type="Script" uid="uid://bi2uw71ahroi8" path="res://components/spawners/npc_spawner.gd" id="1_fe854"]
+[ext_resource type="PackedScene" uid="uid://dsqkmwy2lhmn2" path="res://components/spawners/spawner.tscn" id="2_nuwqw"]
+[ext_resource type="PackedScene" uid="uid://chx28tf2fk5m" path="res://components/npc/npc.tscn" id="3_ms0ek"]
+[ext_resource type="PackedScene" uid="uid://dv1vmhrlpi8iv" path="res://components/player_instance_tracker/player_instance_tracker.tscn" id="4_a0nx6"]
+
+[node name="NpcSpawner" type="Node"]
+script = ExtResource("1_fe854")
+
+[node name="Spawner" parent="." instance=ExtResource("2_nuwqw")]
+scene = ExtResource("3_ms0ek")
+
+[node name="PlayerInstanceTracker" parent="." instance=ExtResource("4_a0nx6")]
+
+[node name="SpawnTimer" type="Timer" parent="."]
+wait_time = 10.0
+one_shot = true
