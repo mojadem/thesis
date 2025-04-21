@@ -22,5 +22,5 @@ func _on_timeout() -> void:
 
 func _on_npc_removed() -> void:
 	map.despawn_npc(current_npc_pos)
-	spawner.despawn()
+	spawner.instance.despawn()
 	timer.start()

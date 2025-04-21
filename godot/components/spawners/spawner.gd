@@ -15,8 +15,3 @@ func spawn(position: Vector3) -> void:
 	map.add_child(instance)
 	instance.position = position
 	spawned.emit(instance)
-
-
-func despawn() -> void:
-	instance.queue_free()
-	despawned.emit()
