@@ -9,8 +9,13 @@ varying vec3 color;
 void vertex() {
   vec3 up = vec3(0.0, 1.0, 0.0);
   float dot = dot(NORMAL, up);
-  dot = abs(dot);
-  color = mix(vertical_color, horizontal_color, dot);
+  color = vec3(1.0, 0.0, 0.0);
+
+  if (dot < cos(radians(45))) {
+    color = horizontal_color;
+  } else {
+    color = vertical_color;
+  }
 }
 
 void fragment() { ALBEDO = color; }
