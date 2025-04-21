@@ -165,7 +165,12 @@ impl Map {
             let v0_to_v1 = f[1] - f[0];
             let v0_to_v2 = f[2] - f[0];
 
-            let normal = v0_to_v1.cross(v0_to_v2);
+            let mut normal = v0_to_v1.cross(v0_to_v2);
+
+            if normal.dot(Vector3::UP) < 0.0 {
+                normal = -normal;
+            }
+
             st.set_normal(normal);
 
             for v in f {
