@@ -4,7 +4,7 @@ class_name Player
 const SPEED = 5.0
 const JUMP_VELOCITY = 4.5
 
-@export var controller_sensitivity := 100.0
+@export var controller_sensitivity := 10.0
 @export var mouse_sensitivity := 0.1
 
 @onready var head: Node3D = $Head
