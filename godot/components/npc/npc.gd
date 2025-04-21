@@ -2,17 +2,21 @@
 extends Area3D
 class_name Npc
 
+const MAX_SPEAKER_ID := 903
+
 @export_tool_button("Play Spawn Animation", "Callable") var spawn_action = create_spawn_tween
 @export_tool_button("Play Despawn Animation", "Callable") var despawn_action = create_despawn_tween
 
 @export_file("*.md") var prompt_file: String
-@export var speaker_id: int = 0
 
 @onready var audio_buffer_player: AudioBufferPlayer = $AudioBufferPlayer
 @onready var mesh: MeshInstance3D = $MeshInstance3D
 
+var speaker_id: int
+
 
 func _ready() -> void:
+	speaker_id = randi_range(0, MAX_SPEAKER_ID)
 	mesh.scale = Vector3.ZERO
 	create_spawn_tween()
 
