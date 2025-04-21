@@ -5,5 +5,5 @@
 [resource]
 render_priority = 0
 shader = ExtResource("1_xygne")
-shader_parameter/horizontal_color = Color(0.721569, 0.733333, 0.14902, 1)
-shader_parameter/vertical_color = Color(0, 0, 0, 1)
+shader_parameter/horizontal_color = Color(0.572549, 0.513726, 0.454902, 1)
+shader_parameter/vertical_color = Color(0.721569, 0.733333, 0.14902, 1)
