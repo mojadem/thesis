@@ -9,6 +9,8 @@ extends Node
 
 var current_npc: Npc
 
+signal npc_removed
+
 
 func _ready() -> void:
 	audio_recorder.recorded.connect(_on_recorded)
@@ -40,6 +42,7 @@ func remove_npc(npc: Npc):
 
 	print("ConversationManager: unset npc")
 	personality_generator.generate()
+	npc_removed.emit()
 
 
 func _on_recorded(recording: PackedVector2Array, sample_rate: float) -> void:
