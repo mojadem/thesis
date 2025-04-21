@@ -7,7 +7,6 @@ class_name Spawner
 var instance: Node3D
 
 signal spawned(instance: Node3D)
-signal despawned
 
 
 func spawn(position: Vector3) -> void:
