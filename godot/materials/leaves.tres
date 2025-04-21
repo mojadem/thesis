@@ -1,8 +1,11 @@
 [gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://0sq6tat3k4y8"]
 
-[ext_resource type="Shader" uid="uid://b471xkq1kmkn" path="res://shaders/color.gdshader" id="1_kqmed"]
+[ext_resource type="Shader" uid="uid://dm47tmp0oe2c7" path="res://shaders/leaves.gdshader" id="1_kqmed"]
 
 [resource]
 render_priority = 0
 shader = ExtResource("1_kqmed")
-shader_parameter/color = Color(0.0431373, 0.270588, 0.0666667, 1)
+shader_parameter/color = Color(0.315333, 0.43, 0.086, 1)
+shader_parameter/max_shift = 0.5
+shader_parameter/bottom_y = 4.758
+shader_parameter/top_y = 10.0
