@@ -11,7 +11,6 @@ extends Map
 @export var ground_material: ShaderMaterial
 @export var wall_material: ShaderMaterial
 
-@onready var map_origin: Node3D = $MapOrigin
 @onready var collision_shape: CollisionShape3D = %CollisionShape3D
 @onready var ground_mesh: MeshInstance3D = %GroundMesh
 @onready var wall_mesh: MeshInstance3D = %WallMesh
