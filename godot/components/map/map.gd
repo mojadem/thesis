@@ -3,6 +3,8 @@ extends Map
 
 @export_tool_button("Regenerate", "Callable") var regenerate_action = regenerate
 
+@export var params: MapParams
+
 @export var palette: ColorPaletteGenerator:
 	set(value):
 		palette = value
@@ -12,7 +14,6 @@ extends Map
 		_assign_palette()
 		palette.changed.connect(_assign_palette)
 
-@export var params: MapParams
 @export var noise_tex: NoiseTexture2D
 @export var use_heightmap: bool = true
 @export var flower_mesh: Mesh
