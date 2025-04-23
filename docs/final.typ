@@ -50,6 +50,8 @@
 
 == Personal Statement
 
+== Objectives
+
 = Concept
 
 == Themes
@@ -114,6 +116,14 @@
 
 == References
 
+=== Proteus
+
+=== Journey
+
+=== Kentucky Route Zero
+
+===
+
 == Bibliography
 
 === Open Source Libraries
@@ -121,6 +131,10 @@
 === Audio
 
 === Research
+
+- The Myth of Sisyphus
+
+- Heidegger on conversation
 
 == Appendix / Terminology
 
