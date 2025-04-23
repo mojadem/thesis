@@ -213,14 +213,12 @@ impl Map {
 
         Self::initialize_multimesh_instances(&mut multimesh, positions, self.base().get_basis());
 
-        // TODO: parameterize
+        // r, g, or b is encoded in the vertex data for each flower and the
+        // color is assigned in a vertex shader (flower.gdshader)
         let colors = array![
-            // yellow
-            Color::from_u32_rgba(0xd79921ff, ColorChannelOrder::RGBA),
-            // blue
-            Color::from_u32_rgba(0x458588ff, ColorChannelOrder::RGBA),
-            // red
-            Color::from_u32_rgba(0xcc241dff, ColorChannelOrder::RGBA),
+            Color::from_rgb(1.0, 0.0, 0.0),
+            Color::from_rgb(0.0, 1.0, 0.0),
+            Color::from_rgb(0.0, 0.0, 1.0),
         ];
 
         for i in 0..multimesh.get_instance_count() {
