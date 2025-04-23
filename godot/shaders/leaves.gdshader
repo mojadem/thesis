@@ -10,6 +10,8 @@ uniform float wind_strength;
 uniform float bottom_y = 4.75792;
 uniform float top_y = 14.8822;
 
+varying vec4 tex_color;
+
 void vertex() {
   vec3 global_vertex = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
 
@@ -23,6 +25,11 @@ void vertex() {
   float wind_amount = noise * wind_strength;
 
   VERTEX.xz += mix(.0, wind_amount, t);
+
+  tex_color = COLOR;
 }
 
-void fragment() { ALBEDO = color; }
+void fragment() {
+  //
+  ALBEDO = color + vec3(tex_color.a - 0.5);
+}
