@@ -3,6 +3,15 @@ extends Map
 
 @export_tool_button("Regenerate", "Callable") var regenerate_action = regenerate
 
+@export var palette: ColorPaletteGenerator:
+	set(value):
+		palette = value
+		if not palette:
+			return
+
+		_assign_palette()
+		palette.changed.connect(_assign_palette)
+
 @export var params: MapParams
 @export var noise_tex: NoiseTexture2D
 @export var use_heightmap: bool = true
@@ -19,6 +28,8 @@ extends Map
 
 
 func _ready() -> void:
+	_assign_palette()
+
 	if not params:
 		print("ERROR: no params in map.gd")
 	# else:
@@ -54,3 +65,19 @@ func _clear_geometry() -> void:
 	flower_multimesh.multimesh = null
 	tree_multimesh.multimesh = null
 	collision_shape.shape = null
+
+
+func _assign_palette() -> void:
+	if not palette:
+		palette = ColorPaletteGenerator.new()
+
+	ground_material.set_shader_parameter("horizontal_color", palette.stone_color)
+	ground_material.set_shader_parameter("vertical_color", palette.grass_color)
+	wall_material.set_shader_parameter("color", palette.stone_color)
+
+	tree_mesh.surface_get_material(0).set_shader_parameter("color", palette.leaves_color)
+	tree_mesh.surface_get_material(1).set_shader_parameter("color", palette.wood_color)
+
+	flower_mesh.surface_get_material(0).set_shader_parameter("color1", palette.flower_colors[0])
+	flower_mesh.surface_get_material(0).set_shader_parameter("color2", palette.flower_colors[1])
+	flower_mesh.surface_get_material(0).set_shader_parameter("color3", palette.flower_colors[2])
