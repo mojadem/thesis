@@ -1,25 +1,11 @@
 @tool
 extends Map
 
-@export_tool_button("Regenerate", "Callable") var regenerate_action = regenerate
+@export_tool_button("Generate", "Callable") var generate_action = generate
 
-@export var params: MapParams
-
-@export var palette: ColorPaletteGenerator:
-	set(value):
-		palette = value
-		if not palette:
-			return
-
-		_assign_palette()
-		palette.changed.connect(_assign_palette)
-
-@export var noise_tex: NoiseTexture2D
+@export var params := MapParams.new()
+@export var palette: ColorPaletteGenerator = ColorPaletteGenerator.new()
 @export var use_heightmap: bool = true
-@export var flower_mesh: Mesh
-@export var tree_mesh: Mesh
-@export var ground_material: ShaderMaterial
-@export var wall_material: ShaderMaterial
 
 @onready var collision_shape: CollisionShape3D = %CollisionShape3D
 @onready var ground_mesh: MeshInstance3D = %GroundMesh
@@ -27,36 +13,47 @@ extends Map
 @onready var flower_multimesh: MultiMeshInstance3D = %FlowerMultiMesh
 @onready var tree_multimesh: MultiMeshInstance3D = %TreeMultiMesh
 
+var noise_tex: NoiseTexture2D = preload("res://res/seamless_noise.tres")
+var flower_mesh: Mesh = preload("res://res/flower_mesh.tres")
+var tree_mesh: Mesh = preload("res://res/tree_mesh.tres")
 
-func _ready() -> void:
+var ground_mat: ShaderMaterial = preload("res://materials/ground.tres")
+var stone_mat: ShaderMaterial = preload("res://materials/stone.tres")
+var flower_mat: ShaderMaterial = preload("res://materials/flower.tres")
+var leaves_mat: ShaderMaterial = preload("res://materials/leaves.tres")
+var wood_mat: ShaderMaterial = preload("res://materials/wood.tres")
+
+
+func generate() -> void:
+	_generate_geometry()
 	_assign_palette()
 
-	if not params:
-		print("ERROR: no params in map.gd")
-	# else:
-	# 	regenerate()
 
+func _generate_geometry() -> void:
+	_clear_geometry()
 
-func regenerate() -> void:
 	if not params:
 		params = MapParams.new()
 
-	_clear_geometry()
 	set_params(params)
 
-	if noise_tex and noise_tex.noise:
-		set_noise(noise_tex.noise)
+	noise_tex.noise = FastNoiseLite.new()
+	set_noise(noise_tex.noise)
 
 	ground_mesh.mesh = generate_ground_mesh(use_heightmap)
-	ground_mesh.mesh.surface_set_material(0, ground_material)
+	ground_mesh.mesh.surface_set_material(0, ground_mat.duplicate())
 	collision_shape.shape = ground_mesh.mesh.create_trimesh_shape()
 
 	if use_heightmap:
 		wall_mesh.mesh = generate_wall_mesh()
-		wall_mesh.mesh.surface_set_material(0, wall_material)
+		wall_mesh.mesh.surface_set_material(0, stone_mat.duplicate())
 
 	flower_multimesh.multimesh = generate_flower_multimesh(flower_mesh)
+	flower_multimesh.multimesh.mesh.surface_set_material(0, flower_mat.duplicate())
+
 	tree_multimesh.multimesh = generate_tree_multimesh(tree_mesh)
+	tree_multimesh.multimesh.mesh.surface_set_material(0, leaves_mat.duplicate())
+	tree_multimesh.multimesh.mesh.surface_set_material(1, wood_mat.duplicate())
 
 
 func _clear_geometry() -> void:
@@ -72,9 +69,14 @@ func _assign_palette() -> void:
 	if not palette:
 		palette = ColorPaletteGenerator.new()
 
-	ground_material.set_shader_parameter("horizontal_color", palette.stone_color)
-	ground_material.set_shader_parameter("vertical_color", palette.grass_color)
-	wall_material.set_shader_parameter("color", palette.stone_color)
+	ground_mesh.mesh.surface_get_material(0).set_shader_parameter(
+		"horizontal_color", palette.stone_color
+	)
+	ground_mesh.mesh.surface_get_material(0).set_shader_parameter(
+		"vertical_color", palette.grass_color
+	)
+
+	wall_mesh.mesh.surface_get_material(0).set_shader_parameter("color", palette.stone_color)
 
 	tree_mesh.surface_get_material(0).set_shader_parameter("color", palette.leaves_color)
 	tree_mesh.surface_get_material(1).set_shader_parameter("color", palette.wood_color)
