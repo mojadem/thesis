@@ -76,7 +76,8 @@ func _assign_palette() -> void:
 		"vertical_color", palette.grass_color
 	)
 
-	wall_mesh.mesh.surface_get_material(0).set_shader_parameter("color", palette.stone_color)
+	if wall_mesh.mesh:
+		wall_mesh.mesh.surface_get_material(0).set_shader_parameter("color", palette.stone_color)
 
 	tree_mesh.surface_get_material(0).set_shader_parameter("color", palette.leaves_color)
 	tree_mesh.surface_get_material(1).set_shader_parameter("color", palette.wood_color)
