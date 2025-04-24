@@ -272,9 +272,11 @@
 
 - TODO
 
-= Reflection
+= Reflection / Outcomes
 
 - TODO
+
+= Future Plans
 
 = Inspirations
 
