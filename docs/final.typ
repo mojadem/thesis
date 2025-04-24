@@ -42,15 +42,16 @@
 
 #pagebreak()
 
-= Overview
 
-== Thesis Statement
+= Abstract
 
-== Abstract
+*REVERIE* is a first-person 3D video game that challenges players to navigate ambiguity in the absence of clear objectives and mechanics. Incoporating themes of identity and existentialism, it
 
-== Personal Statement
+= Rationale
 
-== Objectives
+= Personal Statement
+
+= Objectives
 
 = Concept
 
@@ -96,7 +97,7 @@
 
 === Optimization
 
-==== Tree Collision
+// TODO: mention tree collision
 
 == Visuals
 
@@ -112,31 +113,32 @@
 
 === Ambience
 
-== Reflection
+= Reflection
 
-== References
+= References
 
-=== Proteus
+== Proteus
 
-=== Journey
+== Sable
 
-=== Kentucky Route Zero
+== Journey
 
-===
+== Kentucky Route Zero
 
-== Bibliography
 
-=== Open Source Libraries
+= Bibliography
 
-=== Audio
+== Open Source Libraries
 
-=== Research
+== Audio
+
+== Research
 
 - The Myth of Sisyphus
 
 - Heidegger on conversation
 
-== Appendix / Terminology
+= Appendix / Terminology
 
 
 
