@@ -1,7 +1,10 @@
 [gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://68xouafuuxkt"]
 
-[ext_resource type="Shader" uid="uid://ddspnjxay1hqh" path="res://shaders/vertex.gdshader" id="1_tlria"]
+[ext_resource type="Shader" uid="uid://edqrlo4vi1cl" path="res://shaders/flower.gdshader" id="1_tlria"]
 
 [resource]
 render_priority = 0
 shader = ExtResource("1_tlria")
+shader_parameter/color1 = Color(0, 0, 0, 1)
+shader_parameter/color2 = Color(0, 0, 0, 1)
+shader_parameter/color3 = Color(0, 0, 0, 1)

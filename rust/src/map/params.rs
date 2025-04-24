@@ -31,6 +31,12 @@ pub struct MapParams {
     pub tree_fill_percentage: f32,
 
     #[export]
+    pub tree_color_variation: f32,
+
+    #[export]
+    pub multimesh_scale_variation: f32,
+
+    #[export]
     pub noise_scale: f32,
 }
 
@@ -47,7 +53,9 @@ impl IResource for MapParams {
             flower_count: 10000,
             spawn_radius: 15.0,
             tree_fill_percentage: 0.8,
-            noise_scale: 50.0,
+            tree_color_variation: 0.05,
+            multimesh_scale_variation: 0.2,
+            noise_scale: 30.0,
         }
     }
 }

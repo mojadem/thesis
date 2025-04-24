@@ -3,6 +3,7 @@ pub mod utils;
 pub mod vertex;
 
 use std::cell::OnceCell;
+use std::f32::consts::PI;
 
 use godot::classes::mesh::PrimitiveType;
 use godot::classes::multi_mesh::TransformFormat;
@@ -201,7 +202,6 @@ impl Map {
     #[func]
     fn generate_flower_multimesh(&self, flower_mesh: Gd<Mesh>) -> Gd<MultiMesh> {
         let mut multimesh = Self::initialize_multimesh(flower_mesh);
-        multimesh.set_use_colors(true);
 
         let positions = (0..self.params.bind().flower_count)
             .map(|_| {
@@ -211,16 +211,19 @@ impl Map {
             })
             .collect();
 
-        Self::initialize_multimesh_instances(&mut multimesh, positions, self.base().get_basis());
+        Self::initialize_multimesh_instances(
+            &mut multimesh,
+            positions,
+            self.base().get_basis(),
+            self.params.bind().get_multimesh_scale_variation(),
+        );
 
-        // TODO: parameterize
+        // r, g, or b is encoded in the vertex data for each flower and the
+        // color is assigned in a vertex shader (flower.gdshader)
         let colors = array![
-            // yellow
-            Color::from_u32_rgba(0xd79921ff, ColorChannelOrder::RGBA),
-            // blue
-            Color::from_u32_rgba(0x458588ff, ColorChannelOrder::RGBA),
-            // red
-            Color::from_u32_rgba(0xcc241dff, ColorChannelOrder::RGBA),
+            Color::from_rgb(1.0, 0.0, 0.0),
+            Color::from_rgb(0.0, 1.0, 0.0),
+            Color::from_rgb(0.0, 0.0, 1.0),
         ];
 
         for i in 0..multimesh.get_instance_count() {
@@ -255,7 +258,17 @@ impl Map {
                 .map(|p| self.get_point_position(p.into()))
                 .collect(),
             self.base().get_basis(),
+            self.params.bind().get_multimesh_scale_variation(),
         );
+
+        for i in 0..multimesh.get_instance_count() {
+            let color_variation = self.params.bind().get_tree_color_variation();
+            let color_shift = rand::random_range(-color_variation..color_variation);
+            // encode color shift in vertex color alpha channel normalized at .5 to avoid negatives
+            let color = Color::from_rgba(0.0, 0.0, 0.0, color_shift + 0.5);
+
+            multimesh.set_instance_color(i, color);
+        }
 
         multimesh
     }
@@ -408,6 +421,7 @@ impl Map {
         let mut multimesh = MultiMesh::new_gd();
         multimesh.set_transform_format(TransformFormat::TRANSFORM_3D);
         multimesh.set_mesh(&mesh);
+        multimesh.set_use_colors(true);
 
         multimesh
     }
@@ -416,13 +430,22 @@ impl Map {
         multimesh: &mut Gd<MultiMesh>,
         positions: Vec<Vector3>,
         basis: Basis,
+        scale_variation: f32,
     ) {
         multimesh.set_instance_count(positions.len() as i32);
         // TODO: optimize
         multimesh.set_visible_instance_count(-1); // -1 draws all instances
 
         for (i, position) in positions.into_iter().enumerate() {
-            let transform = Transform3D::new(basis, position);
+            let scale = rand::random_range(-scale_variation..scale_variation);
+            let scale_vec = Vector3::ONE * (1.0 + scale);
+
+            let rotation = rand::random_range(0.0..(2.0 * PI));
+
+            let transform = Transform3D::new(basis, position)
+                .scaled_local(scale_vec)
+                .rotated_local(Vector3::UP, rotation);
+
             multimesh.set_instance_transform(i as i32, transform);
         }
     }
