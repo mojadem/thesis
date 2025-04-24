@@ -47,6 +47,8 @@
 
 *REVERIE* is a first-person 3D video game that challenges players to navigate ambiguity in the absence of clear objectives and mechanics. Incorporating themes of identity and existentialism, it
 
+= Introduction
+
 = Rationale
 
 - exploring the use of emerging AI technology in game development
@@ -54,11 +56,13 @@
 - exploring themes of meaning and purpose as i leave school and enter my life
 -
 
-= Personal Statement
+= Background
 
 - idea came to me as i was walking aimlessly through a park and observing people having conversations
 - also have been becoming conscious of conversation, how the mind thinks of what to say, and the effects technology is having on conversation
 - did work at khan academy on conversational AI that became the basis for the conversation pipeline
+
+- existing works of inspiration
 
 
 = Objectives
@@ -272,7 +276,7 @@
 
 - TODO
 
-= References
+= Inspirations
 
 == Proteus
 
@@ -292,6 +296,9 @@
 == Kentucky Route Zero
 
 - meaningless conversation, player makes arbitrary decisions that drive an abstract conversation
+
+= Acknowledgements
+
 
 = Bibliography
 
