@@ -186,7 +186,12 @@ impl Map {
         let positions = (0..self.params.bind().flower_count)
             .map(|_| {
                 let mut p = self.get_random_point();
-                p.y += 0.5; // add small height offset
+
+                while !self.is_spawn_point_valid(p.into()) {
+                    p = self.get_random_point();
+                }
+
+                p.y += 0.2; // add small height offset
                 p
             })
             .collect();
