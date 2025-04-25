@@ -5,6 +5,8 @@ class_name PlayerInstanceTracker
 
 var player: Player
 
+signal player_spawned
+
 
 func _ready() -> void:
 	player_spawner.spawned.connect(_on_player_spawned)
@@ -12,3 +14,4 @@ func _ready() -> void:
 
 func _on_player_spawned(instance: Player) -> void:
 	player = instance
+	player_spawned.emit()
