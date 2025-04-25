@@ -12,10 +12,12 @@ use godot::classes::{
 };
 use godot::prelude::*;
 use rand::seq::IteratorRandom;
-use spade::handles::VertexHandle;
+use spade::handles::{FixedFaceHandle, InnerTag, VertexHandle};
+use spade::PositionInTriangulation::{OnEdge, OnFace, OnVertex};
 use spade::{FloatTriangulation, Point2, Triangulation};
 use triangulation::{MapTriangulation, MapVertex};
 
+use crate::common::Point2D;
 use crate::spawn::{PointOccupant, SpawnPoints};
 use params::MapParams;
 
@@ -165,25 +167,11 @@ impl Map {
             a: 1.0,
         });
 
-        for f in self.get_mesh_faces() {
-            let f = [
-                self.get_vertex_position(f[0]),
-                self.get_vertex_position(f[1]),
-                self.get_vertex_position(f[2]),
-            ];
-
-            let v0_to_v1 = f[1] - f[0];
-            let v0_to_v2 = f[2] - f[0];
-
-            let mut normal = v0_to_v1.cross(v0_to_v2);
-
-            if normal.dot(Vector3::UP) < 0.0 {
-                normal = -normal;
-            }
-
+        for face in self.get_triangulation().inner_faces() {
+            let normal = self.get_face_normal(face.fix());
             st.set_normal(normal);
 
-            for v in f {
+            for v in self.get_face_vertices(face.fix()) {
                 st.add_vertex(v);
             }
         }
@@ -347,11 +335,43 @@ impl Map {
         self.get_point_position(vertex.data().position.into())
     }
 
-    fn get_mesh_faces(&self) -> Vec<[VertexHandle<MapVertex>; 3]> {
+    fn get_face_vertices(&self, handle: FixedFaceHandle<InnerTag>) -> [Vector3; 3] {
         self.get_triangulation()
-            .inner_faces()
-            .map(|f| f.vertices())
-            .collect()
+            .face(handle)
+            .vertices()
+            .map(|v| self.get_vertex_position(v))
+    }
+
+    fn get_face_normal(&self, handle: FixedFaceHandle<InnerTag>) -> Vector3 {
+        let vertices = self.get_face_vertices(handle);
+        let v0_to_v1 = vertices[1] - vertices[0];
+        let v0_to_v2 = vertices[2] - vertices[0];
+
+        let mut normal = v0_to_v1.cross(v0_to_v2);
+
+        if normal.dot(Vector3::UP) < 0.0 {
+            normal = -normal;
+        }
+
+        normal
+    }
+
+    fn is_face_flat(&self, handle: FixedFaceHandle<InnerTag>) -> bool {
+        let normal = self.get_face_normal(handle);
+        let dot = normal.dot(Vector3::UP);
+
+        dot > f32::cos(PI / 4.0)
+    }
+
+    fn is_spawn_point_valid(&self, point: Point2D) -> bool {
+        match self.get_triangulation().locate(Point2 {
+            x: point.x,
+            y: point.y,
+        }) {
+            OnVertex(_) | OnEdge(_) => true,
+            OnFace(handle) => self.is_face_flat(handle),
+            _ => unreachable!(),
+        }
     }
 
     fn get_vertices_with_distance(&self, distance: usize) -> Vec<Vector3> {
