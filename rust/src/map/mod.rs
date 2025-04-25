@@ -136,24 +136,6 @@ impl Map {
     }
 
     #[func]
-    fn spawn_npc(&mut self, position: Vector3) -> Vector3 {
-        let spawn_point = self
-            .get_spawn_points()
-            .nearest_point_with_occupancy(&position.into(), PointOccupant::Empty);
-
-        self.get_mut_spawn_points()
-            .update_point_occupancy(&spawn_point, PointOccupant::Npc);
-
-        self.get_point_position(spawn_point.into())
-    }
-
-    #[func]
-    fn despawn_npc(&mut self, position: Vector3) {
-        self.get_mut_spawn_points()
-            .update_point_occupancy(&position.into(), PointOccupant::Empty);
-    }
-
-    #[func]
     fn generate_ground_mesh(&mut self, use_heightmap: bool) -> Gd<ArrayMesh> {
         self.use_heightmap = use_heightmap;
 

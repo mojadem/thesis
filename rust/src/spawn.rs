@@ -33,8 +33,8 @@ impl Point for Point2D {
 #[derive(Clone, Copy, PartialEq)]
 pub enum PointOccupant {
     Empty = 0,
-    Tree = 1,
-    Npc = 2,
+    Invalid = 1,
+    Tree = 2,
 }
 
 struct SpawnPoint {
