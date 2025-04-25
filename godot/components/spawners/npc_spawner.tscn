@@ -13,6 +13,8 @@ scene = ExtResource("3_ms0ek")
 
 [node name="PlayerInstanceTracker" parent="." instance=ExtResource("4_a0nx6")]
 
-[node name="SpawnTimer" type="Timer" parent="."]
+[node name="QueryTimer" type="Timer" parent="."]
+
+[node name="CooldownTimer" type="Timer" parent="."]
 wait_time = 10.0
 one_shot = true

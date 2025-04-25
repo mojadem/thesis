@@ -125,6 +125,15 @@ impl Map {
     }
 
     #[func]
+    fn get_nearest_empty_spawn_point(&self, position: Vector3) -> Vector3 {
+        let point = self
+            .get_spawn_points()
+            .nearest_point_with_occupancy(&position.into(), PointOccupant::Empty);
+
+        self.get_point_position(point.into())
+    }
+
+    #[func]
     fn spawn_npc(&mut self, position: Vector3) -> Vector3 {
         let spawn_point = self
             .get_spawn_points()
