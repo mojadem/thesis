@@ -7,9 +7,10 @@ extends Map
 @export var palette: ColorPaletteGenerator = ColorPaletteGenerator.new()
 @export var use_heightmap: bool = true
 
-@onready var collision_shape: CollisionShape3D = %CollisionShape3D
 @onready var ground_mesh: MeshInstance3D = %GroundMesh
+@onready var ground_collision: CollisionShape3D = %GroundCollisionShape
 @onready var wall_mesh: MeshInstance3D = %WallMesh
+@onready var wall_collision: CollisionShape3D = %WallCollisionShape
 @onready var flower_multimesh: MultiMeshInstance3D = %FlowerMultiMesh
 @onready var tree_multimesh: MultiMeshInstance3D = %TreeMultiMesh
 
@@ -42,11 +43,12 @@ func _generate_geometry() -> void:
 
 	ground_mesh.mesh = generate_ground_mesh(use_heightmap)
 	ground_mesh.mesh.surface_set_material(0, ground_mat.duplicate())
-	collision_shape.shape = ground_mesh.mesh.create_trimesh_shape()
+	ground_collision.shape = ground_mesh.mesh.create_trimesh_shape()
 
 	if use_heightmap:
 		wall_mesh.mesh = generate_wall_mesh()
 		wall_mesh.mesh.surface_set_material(0, stone_mat.duplicate())
+		wall_collision.shape = wall_mesh.mesh.create_trimesh_shape()
 
 	flower_multimesh.multimesh = generate_flower_multimesh(flower_mesh)
 	flower_multimesh.multimesh.mesh.surface_set_material(0, flower_mat.duplicate())
@@ -59,10 +61,11 @@ func _generate_geometry() -> void:
 func _clear_geometry() -> void:
 	clear_geometry()
 	ground_mesh.mesh = null
+	ground_collision.shape = null
 	wall_mesh.mesh = null
+	wall_collision.shape = null
 	flower_multimesh.multimesh = null
 	tree_multimesh.multimesh = null
-	collision_shape.shape = null
 
 
 func _assign_palette() -> void:
