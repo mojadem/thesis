@@ -215,9 +215,17 @@ impl Map {
 
     #[func]
     fn generate_tree_multimesh(&mut self, tree_mesh: Gd<Mesh>) -> Gd<MultiMesh> {
+        self.mark_invalid_spawn_points();
+
         let mut multimesh = Self::initialize_multimesh(tree_mesh);
 
-        let spawn_points = self.get_spawn_points().get_points();
+        let spawn_points: Vec<Point2D> = self
+            .get_spawn_points()
+            .iter()
+            .filter(|sp| sp.occupant == PointOccupant::Empty)
+            .map(|sp| sp.position)
+            .collect();
+
         let count = spawn_points.len() as f32 * self.params.bind().get_tree_fill_percentage();
         // TODO: extract rng to struct field
         let mut rng = rand::rng();
@@ -335,7 +343,7 @@ impl Map {
             normal = -normal;
         }
 
-        normal
+        normal.normalized()
     }
 
     fn is_face_flat(&self, handle: FixedFaceHandle<InnerTag>) -> bool {
@@ -353,6 +361,21 @@ impl Map {
             OnVertex(_) | OnEdge(_) => true,
             OnFace(handle) => self.is_face_flat(handle),
             _ => unreachable!(),
+        }
+    }
+
+    fn mark_invalid_spawn_points(&mut self) {
+        let points: Vec<Point2D> = self
+            .get_spawn_points()
+            .iter()
+            .map(|sp| sp.position)
+            .collect();
+
+        for point in points {
+            if !self.is_spawn_point_valid(point) {
+                self.get_mut_spawn_points()
+                    .update_point_occupancy(&point, PointOccupant::Invalid);
+            }
         }
     }
 

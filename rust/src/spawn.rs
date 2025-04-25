@@ -1,4 +1,4 @@
-use rstar::{Point, PointDistance, RTree, RTreeObject, AABB};
+use rstar::{iterators::RTreeIterator, Point, PointDistance, RTree, RTreeObject, AABB};
 
 use crate::common::Point2D;
 
@@ -37,9 +37,9 @@ pub enum PointOccupant {
     Tree = 2,
 }
 
-struct SpawnPoint {
-    position: Point2D,
-    occupant: PointOccupant,
+pub struct SpawnPoint {
+    pub position: Point2D,
+    pub occupant: PointOccupant,
 }
 
 impl RTreeObject for SpawnPoint {
@@ -77,14 +77,8 @@ impl SpawnPoints {
         Self { rtree }
     }
 
-    pub fn get_points(&self) -> Vec<Point2D> {
-        self.rtree.iter().map(|p| p.position).collect()
-    }
-
-    pub fn update_point_occupancy(&mut self, point: &Point2D, occupant: PointOccupant) {
-        if let Some(point) = self.rtree.locate_at_point_mut(point) {
-            point.occupant = occupant;
-        }
+    pub fn iter(&self) -> RTreeIterator<SpawnPoint> {
+        self.rtree.iter()
     }
 
     pub fn nearest_point_with_occupancy(
@@ -97,5 +91,11 @@ impl SpawnPoints {
             .find(|point| point.occupant == occupant)
             .map(|point| point.position)
             .unwrap()
+    }
+
+    pub fn update_point_occupancy(&mut self, point: &Point2D, occupant: PointOccupant) {
+        if let Some(point) = self.rtree.locate_at_point_mut(point) {
+            point.occupant = occupant;
+        }
     }
 }
