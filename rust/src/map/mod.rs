@@ -1,6 +1,6 @@
-pub mod params;
-pub mod utils;
-pub mod vertex;
+mod params;
+mod triangulation;
+mod utils;
 
 use std::cell::OnceCell;
 use std::f32::consts::PI;
@@ -13,17 +13,17 @@ use godot::classes::{
 use godot::prelude::*;
 use rand::seq::IteratorRandom;
 use spade::handles::VertexHandle;
-use spade::{DelaunayTriangulation, FloatTriangulation, Point2, Triangulation};
+use spade::{FloatTriangulation, Point2, Triangulation};
+use triangulation::{MapTriangulation, MapVertex};
 
 use crate::spawn::{PointOccupant, SpawnPoints};
 use params::MapParams;
-use vertex::MapVertex;
 
 #[derive(GodotClass)]
 #[class(tool, base=Node3D)]
 struct Map {
     params: Gd<MapParams>,
-    triangulation: OnceCell<DelaunayTriangulation<MapVertex>>,
+    triangulation: OnceCell<MapTriangulation>,
     spawn_points: OnceCell<SpawnPoints>,
     noise: Option<Gd<FastNoiseLite>>,
     use_heightmap: bool,
@@ -215,7 +215,7 @@ impl Map {
         let positions = (0..self.params.bind().flower_count)
             .map(|_| {
                 let mut p = self.get_random_point();
-                p.y += 0.1; // add small height offset
+                p.y += 0.5; // add small height offset
                 p
             })
             .collect();
@@ -284,9 +284,12 @@ impl Map {
 }
 
 impl Map {
-    fn get_triangulation(&self) -> &DelaunayTriangulation<MapVertex> {
+    fn get_triangulation(&self) -> &MapTriangulation {
         self.triangulation.get_or_init(|| {
-            utils::generate_triangulation(self.params.bind().size, self.params.bind().radius)
+            triangulation::generate_triangulation(
+                self.params.bind().size,
+                self.params.bind().radius,
+            )
         })
     }
 
