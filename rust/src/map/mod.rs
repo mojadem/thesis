@@ -10,6 +10,7 @@ use godot::classes::multi_mesh::TransformFormat;
 use godot::classes::{
     ArrayMesh, FastNoiseLite, Mesh, MultiMesh, RandomNumberGenerator, SurfaceTool,
 };
+use godot::global::deg_to_rad;
 use godot::prelude::*;
 use rand::seq::IteratorRandom;
 use spade::handles::{FixedFaceHandle, InnerTag, VertexHandle};
@@ -195,6 +196,7 @@ impl Map {
             positions,
             self.base().get_basis(),
             self.params.bind().get_multimesh_scale_variation(),
+            self.params.bind().get_multimesh_tilt_variation(),
         );
 
         // r, g, or b is encoded in the vertex data for each flower and the
@@ -246,6 +248,7 @@ impl Map {
                 .collect(),
             self.base().get_basis(),
             self.params.bind().get_multimesh_scale_variation(),
+            self.params.bind().get_multimesh_tilt_variation(),
         );
 
         for i in 0..multimesh.get_instance_count() {
@@ -468,6 +471,7 @@ impl Map {
         positions: Vec<Vector3>,
         basis: Basis,
         scale_variation: f32,
+        tilt_variation: f32,
     ) {
         multimesh.set_instance_count(positions.len() as i32);
         // TODO: optimize
@@ -477,11 +481,13 @@ impl Map {
             let scale = rand::random_range(-scale_variation..scale_variation);
             let scale_vec = Vector3::ONE * (1.0 + scale);
 
+            let tilt = rand::random_range(0.0..tilt_variation);
             let rotation = rand::random_range(0.0..(2.0 * PI));
 
             let transform = Transform3D::new(basis, position)
                 .scaled_local(scale_vec)
-                .rotated_local(Vector3::UP, rotation);
+                .rotated_local(Vector3::UP, rotation)
+                .rotated_local(Vector3::RIGHT, deg_to_rad(tilt.into()) as f32);
 
             multimesh.set_instance_transform(i as i32, transform);
         }

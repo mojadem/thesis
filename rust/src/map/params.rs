@@ -37,6 +37,9 @@ pub struct MapParams {
     pub multimesh_scale_variation: f32,
 
     #[export]
+    pub multimesh_tilt_variation: f32,
+
+    #[export]
     pub noise_scale: f32,
 }
 
@@ -55,6 +58,7 @@ impl IResource for MapParams {
             tree_fill_percentage: 0.8,
             tree_color_variation: 0.05,
             multimesh_scale_variation: 0.2,
+            multimesh_tilt_variation: 5.0,
             noise_scale: 30.0,
         }
     }
