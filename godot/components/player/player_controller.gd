@@ -63,3 +63,7 @@ func _handle_look(yaw: float, pitch: float) -> void:
 	rotation_degrees.y += yaw
 	head.rotation_degrees.x += pitch
 	head.rotation_degrees.x = clamp(head.rotation_degrees.x, MIN_PITCH, MAX_PITCH)
+
+
+func player_look_at(position: Vector3) -> void:
+	look_at(Vector3(position.x, self.position.y, position.x))
