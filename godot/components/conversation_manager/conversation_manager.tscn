@@ -1,9 +1,7 @@
-[gd_scene load_steps=9 format=3 uid="uid://clwsg4b1fxya0"]
+[gd_scene load_steps=7 format=3 uid="uid://clwsg4b1fxya0"]
 
 [ext_resource type="Script" uid="uid://buanvutonles3" path="res://components/conversation_manager/conversation_manager.gd" id="1_q17e0"]
 [ext_resource type="PackedScene" uid="uid://cltctx87dtflx" path="res://components/subtitle_manager/subtitle_manager.tscn" id="1_qgp3u"]
-[ext_resource type="PackedScene" uid="uid://c16nukqtrdvp3" path="res://components/stt_manager/stt_manager.tscn" id="2_7a542"]
-[ext_resource type="PackedScene" uid="uid://d1f6a8y38h002" path="res://components/tts_manager/tts_manager.tscn" id="4_56id2"]
 [ext_resource type="NobodyWhoSampler" uid="uid://cgs4b0k17shsx" path="res://res/default_nobody_who_sampler.tres" id="5_c3b4n"]
 [ext_resource type="PackedScene" uid="uid://c52btfrd8ossq" path="res://components/audio_recorder/audio_recorder.tscn" id="5_vjiqb"]
 [ext_resource type="Script" uid="uid://b3g6vxp2kknei" path="res://components/conversation_manager/npc_chat.gd" id="6_l5567"]
@@ -14,9 +12,10 @@ script = ExtResource("1_q17e0")
 
 [node name="AudioRecorder" parent="." instance=ExtResource("5_vjiqb")]
 
-[node name="SttManager" parent="." instance=ExtResource("2_7a542")]
+[node name="Stt" type="Stt" parent="."]
+model_path = "res://bin/whisper-tiny.bin"
 
-[node name="TtsManager" parent="." instance=ExtResource("4_56id2")]
+[node name="Tts" type="Tts" parent="."]
 model_path = "res://bin/en_US-libritts_r-medium.onnx.json"
 
 [node name="NpcChat" type="NobodyWhoChat" parent="." node_paths=PackedStringArray("model_node")]

@@ -1,8 +1,8 @@
 extends Node
 
 @onready var audio_recorder: AudioRecorder = $AudioRecorder
-@onready var stt_manager: SttManager = $SttManager
-@onready var tts_manager: TtsManager = $TtsManager
+@onready var stt: Stt = $Stt
+@onready var tts: Tts = $Tts
 @onready var chat: NpcChat = $NpcChat
 @onready var personality_generator: PersonalityGenerator = $PersonalityGenerator
 @onready var subtitle_manager: SubtitleManager = $SubtitleManager
@@ -14,8 +14,11 @@ signal npc_removed
 
 func _ready() -> void:
 	audio_recorder.recorded.connect(_on_recorded)
+
 	personality_generator.start_worker()
 	chat.start_worker()
+	stt.start_worker()
+	tts.start_worker()
 
 	personality_generator.generate(2)
 
@@ -49,8 +52,8 @@ func _on_recorded(recording: PackedVector2Array, sample_rate: float) -> void:
 	if not current_npc:
 		return
 
-	var samples := SttManager.stereo_to_mono(recording)
-	stt_manager.start_transcribe(samples, sample_rate)
+	var samples := Stt.stereo_to_mono(recording)
+	stt.start_transcribe(samples, sample_rate)
 	print("recording received, starting conversation")
 	conversation()
 
@@ -58,16 +61,16 @@ func _on_recorded(recording: PackedVector2Array, sample_rate: float) -> void:
 func conversation():
 	var npc := current_npc
 
-	var transcription: String = await stt_manager.transcribed
+	var transcription: String = await stt.transcribed
 	print("transcription:", transcription)
 	subtitle_manager.show_subtitle(transcription)
 	chat.say(transcription)
 
 	var response: String = await chat.response_finished
 	print("response:", response)
-	tts_manager.start_synthesis(response, npc.speaker_id)
+	tts.start_synthesis(response, npc.speaker_id)
 
-	var samples: PackedFloat32Array = await tts_manager.synthesized
+	var samples: PackedFloat32Array = await tts.synthesized
 	print("speech synthesized, playing now")
 	# TODO: split response into sentences to synthesize each one
 	subtitle_manager.show_subtitle(response)
