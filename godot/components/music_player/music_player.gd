@@ -1,4 +1,9 @@
+@tool
 extends AudioStreamPlayer
+
+@export_tool_button("Toggle Playing", "Callable") var toggle_action = toggle_on
+
+@export var on := false
 
 @export var min_wait_time := 5.0
 @export var max_wait_time := 15.0
@@ -8,22 +13,34 @@ extends AudioStreamPlayer
 @onready var play_timer: Timer = $PlayTimer
 @onready var cooldown_timer: Timer = $CooldownTimer
 
-var audio_len: float
+var audio_len: float = stream.get_length()
 
 
-func _ready() -> void:
-	audio_len = stream.get_length()
-
-	play_timer.timeout.connect(_on_play_timeout)
-	cooldown_timer.timeout.connect(_on_cooldown_timeout)
-
-	start_playing()
+func toggle_on() -> void:
+	if on:
+		on = false
+		stop()
+		_disconnect_signals()
+	else:
+		on = true
+		_connect_signals()
+		start_playing()
 
 
 func start_playing() -> void:
 	play_timer.wait_time = _get_random_play_duration()
 	play_timer.start()
 	play(_get_random_play_position())
+
+
+func _connect_signals() -> void:
+	play_timer.timeout.connect(_on_play_timeout)
+	cooldown_timer.timeout.connect(_on_cooldown_timeout)
+
+
+func _disconnect_signals() -> void:
+	play_timer.timeout.disconnect(_on_play_timeout)
+	cooldown_timer.timeout.disconnect(_on_cooldown_timeout)
 
 
 func _on_play_timeout() -> void:

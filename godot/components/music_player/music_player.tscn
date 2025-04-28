@@ -13,9 +13,7 @@ min_play_duration = 0.3
 max_play_duration = 2.0
 
 [node name="PlayTimer" type="Timer" parent="."]
-wait_time = 1.22049
 one_shot = true
 
 [node name="CooldownTimer" type="Timer" parent="."]
-wait_time = 3.10467
 one_shot = true
