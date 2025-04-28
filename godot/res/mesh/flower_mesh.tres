@@ -1,6 +1,6 @@
 [gd_resource type="SphereMesh" load_steps=2 format=3 uid="uid://b7u8slxiaf2x4"]
 
-[ext_resource type="Material" uid="uid://68xouafuuxkt" path="res://materials/flower.tres" id="1_bexmv"]
+[ext_resource type="Material" uid="uid://68xouafuuxkt" path="res://res/materials/flower.tres" id="1_bexmv"]
 
 [resource]
 material = ExtResource("1_bexmv")

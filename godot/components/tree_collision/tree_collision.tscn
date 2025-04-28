@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3 uid="uid://cddpsrrk1jrbw"]
 
-[ext_resource type="ArrayMesh" uid="uid://cdbmj73114uxn" path="res://res/tree_mesh.tres" id="1_f8jny"]
+[ext_resource type="ArrayMesh" uid="uid://cdbmj73114uxn" path="res://res/mesh/tree_mesh.tres" id="1_f8jny"]
 [ext_resource type="Script" uid="uid://d10nqden6jpm0" path="res://components/tree_collision/tree_collision.gd" id="1_klwvx"]
 [ext_resource type="PackedScene" uid="uid://dv1vmhrlpi8iv" path="res://components/player_instance_tracker/player_instance_tracker.tscn" id="3_rofjb"]
 

@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cr1rdkalkxb4o"
-path="res://.godot/imported/tree.blend-18fef616fef23b81b2d655fe451b627e.scn"
+path="res://.godot/imported/tree.blend-0cbac4743c59e5ce472c5f47118cc654.scn"
 
 [deps]
 
-source_file="res://blend/tree.blend"
-dest_files=["res://.godot/imported/tree.blend-18fef616fef23b81b2d655fe451b627e.scn"]
+source_file="res://res/blend/tree.blend"
+dest_files=["res://.godot/imported/tree.blend-0cbac4743c59e5ce472c5f47118cc654.scn"]
 
 [params]
 

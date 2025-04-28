@@ -15,14 +15,14 @@ extends Map
 @onready var tree_multimesh: MultiMeshInstance3D = %TreeMultiMesh
 
 var noise_tex: NoiseTexture2D = preload("res://res/seamless_noise.tres")
-var flower_mesh: Mesh = preload("res://res/flower_mesh.tres")
-var tree_mesh: Mesh = preload("res://res/tree_mesh.tres")
+var flower_mesh: Mesh = preload("res://res/mesh/flower_mesh.tres")
+var tree_mesh: Mesh = preload("res://res/mesh/tree_mesh.tres")
 
-var ground_mat: ShaderMaterial = preload("res://materials/ground.tres")
-var stone_mat: ShaderMaterial = preload("res://materials/stone.tres")
-var flower_mat: ShaderMaterial = preload("res://materials/flower.tres")
-var leaves_mat: ShaderMaterial = preload("res://materials/leaves.tres")
-var wood_mat: ShaderMaterial = preload("res://materials/wood.tres")
+var ground_mat: ShaderMaterial = preload("res://res/materials/ground.tres")
+var stone_mat: ShaderMaterial = preload("res://res/materials/stone.tres")
+var flower_mat: ShaderMaterial = preload("res://res/materials/flower.tres")
+var leaves_mat: ShaderMaterial = preload("res://res/materials/leaves.tres")
+var wood_mat: ShaderMaterial = preload("res://res/materials/wood.tres")
 
 
 func generate() -> void:
