@@ -38,7 +38,7 @@
 
 #set page(footer: align(right)[#image("assets/reverie-logo.png", width: 10%)])
 
-#outline()
+#outline(depth: 2)
 
 #pagebreak()
 
@@ -280,22 +280,22 @@
 
 = Inspirations
 
-== Proteus
+Proteus
 
 - main reference and inspiration
 - visual and gameplay reference
 - the player wanders around, music changes based on what the player is near / what is happening
 - also lacks any real objective
 
-== Sable
+Sable
 
 - visual reference
 
-== Journey
+Journey
 
 - ambiguous objective, also uses the metaphor of climbing a mountain to convey objective
 
-== Kentucky Route Zero
+Kentucky Route Zero
 
 - meaningless conversation, player makes arbitrary decisions that drive an abstract conversation
 
@@ -304,15 +304,15 @@
 
 = Bibliography
 
-== Open Source Libraries
+Open Source Libraries
 
 - TODO
 
-== Audio
+Audio
 
 - TODO
 
-== Research
+Research
 
 - The Myth of Sisyphus
 
