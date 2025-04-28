@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3 uid="uid://3fuyolea81ow"]
+
+[ext_resource type="AudioStream" uid="uid://gakdern0g0fq" path="res://audio/reverie.mp3" id="1_n2tj2"]
+[ext_resource type="Script" uid="uid://cg15hbsehojss" path="res://components/music_player/music_player.gd" id="2_ilas0"]
+
+[node name="MusicPlayer" type="AudioStreamPlayer"]
+stream = ExtResource("1_n2tj2")
+bus = &"Music"
+script = ExtResource("2_ilas0")
+min_wait_time = 2.0
+max_wait_time = 4.0
+min_play_duration = 0.3
+max_play_duration = 2.0
+
+[node name="PlayTimer" type="Timer" parent="."]
+wait_time = 1.22049
+one_shot = true
+
+[node name="CooldownTimer" type="Timer" parent="."]
+wait_time = 3.10467
+one_shot = true
