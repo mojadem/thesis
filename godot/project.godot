@@ -22,7 +22,7 @@ driver/enable_input=true
 
 [autoload]
 
-ConversationManager="*res://components/conversation_manager/conversation_manager.tscn"
+GameEvents="*res://components/game_events/game_events.gd"
 
 [input]
 

@@ -1,4 +1,5 @@
 extends Node
+class_name ConversationManager
 
 @onready var audio_recorder: AudioRecorder = $AudioRecorder
 @onready var stt: Stt = $Stt
@@ -7,80 +8,145 @@ extends Node
 @onready var personality_generator: PersonalityGenerator = $PersonalityGenerator
 @onready var subtitle_manager: SubtitleManager = $SubtitleManager
 
-var current_npc: Npc
+enum State { PREPARING_PERSONALITY, PREPARING_ICEBREAKER, READY, ACTIVE }
+enum PipelineStep { IDLE, TRANSCRIBING, GENERATING, SYNTHESIZING, PLAYING }
+var conversation_npc: Npc
 
-signal npc_removed
+var state := State.PREPARING_PERSONALITY
+var pipeline_step := PipelineStep.IDLE
+
+var icebreaker: String
+
+signal conversation_ready
+signal conversation_started
+signal conversation_ended
+signal pipeline_step_completed(step: PipelineStep, result: Variant)
 
 
 func _ready() -> void:
-	audio_recorder.recorded.connect(_on_recorded)
+	GameEvents.npc_encountered.connect(set_npc)
+	GameEvents.npc_abandoned.connect(unset_npc)
+	personality_generator.response_finished.connect(_on_personality_response)
+	chat.response_finished.connect(_on_chat_response)
+	audio_recorder.recorded.connect(_advance_pipeline)
+	stt.transcribed.connect(_advance_pipeline)
+	tts.synthesized.connect(_advance_pipeline)
 
+	start_workers()
+
+
+func start_workers() -> void:
 	personality_generator.start_worker()
 	chat.start_worker()
 	stt.start_worker()
 	tts.start_worker()
 
-	personality_generator.generate(2)
+	personality_generator.generate()
 
 
 func set_npc(npc: Npc):
-	if current_npc:
-		print("ERROR: encountered a second NPC in ConversationManager")
+	assert(state == State.READY)
+	assert(icebreaker != null)
+	assert(conversation_npc == null)
 
-	current_npc = npc
+	conversation_npc = npc
+	conversation_npc.audio_buffer_player.playback_finished.connect(_on_npc_audio_playback_finished)
+	conversation_started.emit()
 
-	print("ConversationManager: set npc")
-	var personality = personality_generator.get_personality()
-	if not personality:
-		print("ERROR: no personality ready")
-
-	print(personality)
-	chat.system_prompt = chat.get_prompt(personality)
-	chat.reset_context()
+	print("conversation npc set: ", npc)
+	_change_state(State.ACTIVE)
+	pipeline_step = PipelineStep.GENERATING
+	_advance_pipeline(icebreaker)
 
 
-func remove_npc(npc: Npc):
-	assert(npc == current_npc, "ERROR: npc and current_npc is out of sync in ConversationManager")
-	current_npc = null
+func unset_npc():
+	assert(state == State.ACTIVE)
+	assert(conversation_npc != null)
 
-	print("ConversationManager: unset npc")
+	conversation_npc = null
+	conversation_ended.emit()
+
+	print("conversation npc unset")
+	_change_state(State.PREPARING_PERSONALITY)
+
+	if pipeline_step == PipelineStep.GENERATING:
+		print("currently generating, waiting for response")
+		await chat.response_finished
+		print("continuing")
+
+	pipeline_step = PipelineStep.IDLE
 	personality_generator.generate()
-	npc_removed.emit()
 
 
-func _on_recorded(recording: PackedVector2Array, sample_rate: float) -> void:
-	if not current_npc:
-		return
+func _on_personality_response(response: String) -> void:
+	assert(state == State.PREPARING_PERSONALITY)
 
-	var samples := Stt.stereo_to_mono(recording)
-	stt.start_transcribe(samples, sample_rate)
-	print("recording received, starting conversation")
-	conversation()
+	print("personality ready: ", response)
+	_change_state(State.PREPARING_ICEBREAKER)
 
-
-func conversation():
-	var npc := current_npc
-
-	var transcription: String = await stt.transcribed
-	print("transcription:", transcription)
-	subtitle_manager.show_subtitle(transcription)
-	chat.say(transcription)
-
-	var response: String = await chat.response_finished
-	print("response:", response)
-	tts.start_synthesis(response, npc.speaker_id)
-
-	var samples: PackedFloat32Array = await tts.synthesized
-	print("speech synthesized, playing now")
-	# TODO: split response into sentences to synthesize each one
-	subtitle_manager.show_subtitle(response)
-	npc.speak(samples)
-	await npc.audio_buffer_player.playback_finished
-	# TODO: better handle the delay between playback_finished and audio end
-	await get_tree().create_timer(1.0).timeout
-	subtitle_manager.hide_subtitle()
+	chat.system_prompt = chat.get_prompt(response)
+	chat.reset_context()
+	chat.say("")
 
 
-func get_file_text(file_path: String) -> String:
-	var file := FileAccess.open(file_path, FileAccess.READ)
-	return file.get_as_text()
+func _on_chat_response(response: String) -> void:
+	match state:
+		State.PREPARING_ICEBREAKER:
+			print("icebreaker ready")
+			icebreaker = response
+			_change_state(State.READY)
+			conversation_ready.emit()
+		State.ACTIVE:
+			_advance_pipeline(response)
+
+
+func _on_npc_audio_playback_finished() -> void:
+	_advance_pipeline(null)
+
+
+func _change_state(to: State) -> void:
+	print("changing state from ", state, " to ", to)
+	state = to
+
+
+func _advance_pipeline(step_result: Variant = null) -> void:
+	if state != State.ACTIVE:
+		print("ERROR: pipeline broken, skipping response")
+
+	assert(conversation_npc != null)
+
+	pipeline_step_completed.emit(pipeline_step, step_result)
+
+	match pipeline_step:
+		PipelineStep.IDLE:
+			var recording := step_result as PackedVector2Array
+			var samples := Stt.stereo_to_mono(recording)
+			stt.start_transcribe(samples, AudioServer.get_input_mix_rate())
+			pipeline_step = PipelineStep.TRANSCRIBING
+			print("recording received, starting transcribe")
+		PipelineStep.TRANSCRIBING:
+			var transcription := step_result as String
+			chat.say(transcription)
+			subtitle_manager.show()
+			subtitle_manager.set_text(transcription)
+			pipeline_step = PipelineStep.GENERATING
+			print("transcription received, starting generation")
+			print("transcription: ", transcription)
+		PipelineStep.GENERATING:
+			var response := step_result as String
+			tts.start_synthesis(response, conversation_npc.speaker_id)
+			subtitle_manager.hide()
+			subtitle_manager.set_text(response)
+			pipeline_step = PipelineStep.SYNTHESIZING
+			print("response received, starting synthesis")
+			print("response: ", response)
+		PipelineStep.SYNTHESIZING:
+			var samples := step_result as PackedFloat32Array
+			conversation_npc.speak(samples)
+			subtitle_manager.show()
+			pipeline_step = PipelineStep.PLAYING
+			print("synthesis received, playing now")
+		PipelineStep.PLAYING:
+			subtitle_manager.hide()
+			pipeline_step = PipelineStep.IDLE
+			print("playback finished")

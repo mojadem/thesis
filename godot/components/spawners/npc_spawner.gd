@@ -1,49 +1,54 @@
 extends Node
 
+@export var conversation_manager: ConversationManager
 @export var map: Map
 
 @onready var pit: PlayerInstanceTracker = $PlayerInstanceTracker
 @onready var spawner: Spawner = $Spawner
 @onready var query_timer: Timer = $QueryTimer
-@onready var cooldown_timer: Timer = $CooldownTimer
+
+# TODO: reimplement cooldown
+# @onready var cooldown_timer: Timer = $CooldownTimer
+
+var instance: Npc
 
 
 func _ready() -> void:
-	pit.player_spawned.connect(_on_player_spawned)
+	conversation_manager.conversation_ready.connect(_on_conversation_ready)
+	conversation_manager.conversation_ended.connect(_on_conversation_ended)
 	query_timer.timeout.connect(_on_query_timeout)
-	cooldown_timer.timeout.connect(_on_cooldown_timeout)
-	ConversationManager.npc_removed.connect(_on_npc_removed)
+	# cooldown_timer.timeout.connect(_on_cooldown_timeout)
 
 
-func _on_player_spawned() -> void:
+func _on_conversation_ready() -> void:
+	assert(pit.player != null)
 	_spawn_npc()
-	query_timer.start()
+
+
+func _on_conversation_ended() -> void:
+	query_timer.stop()
+
+	instance.despawn()
+	instance = null
+	# cooldown_timer.start()
 
 
 func _on_query_timeout() -> void:
-	if not spawner.instance:
+	if not instance:
 		return
 
 	var spawn_point := map.get_nearest_empty_spawn_point(pit.player.position)
-	if spawn_point != spawner.instance.position:
-		var instance: Npc = spawner.instance
+	if spawn_point != instance.position:
 		instance.despawn()
 		_spawn_npc()
 
 
-func _on_cooldown_timeout() -> void:
-	_spawn_npc()
-	query_timer.start()
-
-
-func _on_npc_removed() -> void:
-	query_timer.stop()
-
-	var instance: Npc = spawner.instance
-	instance.despawn()
-	cooldown_timer.start()
+# func _on_cooldown_timeout() -> void:
+# 	_spawn_npc()
+# 	query_timer.start()
 
 
 func _spawn_npc():
 	var spawn_pos := map.get_nearest_empty_spawn_point(pit.player.position)
-	spawner.spawn(spawn_pos)
+	instance = spawner.spawn(spawn_pos)
+	query_timer.start()

@@ -13,7 +13,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	_fill_buffer()
+	if cur_frame < cur_buffer.size():
+		_fill_buffer()
 
 
 func _fill_buffer() -> void:
@@ -21,12 +22,16 @@ func _fill_buffer() -> void:
 
 	while to_fill > 0:
 		if cur_frame >= cur_buffer.size():
-			playback_finished.emit()
 			break
 
 		playback.push_frame(Vector2.ONE * cur_buffer[cur_frame])
 		cur_frame += 1
 		to_fill -= 1
+
+	# playing the rest of the buffer takes around 1 second
+	if cur_frame >= cur_buffer.size():
+		await get_tree().create_timer(1.0).timeout
+		playback_finished.emit()
 
 
 func set_buffer(buffer: PackedFloat32Array) -> void:

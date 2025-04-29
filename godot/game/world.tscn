@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://c2j26o83rtb7f" path="res://components/outline_effect/outline_effect.gd" id="4_m4twg"]
 [ext_resource type="PackedScene" uid="uid://dsqkmwy2lhmn2" path="res://components/spawners/spawner.tscn" id="5_fhh06"]
 [ext_resource type="PackedScene" uid="uid://cddpsrrk1jrbw" path="res://components/tree_collision/tree_collision.tscn" id="7_m4twg"]
+[ext_resource type="PackedScene" uid="uid://clwsg4b1fxya0" path="res://components/conversation_manager/conversation_manager.tscn" id="8_0q2ew"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ys87j"]
 sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
@@ -35,8 +36,6 @@ metadata/_custom_type_script = "uid://c2j26o83rtb7f"
 [sub_resource type="Compositor" id="Compositor_ibklf"]
 compositor_effects = Array[CompositorEffect]([SubResource("CompositorEffect_tvmmn")])
 
-[sub_resource type="MapParams" id="MapParams_fhh06"]
-
 [node name="World" type="Node3D"]
 script = ExtResource("1_32d2j")
 
@@ -44,10 +43,16 @@ script = ExtResource("1_32d2j")
 environment = SubResource("Environment_q4vh4")
 compositor = SubResource("Compositor_ibklf")
 
-[node name="Map" parent="." instance=ExtResource("1_bg7nl")]
-params = SubResource("MapParams_fhh06")
+[node name="ConversationManager" parent="." instance=ExtResource("8_0q2ew")]
 
-[node name="NpcSpawner" parent="." node_paths=PackedStringArray("map") instance=ExtResource("4_4xpgs")]
+[node name="Map" parent="." instance=ExtResource("1_bg7nl")]
+
+[node name="PlayerSpawner" parent="." node_paths=PackedStringArray("map") instance=ExtResource("5_fhh06")]
+map = NodePath("../Map")
+scene = ExtResource("2_fr5ys")
+
+[node name="NpcSpawner" parent="." node_paths=PackedStringArray("conversation_manager", "map") instance=ExtResource("4_4xpgs")]
+conversation_manager = NodePath("../ConversationManager")
 map = NodePath("../Map")
 
 [node name="Spawner" parent="NpcSpawner" index="0" node_paths=PackedStringArray("map")]
@@ -55,10 +60,6 @@ map = NodePath("../../Map")
 
 [node name="PlayerInstanceTracker" parent="NpcSpawner" index="1" node_paths=PackedStringArray("player_spawner")]
 player_spawner = NodePath("../../PlayerSpawner")
-
-[node name="PlayerSpawner" parent="." node_paths=PackedStringArray("map") instance=ExtResource("5_fhh06")]
-map = NodePath("../Map")
-scene = ExtResource("2_fr5ys")
 
 [node name="TreeCollision" parent="." node_paths=PackedStringArray("map") instance=ExtResource("7_m4twg")]
 map = NodePath("../Map")

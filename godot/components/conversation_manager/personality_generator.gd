@@ -31,7 +31,6 @@ Example output below:
 OUTPUT:
 """
 
-var queue: Array[String] = []
 var rng = RandomNumberGenerator.new()
 
 
@@ -39,20 +38,9 @@ func _ready() -> void:
 	system_prompt = prompt
 	sampler = sampler.duplicate()  # make sampler unique
 
-	response_finished.connect(_on_response_finished)
 
-
-func generate(count: int = 1) -> void:
-	for i in range(count):
-		sampler.seed = rng.randi()
-		print("PersonalityGenerator: generate with seed ", sampler.seed)
-		say(prompt)
-
-
-func get_personality() -> Variant:
-	return queue.pop_front()
-
-
-func _on_response_finished(response: String) -> void:
-	print("PersonalityGenerator: got personality")
-	queue.append(response)
+func generate() -> void:
+	sampler.seed = rng.randi()
+	print("PersonalityGenerator: generate called with seed ", sampler.seed)
+	reset_context()
+	say("")

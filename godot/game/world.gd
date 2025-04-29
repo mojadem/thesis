@@ -9,7 +9,5 @@ extends Node3D
 func _ready() -> void:
 	map.generate()
 	var spawn_point := map.get_random_vertex_with_distance(spawn_distance)
-	player_spawner.spawn(spawn_point)
-
-	var player: Player = player_spawner.instance
+	var player: Player = player_spawner.spawn(spawn_point)
 	player.player_look_at(map.get_peak_position())

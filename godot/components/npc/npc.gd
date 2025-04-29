@@ -22,6 +22,7 @@ func _ready() -> void:
 
 
 func despawn() -> void:
+	set_deferred("monitorable", false)
 	var tween := create_despawn_tween()
 	tween.tween_callback(queue_free)
 
