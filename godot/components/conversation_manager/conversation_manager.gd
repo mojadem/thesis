@@ -24,6 +24,9 @@ signal pipeline_step_completed(step: PipelineStep, result: Variant)
 
 
 func _ready() -> void:
+	chat.model_node = Model
+	personality_generator.model_node = Model
+
 	GameEvents.npc_encountered.connect(set_npc)
 	GameEvents.npc_abandoned.connect(unset_npc)
 	personality_generator.response_finished.connect(_on_personality_response)

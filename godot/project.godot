@@ -23,6 +23,7 @@ driver/enable_input=true
 [autoload]
 
 GameEvents="*res://components/game_events/game_events.gd"
+Model="*res://components/nobodywho/model.tscn"
 
 [input]
 

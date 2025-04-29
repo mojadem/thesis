@@ -18,17 +18,12 @@ model_path = "res://bin/whisper-tiny.bin"
 [node name="Tts" type="Tts" parent="."]
 model_path = "res://bin/en_US-libritts_r-medium.onnx.json"
 
-[node name="NpcChat" type="NobodyWhoChat" parent="." node_paths=PackedStringArray("model_node")]
-model_node = NodePath("../NobodyWhoModel")
+[node name="NpcChat" type="NobodyWhoChat" parent="."]
 sampler = ExtResource("5_c3b4n")
 script = ExtResource("6_l5567")
 
-[node name="PersonalityGenerator" type="NobodyWhoChat" parent="." node_paths=PackedStringArray("model_node")]
-model_node = NodePath("../NobodyWhoModel")
+[node name="PersonalityGenerator" type="NobodyWhoChat" parent="."]
 sampler = ExtResource("5_c3b4n")
 script = ExtResource("7_mafwa")
-
-[node name="NobodyWhoModel" type="NobodyWhoModel" parent="."]
-model_path = "res://bin/model.gguf"
 
 [node name="SubtitleManager" parent="." instance=ExtResource("1_qgp3u")]
