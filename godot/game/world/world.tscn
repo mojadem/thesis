@@ -1,47 +1,20 @@
-[gd_scene load_steps=14 format=3 uid="uid://cy3ni68wqel31"]
+[gd_scene load_steps=11 format=3 uid="uid://cy3ni68wqel31"]
 
-[ext_resource type="Script" uid="uid://eipd810v5ldl" path="res://game/world.gd" id="1_32d2j"]
+[ext_resource type="Script" uid="uid://eipd810v5ldl" path="res://game/world/world.gd" id="1_32d2j"]
 [ext_resource type="PackedScene" uid="uid://cgitepy85qfu5" path="res://components/map/map.tscn" id="1_bg7nl"]
+[ext_resource type="PackedScene" uid="uid://cjnirvx8411pf" path="res://game/world_environment.tscn" id="2_0q2ew"]
 [ext_resource type="PackedScene" uid="uid://dw0n3kspsmsgx" path="res://components/player/player.tscn" id="2_fr5ys"]
 [ext_resource type="PackedScene" uid="uid://bj8dt3vli1dlj" path="res://components/spawners/npc_spawner.tscn" id="4_4xpgs"]
-[ext_resource type="Script" uid="uid://c2j26o83rtb7f" path="res://components/outline_effect/outline_effect.gd" id="4_m4twg"]
 [ext_resource type="PackedScene" uid="uid://dsqkmwy2lhmn2" path="res://components/spawners/spawner.tscn" id="5_fhh06"]
 [ext_resource type="PackedScene" uid="uid://cddpsrrk1jrbw" path="res://components/tree_collision/tree_collision.tscn" id="7_m4twg"]
 [ext_resource type="PackedScene" uid="uid://clwsg4b1fxya0" path="res://components/conversation_manager/conversation_manager.tscn" id="8_0q2ew"]
-
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ys87j"]
-sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
-ground_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
-
-[sub_resource type="Sky" id="Sky_i3bf0"]
-sky_material = SubResource("ProceduralSkyMaterial_ys87j")
-
-[sub_resource type="Environment" id="Environment_q4vh4"]
-background_mode = 1
-background_color = Color(0.513726, 0.647059, 0.596078, 1)
-sky = SubResource("Sky_i3bf0")
-tonemap_mode = 2
-glow_enabled = true
-
-[sub_resource type="CompositorEffect" id="CompositorEffect_tvmmn"]
-resource_local_to_scene = false
-resource_name = ""
-enabled = true
-effect_callback_type = 4
-needs_motion_vectors = false
-needs_normal_roughness = false
-script = ExtResource("4_m4twg")
-metadata/_custom_type_script = "uid://c2j26o83rtb7f"
-
-[sub_resource type="Compositor" id="Compositor_ibklf"]
-compositor_effects = Array[CompositorEffect]([SubResource("CompositorEffect_tvmmn")])
+[ext_resource type="PackedScene" uid="uid://3fuyolea81ow" path="res://components/music_player/music_player.tscn" id="9_ibklf"]
+[ext_resource type="AudioStream" uid="uid://57nsbrn7txdb" path="res://assets/audio/ambience.wav" id="10_6ib04"]
 
 [node name="World" type="Node3D"]
 script = ExtResource("1_32d2j")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_q4vh4")
-compositor = SubResource("Compositor_ibklf")
+[node name="WorldEnvironment" parent="." instance=ExtResource("2_0q2ew")]
 
 [node name="ConversationManager" parent="." instance=ExtResource("8_0q2ew")]
 
@@ -66,6 +39,15 @@ map = NodePath("../Map")
 
 [node name="PlayerInstanceTracker" parent="TreeCollision" index="2" node_paths=PackedStringArray("player_spawner")]
 player_spawner = NodePath("../../PlayerSpawner")
+
+[node name="MusicPlayer" parent="." instance=ExtResource("9_ibklf")]
+min_wait_time = 5.0
+max_wait_time = 15.0
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("10_6ib04")
+autoplay = true
+bus = &"Music"
 
 [editable path="NpcSpawner"]
 [editable path="TreeCollision"]

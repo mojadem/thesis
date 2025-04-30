@@ -1,0 +1,34 @@
+[gd_scene load_steps=7 format=3 uid="uid://cjnirvx8411pf"]
+
+[ext_resource type="Script" uid="uid://c2j26o83rtb7f" path="res://components/outline_effect/outline_effect.gd" id="1_25m2x"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ys87j"]
+sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+ground_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+
+[sub_resource type="Sky" id="Sky_i3bf0"]
+sky_material = SubResource("ProceduralSkyMaterial_ys87j")
+
+[sub_resource type="Environment" id="Environment_q4vh4"]
+background_mode = 1
+background_color = Color(0.331243, 0.668579, 0.733956, 1)
+sky = SubResource("Sky_i3bf0")
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="CompositorEffect" id="CompositorEffect_tvmmn"]
+resource_local_to_scene = false
+resource_name = ""
+enabled = true
+effect_callback_type = 4
+needs_motion_vectors = false
+needs_normal_roughness = false
+script = ExtResource("1_25m2x")
+metadata/_custom_type_script = "uid://c2j26o83rtb7f"
+
+[sub_resource type="Compositor" id="Compositor_ibklf"]
+compositor_effects = Array[CompositorEffect]([SubResource("CompositorEffect_tvmmn")])
+
+[node name="WorldEnvironment" type="WorldEnvironment"]
+environment = SubResource("Environment_q4vh4")
+compositor = SubResource("Compositor_ibklf")
