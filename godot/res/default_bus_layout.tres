@@ -1,4 +1,4 @@
-[gd_resource type="AudioBusLayout" load_steps=4 format=3 uid="uid://o3e63x5lshwq"]
+[gd_resource type="AudioBusLayout" load_steps=5 format=3 uid="uid://o3e63x5lshwq"]
 
 [sub_resource type="AudioEffectCapture" id="AudioEffectCapture_evyvu"]
 resource_name = "Capture"
@@ -11,6 +11,9 @@ resource_name = "Reverb"
 room_size = 1.0
 hipass = 0.3
 dry = 0.0
+
+[sub_resource type="AudioEffectSpectrumAnalyzer" id="AudioEffectSpectrumAnalyzer_j8e77"]
+resource_name = "SpectrumAnalyzer"
 
 [resource]
 bus/1/name = &"Capture"
@@ -37,3 +40,11 @@ bus/3/volume_db = -6.08948
 bus/3/send = &"Master"
 bus/3/effect/0/effect = SubResource("AudioEffectReverb_j3pel")
 bus/3/effect/0/enabled = true
+bus/4/name = &"Speech2"
+bus/4/solo = false
+bus/4/mute = false
+bus/4/bypass_fx = false
+bus/4/volume_db = 0.0
+bus/4/send = &"Master"
+bus/4/effect/0/effect = SubResource("AudioEffectSpectrumAnalyzer_j8e77")
+bus/4/effect/0/enabled = true
