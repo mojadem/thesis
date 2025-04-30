@@ -53,6 +53,7 @@ func set_npc(npc: Npc):
 	assert(conversation_npc == null)
 
 	conversation_npc = npc
+	conversation_npc.randomize_speaker()
 	conversation_npc.audio_buffer_player.playback_finished.connect(_on_npc_audio_playback_finished)
 	conversation_started.emit()
 
