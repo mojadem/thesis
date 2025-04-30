@@ -17,7 +17,6 @@ flower_colors = Array[Color]([Color(0.8, 0.141176, 0.113725, 1), Color(0.843137,
 metadata/_custom_type_script = "uid://cyjkjyv0fjoee"
 
 [node name="Map" type="Map"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -250, 0, -250)
 script = ExtResource("1_r1oid")
 params = SubResource("MapParams_6tp4r")
 palette = SubResource("Resource_6tp4r")
