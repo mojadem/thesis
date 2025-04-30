@@ -36,7 +36,6 @@ var rng = RandomNumberGenerator.new()
 
 func _ready() -> void:
 	system_prompt = prompt
-	sampler = sampler.duplicate()  # make sampler unique
 
 
 func generate() -> void:
