@@ -90,8 +90,8 @@ func _on_personality_response(response: String) -> void:
 
 	chat.system_prompt = chat.get_prompt(response)
 	chat.reset_context()
-	chat.say("")
 	chat.sampler.seed = randi()
+	chat.say("Hi")
 
 
 func _on_chat_response(response: String) -> void:
