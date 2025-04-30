@@ -2,7 +2,7 @@
 extends Node
 class_name AudioAnalyzer
 
-const BUS_NAME = "Speech"
+@export var bus_name := "Speech"
 
 const MIN_HZ = 250.0
 const MAX_HZ = 4000.0
@@ -13,7 +13,7 @@ var instance: AudioEffectSpectrumAnalyzerInstance
 
 
 func _ready() -> void:
-	var i := AudioServer.get_bus_index(BUS_NAME)
+	var i := AudioServer.get_bus_index(bus_name)
 	instance = AudioServer.get_bus_effect_instance(i, 0)
 
 
