@@ -1,7 +1,7 @@
 [gd_scene load_steps=8 format=3 uid="uid://clwsg4b1fxya0"]
 
 [ext_resource type="Script" uid="uid://buanvutonles3" path="res://components/conversation_manager/conversation_manager.gd" id="1_q17e0"]
-[ext_resource type="PackedScene" uid="uid://cltctx87dtflx" path="res://components/subtitle_manager/subtitle_manager.tscn" id="1_qgp3u"]
+[ext_resource type="PackedScene" uid="uid://cltctx87dtflx" path="res://components/conversation_manager/subtitles.tscn" id="1_qgp3u"]
 [ext_resource type="PackedScene" uid="uid://c52btfrd8ossq" path="res://components/audio_recorder/audio_recorder.tscn" id="5_vjiqb"]
 [ext_resource type="Script" uid="uid://b3g6vxp2kknei" path="res://components/conversation_manager/npc_chat.gd" id="6_l5567"]
 [ext_resource type="Script" uid="uid://xvmyhx0tw2nd" path="res://components/conversation_manager/personality_generator.gd" id="7_mafwa"]
@@ -30,3 +30,4 @@ sampler = SubResource("NobodyWhoSampler_c3b4n")
 script = ExtResource("7_mafwa")
 
 [node name="SubtitleManager" parent="." instance=ExtResource("1_qgp3u")]
+visible = false
