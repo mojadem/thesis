@@ -1,0 +1,55 @@
+[gd_scene load_steps=4 format=3 uid="uid://cot17666dl5pi"]
+
+[ext_resource type="PackedScene" uid="uid://cy3ni68wqel31" path="res://game/world/world.tscn" id="1_5520f"]
+[ext_resource type="Script" uid="uid://clkwocjsb2yjb" path="res://game/main/main.gd" id="1_yil3p"]
+[ext_resource type="Theme" uid="uid://ta7d5gedv654" path="res://game/ui_theme.tres" id="3_8y833"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1_yil3p")
+main_menu_file = "uid://cbvognh8c3r5d"
+
+[node name="World" parent="." instance=ExtResource("1_5520f")]
+
+[node name="PauseMenu" type="Control" parent="."]
+process_mode = 2
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_8y833")
+
+[node name="ColorRect" type="ColorRect" parent="PauseMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.266667)
+
+[node name="CenterContainer" type="CenterContainer" parent="PauseMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PauseMenu/CenterContainer"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+
+[node name="ResumeButton" type="Button" parent="PauseMenu/CenterContainer/VBoxContainer"]
+unique_name_in_owner = true
+process_mode = 2
+layout_mode = 2
+text = "RESUME"
+
+[node name="ExitButton" type="Button" parent="PauseMenu/CenterContainer/VBoxContainer"]
+unique_name_in_owner = true
+process_mode = 2
+layout_mode = 2
+text = "EXIT"

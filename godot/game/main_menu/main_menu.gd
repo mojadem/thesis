@@ -1,6 +1,6 @@
 extends Control
 
-@export var world_scene: PackedScene
+@export_file("*.tscn") var main_file
 
 @onready var enter_button: Button = %EnterButton
 @onready var quit_button: Button = %QuitButton
@@ -12,7 +12,7 @@ func _ready() -> void:
 
 
 func _on_enter_button_pressed() -> void:
-	get_tree().change_scene_to_packed(world_scene)
+	get_tree().change_scene_to_file(main_file)
 
 
 func _on_quit_button_pressed() -> void:
