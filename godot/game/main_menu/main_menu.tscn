@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3 uid="uid://cbvognh8c3r5d"]
 
-[ext_resource type="Theme" uid="uid://ta7d5gedv654" path="res://game/ui_theme.tres" id="1_1x88f"]
+[ext_resource type="Theme" uid="uid://ta7d5gedv654" path="res://res/ui_theme.tres" id="1_1x88f"]
 [ext_resource type="Texture2D" uid="uid://bygsg5bg5exlm" path="res://assets/images/reverie-logo-text.png" id="2_2ww3u"]
 [ext_resource type="Script" uid="uid://bwkqoiqyllukv" path="res://game/main_menu/main_menu.gd" id="2_mkp5f"]
 

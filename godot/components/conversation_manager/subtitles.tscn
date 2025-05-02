@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://cltctx87dtflx"]
 
 [ext_resource type="Script" uid="uid://dkwu6tv4cocpk" path="res://components/conversation_manager/subtitles.gd" id="1_uhkog"]
-[ext_resource type="Theme" uid="uid://ta7d5gedv654" path="res://game/ui_theme.tres" id="2_sje1g"]
+[ext_resource type="Theme" uid="uid://ta7d5gedv654" path="res://res/ui_theme.tres" id="2_sje1g"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mv0h2"]
 content_margin_left = 8.0

@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://cy3ni68wqel31" path="res://game/world/world.tscn" id="1_5520f"]
 [ext_resource type="Script" uid="uid://clkwocjsb2yjb" path="res://game/main/main.gd" id="1_yil3p"]
-[ext_resource type="Theme" uid="uid://ta7d5gedv654" path="res://game/ui_theme.tres" id="3_8y833"]
+[ext_resource type="Theme" uid="uid://ta7d5gedv654" path="res://res/ui_theme.tres" id="3_8y833"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_yil3p")
