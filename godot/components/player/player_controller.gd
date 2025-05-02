@@ -13,6 +13,10 @@ const MAX_PITCH := 90
 const MIN_PITCH := -90
 
 
+func _ready() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_handle_mouse_look(event)
