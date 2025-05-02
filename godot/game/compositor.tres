@@ -1,0 +1,16 @@
+[gd_resource type="Compositor" load_steps=3 format=3 uid="uid://chti3t1qsg76b"]
+
+[ext_resource type="Script" uid="uid://c2j26o83rtb7f" path="res://components/outline_effect/outline_effect.gd" id="1_rw5f8"]
+
+[sub_resource type="CompositorEffect" id="CompositorEffect_io0hq"]
+resource_local_to_scene = false
+resource_name = ""
+enabled = true
+effect_callback_type = 4
+needs_motion_vectors = false
+needs_normal_roughness = false
+script = ExtResource("1_rw5f8")
+metadata/_custom_type_script = "uid://c2j26o83rtb7f"
+
+[resource]
+compositor_effects = Array[CompositorEffect]([SubResource("CompositorEffect_io0hq")])

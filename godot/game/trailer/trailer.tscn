@@ -1,7 +1,8 @@
-[gd_scene load_steps=19 format=3 uid="uid://cbgxfwmhpirnv"]
+[gd_scene load_steps=20 format=3 uid="uid://cbgxfwmhpirnv"]
 
 [ext_resource type="Script" uid="uid://b41shrpnihtjw" path="res://game/trailer/trailer.gd" id="1_2h2f0"]
-[ext_resource type="PackedScene" uid="uid://cjnirvx8411pf" path="res://game/world_environment.tscn" id="2_r1xpa"]
+[ext_resource type="Environment" uid="uid://5u23xrdtd8ge" path="res://game/world_environment.tres" id="2_25cke"]
+[ext_resource type="Compositor" uid="uid://chti3t1qsg76b" path="res://game/compositor.tres" id="3_fvadg"]
 [ext_resource type="PackedScene" uid="uid://cgitepy85qfu5" path="res://components/map/map.tscn" id="3_jvpbv"]
 [ext_resource type="Script" uid="uid://dmn46t6jnuas" path="res://components/npc/npc.gd" id="4_x7o6u"]
 [ext_resource type="Shader" uid="uid://llvggcfy7v2w" path="res://shaders/npc.gdshader" id="5_8e3l4"]
@@ -51,7 +52,9 @@ material = SubResource("ShaderMaterial_otw0t")
 [node name="ConversationTest" type="Node3D"]
 script = ExtResource("1_2h2f0")
 
-[node name="WorldEnvironment" parent="." instance=ExtResource("2_r1xpa")]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("2_25cke")
+compositor = ExtResource("3_fvadg")
 
 [node name="Map" parent="." instance=ExtResource("3_jvpbv")]
 params = SubResource("MapParams_040o2")

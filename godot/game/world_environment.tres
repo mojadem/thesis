@@ -1,0 +1,15 @@
+[gd_resource type="Environment" load_steps=3 format=3 uid="uid://5u23xrdtd8ge"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ys87j"]
+sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+ground_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+
+[sub_resource type="Sky" id="Sky_i3bf0"]
+sky_material = SubResource("ProceduralSkyMaterial_ys87j")
+
+[resource]
+background_mode = 1
+background_color = Color(0.331243, 0.668579, 0.733956, 1)
+sky = SubResource("Sky_i3bf0")
+tonemap_mode = 2
+fog_light_color = Color(0.293139, 0.595625, 0.698386, 1)

@@ -1,9 +1,10 @@
-[gd_scene load_steps=11 format=3 uid="uid://cy3ni68wqel31"]
+[gd_scene load_steps=12 format=3 uid="uid://cy3ni68wqel31"]
 
 [ext_resource type="Script" uid="uid://eipd810v5ldl" path="res://game/world/world.gd" id="1_32d2j"]
 [ext_resource type="PackedScene" uid="uid://cgitepy85qfu5" path="res://components/map/map.tscn" id="1_bg7nl"]
-[ext_resource type="PackedScene" uid="uid://cjnirvx8411pf" path="res://game/world_environment.tscn" id="2_0q2ew"]
+[ext_resource type="Environment" uid="uid://5u23xrdtd8ge" path="res://game/world_environment.tres" id="2_5hesp"]
 [ext_resource type="PackedScene" uid="uid://dw0n3kspsmsgx" path="res://components/player/player.tscn" id="2_fr5ys"]
+[ext_resource type="Compositor" uid="uid://chti3t1qsg76b" path="res://game/compositor.tres" id="3_ncs2d"]
 [ext_resource type="PackedScene" uid="uid://bj8dt3vli1dlj" path="res://components/spawners/npc_spawner.tscn" id="4_4xpgs"]
 [ext_resource type="PackedScene" uid="uid://dsqkmwy2lhmn2" path="res://components/spawners/spawner.tscn" id="5_fhh06"]
 [ext_resource type="PackedScene" uid="uid://cddpsrrk1jrbw" path="res://components/tree_collision/tree_collision.tscn" id="7_m4twg"]
@@ -14,7 +15,9 @@
 [node name="World" type="Node3D"]
 script = ExtResource("1_32d2j")
 
-[node name="WorldEnvironment" parent="." instance=ExtResource("2_0q2ew")]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("2_5hesp")
+compositor = ExtResource("3_ncs2d")
 
 [node name="ConversationManager" parent="." instance=ExtResource("8_0q2ew")]
 
