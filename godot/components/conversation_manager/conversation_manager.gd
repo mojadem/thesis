@@ -7,6 +7,7 @@ class_name ConversationManager
 @onready var chat: NpcChat = $NpcChat
 @onready var personality_generator: PersonalityGenerator = $PersonalityGenerator
 @onready var subtitle_manager: SubtitleManager = $SubtitleManager
+@onready var subtitles: Subtitles = $Subtitles
 
 enum State { PREPARING_PERSONALITY, PREPARING_ICEBREAKER, READY, ACTIVE }
 enum PipelineStep { IDLE, TRANSCRIBING, GENERATING, SYNTHESIZING, PLAYING }
@@ -69,6 +70,7 @@ func unset_npc():
 
 	conversation_npc = null
 	conversation_ended.emit()
+	subtitles.hide()
 
 	print("conversation npc unset")
 	_change_state(State.PREPARING_PERSONALITY)
@@ -132,26 +134,26 @@ func _advance_pipeline(step_result: Variant = null) -> void:
 		PipelineStep.TRANSCRIBING:
 			var transcription := step_result as String
 			chat.say(transcription)
-			subtitle_manager.show()
-			subtitle_manager.set_text(transcription)
+			subtitles.show()
+			subtitles.set_text(transcription)
 			pipeline_step = PipelineStep.GENERATING
 			print("transcription received, starting generation")
 			print("transcription: ", transcription)
 		PipelineStep.GENERATING:
 			var response := step_result as String
 			tts.start_synthesis(response, conversation_npc.speaker_id)
-			subtitle_manager.hide()
-			subtitle_manager.set_text(response)
+			subtitles.hide()
+			subtitles.set_text(response)
 			pipeline_step = PipelineStep.SYNTHESIZING
 			print("response received, starting synthesis")
 			print("response: ", response)
 		PipelineStep.SYNTHESIZING:
 			var samples := step_result as PackedFloat32Array
 			conversation_npc.speak(samples)
-			subtitle_manager.show()
+			subtitles.show()
 			pipeline_step = PipelineStep.PLAYING
 			print("synthesis received, playing now")
 		PipelineStep.PLAYING:
-			subtitle_manager.hide()
+			subtitles.hide()
 			pipeline_step = PipelineStep.IDLE
 			print("playback finished")

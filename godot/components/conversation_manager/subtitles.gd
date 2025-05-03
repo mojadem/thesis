@@ -1,5 +1,5 @@
 extends Control
-class_name SubtitleManager
+class_name Subtitles
 
 @onready var label: Label = $Label
 

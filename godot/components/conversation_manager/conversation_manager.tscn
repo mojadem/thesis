@@ -29,5 +29,5 @@ script = ExtResource("6_l5567")
 sampler = SubResource("NobodyWhoSampler_c3b4n")
 script = ExtResource("7_mafwa")
 
-[node name="SubtitleManager" parent="." instance=ExtResource("1_qgp3u")]
+[node name="Subtitles" parent="." instance=ExtResource("1_qgp3u")]
 visible = false
