@@ -5,6 +5,12 @@
 [ext_resource type="Script" uid="uid://cyjkjyv0fjoee" path="res://components/color_palette_generator/color_palette_generator.gd" id="2_4gef0"]
 
 [sub_resource type="MapParams" id="MapParams_6tp4r"]
+size = 1500.0
+height = 250.0
+base_distance = 10
+wall_distance = 20
+wall_height = 100.0
+flower_count = 50000
 
 [sub_resource type="Resource" id="Resource_6tp4r"]
 script = ExtResource("2_4gef0")
