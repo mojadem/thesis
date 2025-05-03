@@ -72,6 +72,8 @@ func _assign_palette() -> void:
 	if not palette:
 		palette = ColorPaletteGenerator.new()
 
+	palette.randomize()
+
 	ground_mesh.mesh.surface_get_material(0).set_shader_parameter(
 		"horizontal_color", palette.stone_color
 	)
