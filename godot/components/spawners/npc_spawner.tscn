@@ -14,6 +14,7 @@ scene = ExtResource("3_ms0ek")
 [node name="PlayerInstanceTracker" parent="." instance=ExtResource("4_a0nx6")]
 
 [node name="QueryTimer" type="Timer" parent="."]
+wait_time = 5.0
 
 [node name="CooldownTimer" type="Timer" parent="."]
 wait_time = 10.0
