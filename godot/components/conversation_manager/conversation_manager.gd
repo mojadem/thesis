@@ -26,7 +26,7 @@ func _ready() -> void:
 	GameEvents.conversation_ended.connect(unset_npc)
 	GameEvents.prompt_prepared.connect(_on_prompt_prepared)
 	chat.response_finished.connect(_on_chat_response)
-	audio_recorder.recorded.connect(_advance_pipeline)
+	audio_recorder.recorded.connect(_on_audio_recorded)
 	stt.transcribed.connect(_advance_pipeline)
 	tts.synthesized.connect(_advance_pipeline)
 
@@ -91,6 +91,11 @@ func _on_chat_response(response: String) -> void:
 			conversation_ready.emit()
 		State.ACTIVE:
 			_advance_pipeline(response)
+
+
+func _on_audio_recorded(recording: PackedVector2Array) -> void:
+	if state == State.ACTIVE and pipeline_step == PipelineStep.IDLE:
+		_advance_pipeline(recording)
 
 
 func _on_npc_audio_playback_finished() -> void:
