@@ -4,33 +4,27 @@ class_name ConversationManager
 @onready var audio_recorder: AudioRecorder = $AudioRecorder
 @onready var stt: Stt = $Stt
 @onready var tts: Tts = $Tts
-@onready var chat: NpcChat = $NpcChat
-@onready var personality_generator: PersonalityGenerator = $PersonalityGenerator
-@onready var subtitle_manager: SubtitleManager = $SubtitleManager
+@onready var chat: NobodyWhoChat = $NpcChat
 @onready var subtitles: Subtitles = $Subtitles
 
-enum State { PREPARING_PERSONALITY, PREPARING_ICEBREAKER, READY, ACTIVE }
+enum State { AWAITING_PROMPT, GENERATING_ICEBREAKER, READY, ACTIVE }
 enum PipelineStep { IDLE, TRANSCRIBING, GENERATING, SYNTHESIZING, PLAYING }
 var conversation_npc: Npc
 
-var state := State.PREPARING_PERSONALITY
+var state := State.AWAITING_PROMPT
 var pipeline_step := PipelineStep.IDLE
 
 var icebreaker: String
 
 signal conversation_ready
-signal conversation_started
-signal conversation_ended
-signal pipeline_step_completed(step: PipelineStep, result: Variant)
 
 
 func _ready() -> void:
 	chat.model_node = Model
-	personality_generator.model_node = Model
 
-	GameEvents.npc_encountered.connect(set_npc)
-	GameEvents.npc_abandoned.connect(unset_npc)
-	personality_generator.response_finished.connect(_on_personality_response)
+	GameEvents.conversation_started.connect(set_npc)
+	GameEvents.conversation_ended.connect(unset_npc)
+	GameEvents.prompt_prepared.connect(_on_prompt_prepared)
 	chat.response_finished.connect(_on_chat_response)
 	audio_recorder.recorded.connect(_advance_pipeline)
 	stt.transcribed.connect(_advance_pipeline)
@@ -40,12 +34,9 @@ func _ready() -> void:
 
 
 func start_workers() -> void:
-	personality_generator.start_worker()
 	chat.start_worker()
 	stt.start_worker()
 	tts.start_worker()
-
-	personality_generator.generate()
 
 
 func set_npc(npc: Npc):
@@ -56,7 +47,6 @@ func set_npc(npc: Npc):
 	conversation_npc = npc
 	conversation_npc.randomize_speaker()
 	conversation_npc.audio_buffer_player.playback_finished.connect(_on_npc_audio_playback_finished)
-	conversation_started.emit()
 
 	print("conversation npc set: ", npc)
 	_change_state(State.ACTIVE)
@@ -69,11 +59,10 @@ func unset_npc():
 	assert(conversation_npc != null)
 
 	conversation_npc = null
-	conversation_ended.emit()
 	subtitles.hide()
 
 	print("conversation npc unset")
-	_change_state(State.PREPARING_PERSONALITY)
+	_change_state(State.AWAITING_PROMPT)
 
 	if pipeline_step == PipelineStep.GENERATING:
 		print("currently generating, waiting for response")
@@ -81,24 +70,21 @@ func unset_npc():
 		print("continuing")
 
 	pipeline_step = PipelineStep.IDLE
-	personality_generator.generate()
+	GameEvents.prompt_requested.emit()
 
 
-func _on_personality_response(response: String) -> void:
-	assert(state == State.PREPARING_PERSONALITY)
+func _on_prompt_prepared(prompt: String) -> void:
+	assert(state == State.AWAITING_PROMPT)
+	_change_state(State.GENERATING_ICEBREAKER)
 
-	print("personality ready: ", response)
-	_change_state(State.PREPARING_ICEBREAKER)
-
-	chat.system_prompt = chat.get_prompt(response)
+	chat.system_prompt = prompt
 	chat.reset_context()
-	chat.sampler.seed = randi()
 	chat.say("Hi")
 
 
 func _on_chat_response(response: String) -> void:
 	match state:
-		State.PREPARING_ICEBREAKER:
+		State.GENERATING_ICEBREAKER:
 			print("icebreaker ready")
 			icebreaker = response
 			_change_state(State.READY)
@@ -121,8 +107,6 @@ func _advance_pipeline(step_result: Variant = null) -> void:
 		print("ERROR: pipeline broken, skipping response")
 
 	assert(conversation_npc != null)
-
-	pipeline_step_completed.emit(pipeline_step, step_result)
 
 	match pipeline_step:
 		PipelineStep.IDLE:

@@ -13,3 +13,4 @@ func _ready() -> void:
 	var player: Player = player_spawner.spawn(spawn_point)
 	player.player_look_at(map.get_peak_position())
 	music_player.toggle_on()
+	GameEvents.prompt_requested.emit()

@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://cy3ni68wqel31"]
+[gd_scene load_steps=13 format=3 uid="uid://cy3ni68wqel31"]
 
 [ext_resource type="Script" uid="uid://eipd810v5ldl" path="res://game/world/world.gd" id="1_32d2j"]
 [ext_resource type="PackedScene" uid="uid://cgitepy85qfu5" path="res://components/map/map.tscn" id="1_bg7nl"]
@@ -7,6 +7,7 @@
 [ext_resource type="Compositor" uid="uid://chti3t1qsg76b" path="res://res/compositor.tres" id="3_ncs2d"]
 [ext_resource type="PackedScene" uid="uid://bj8dt3vli1dlj" path="res://components/spawners/npc_spawner.tscn" id="4_4xpgs"]
 [ext_resource type="PackedScene" uid="uid://dsqkmwy2lhmn2" path="res://components/spawners/spawner.tscn" id="5_fhh06"]
+[ext_resource type="PackedScene" uid="uid://cjnmtxyhy5ox0" path="res://components/prompt_preparer/prompt_preparer.tscn" id="5_io0hq"]
 [ext_resource type="PackedScene" uid="uid://cddpsrrk1jrbw" path="res://components/tree_collision/tree_collision.tscn" id="7_m4twg"]
 [ext_resource type="PackedScene" uid="uid://clwsg4b1fxya0" path="res://components/conversation_manager/conversation_manager.tscn" id="8_0q2ew"]
 [ext_resource type="PackedScene" uid="uid://3fuyolea81ow" path="res://components/music_player/music_player.tscn" id="9_ibklf"]
@@ -14,12 +15,15 @@
 
 [node name="World" type="Node3D"]
 script = ExtResource("1_32d2j")
+spawn_distance = 17
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("2_5hesp")
 compositor = ExtResource("3_ncs2d")
 
 [node name="ConversationManager" parent="." instance=ExtResource("8_0q2ew")]
+
+[node name="PromptPreparer" parent="." instance=ExtResource("5_io0hq")]
 
 [node name="Map" parent="." instance=ExtResource("1_bg7nl")]
 

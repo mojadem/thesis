@@ -1,0 +1,12 @@
+[gd_scene load_steps=4 format=3 uid="uid://cjnmtxyhy5ox0"]
+
+[ext_resource type="Script" uid="uid://c37h5urp4r8iy" path="res://components/prompt_preparer/prompt_preparer.gd" id="1_7l4lr"]
+[ext_resource type="NobodyWhoSampler" uid="uid://cgs4b0k17shsx" path="res://res/default_nobody_who_sampler.tres" id="2_5v525"]
+[ext_resource type="Script" uid="uid://xvmyhx0tw2nd" path="res://components/prompt_preparer/personality_generator.gd" id="3_d0tld"]
+
+[node name="PromptPreparer" type="Node"]
+script = ExtResource("1_7l4lr")
+
+[node name="PersonalityGenerator" type="NobodyWhoChat" parent="."]
+sampler = ExtResource("2_5v525")
+script = ExtResource("3_d0tld")

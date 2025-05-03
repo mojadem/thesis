@@ -1,5 +1,7 @@
 extends Node
 
-signal npc_encountered(npc: Npc)
-signal npc_abandoned
+signal prompt_requested
+signal prompt_prepared(prompt: String)
+signal conversation_started(npc: Npc)
+signal conversation_ended
 
