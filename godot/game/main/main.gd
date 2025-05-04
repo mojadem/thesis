@@ -11,6 +11,8 @@ extends Node
 @onready var resume_button: Button = %ResumeButton
 @onready var exit_button: Button = %ExitButton
 
+@onready var music_player: AudioStreamPlayer = $MusicPlayer
+
 var world: Node3D
 
 
@@ -21,6 +23,7 @@ func _ready() -> void:
 	quit_button.pressed.connect(_on_quit_pressed)
 	GameEvents.world_generated.connect(_on_world_generated)
 
+	music_player.play()
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
@@ -32,6 +35,7 @@ func _input(event: InputEvent) -> void:
 func _on_enter_pressed() -> void:
 	main_menu.hide()
 	loading_screen.show()
+	music_player.stop()
 
 	await get_tree().create_timer(0.1).timeout
 	_initalize_world()
@@ -59,6 +63,7 @@ func _on_exit_pressed() -> void:
 	get_tree().paused = false
 	pause_menu.hide()
 	main_menu.show()
+	music_player.play()
 
 
 func _on_quit_pressed() -> void:

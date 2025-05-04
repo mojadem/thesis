@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3 uid="uid://cot17666dl5pi"]
+[gd_scene load_steps=6 format=3 uid="uid://cot17666dl5pi"]
 
 [ext_resource type="PackedScene" uid="uid://cy3ni68wqel31" path="res://game/world/world.tscn" id="1_5520f"]
 [ext_resource type="Script" uid="uid://clkwocjsb2yjb" path="res://game/main/main.gd" id="1_yil3p"]
 [ext_resource type="Theme" uid="uid://ta7d5gedv654" path="res://res/ui_theme.tres" id="3_8y833"]
+[ext_resource type="AudioStream" uid="uid://gakdern0g0fq" path="res://assets/audio/reverie.mp3" id="5_tkdpa"]
 [ext_resource type="Texture2D" uid="uid://bygsg5bg5exlm" path="res://assets/images/reverie-logo-text.png" id="6_yymkh"]
 
 [node name="Main" type="Node"]
@@ -144,3 +145,6 @@ unique_name_in_owner = true
 process_mode = 2
 layout_mode = 2
 text = "EXIT"
+
+[node name="MusicPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_tkdpa")
