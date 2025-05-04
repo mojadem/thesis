@@ -32,7 +32,9 @@ func _input(event: InputEvent) -> void:
 		query.collide_with_areas = true
 
 		var result := space_state.intersect_ray(query)
-		position = result["position"]
+		var new_pos = result.get("position")
+		if new_pos:
+			position = new_pos
 
 
 func _physics_process(delta: float) -> void:
