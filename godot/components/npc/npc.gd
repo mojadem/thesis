@@ -12,8 +12,6 @@ const MAX_SPEAKER_ID := 903
 
 var prompt: String
 
-signal despawned
-
 
 func _ready() -> void:
 	mesh.scale = Vector3.ZERO
