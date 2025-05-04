@@ -14,7 +14,7 @@ bus = &"Speech2"
 [node name="AudioTester" parent="Npc" index="3"]
 bus = &"Speech2"
 
-[node name="AudioAnalyzer" parent="Npc" index="4"]
+[node name="AudioAnalyzer" parent="Npc" index="5"]
 bus_name = "Speech2"
 
 [editable path="Npc"]
