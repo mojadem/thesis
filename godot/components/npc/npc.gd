@@ -24,10 +24,12 @@ func randomize_speaker() -> void:
 	speaker_id = randi_range(0, MAX_SPEAKER_ID)
 
 
-func despawn() -> void:
+func despawn() -> Tween:
 	set_deferred("monitorable", false)
 	var tween := create_despawn_tween()
 	tween.tween_callback(queue_free)
+
+	return tween
 
 
 func create_spawn_tween() -> Tween:
