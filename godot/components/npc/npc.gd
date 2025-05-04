@@ -1,12 +1,7 @@
-@tool
 extends Area3D
 class_name Npc
 
 const MAX_SPEAKER_ID := 903
-
-@export_tool_button("Play Spawn Animation", "Callable") var spawn_action = _create_spawn_tween
-@export_tool_button("Play Despawn Animation", "Callable") var despawn_action = _create_despawn_tween
-@export_tool_button("Play Spawn Sound", "Callable") var spawn_sound_action = _play_spawn_sound
 
 @export var speaker_id := 0
 @export var spawn_sound_pitch_variation := 0.1
