@@ -34,14 +34,16 @@ func _on_world_generated() -> void:
 	cooldown_timer.start()
 
 
-func _on_conversation_started(_npc: Npc) -> void:
+func _on_conversation_started(npc: Npc) -> void:
 	query_timer.stop()
+
+	if npc.is_in_group("unique_npc"):
+		_despawn_npc()
 
 
 func _on_conversation_ended() -> void:
 	print("despawning npc")
-	npc.despawn()
-	npc = null
+	_despawn_npc()
 	cooldown_timer.start()
 	ready_to_spawn = false
 
@@ -77,3 +79,9 @@ func _spawn_npc():
 	print("spawning npc")
 	var spawn_pos := map.get_nearest_empty_spawn_point(player.position)
 	npc = spawner.spawn(spawn_pos)
+
+
+func _despawn_npc():
+	if npc:
+		npc.despawn()
+		npc = null
