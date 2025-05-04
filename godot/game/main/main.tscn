@@ -1,8 +1,10 @@
-[gd_scene load_steps=6 format=3 uid="uid://cot17666dl5pi"]
+[gd_scene load_steps=8 format=3 uid="uid://cot17666dl5pi"]
 
 [ext_resource type="PackedScene" uid="uid://cy3ni68wqel31" path="res://game/world/world.tscn" id="1_5520f"]
 [ext_resource type="Script" uid="uid://clkwocjsb2yjb" path="res://game/main/main.gd" id="1_yil3p"]
 [ext_resource type="Theme" uid="uid://ta7d5gedv654" path="res://res/ui_theme.tres" id="3_8y833"]
+[ext_resource type="Script" uid="uid://ddotf4h6w5l8g" path="res://game/main/ui.gd" id="4_sifka"]
+[ext_resource type="Script" uid="uid://4iy17gwvu8vj" path="res://game/main/main_menu.gd" id="4_yymkh"]
 [ext_resource type="AudioStream" uid="uid://gakdern0g0fq" path="res://assets/audio/reverie.mp3" id="5_tkdpa"]
 [ext_resource type="Texture2D" uid="uid://bygsg5bg5exlm" path="res://assets/images/reverie-logo-text.png" id="6_yymkh"]
 
@@ -11,6 +13,7 @@ script = ExtResource("1_yil3p")
 world_scene = ExtResource("1_5520f")
 
 [node name="UI" type="Control" parent="."]
+process_mode = 3
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -18,6 +21,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("3_8y833")
+script = ExtResource("4_sifka")
 
 [node name="MainMenu" type="Control" parent="UI"]
 unique_name_in_owner = true
@@ -28,6 +32,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("3_8y833")
+script = ExtResource("4_yymkh")
 
 [node name="ColorRect" type="ColorRect" parent="UI/MainMenu"]
 layout_mode = 1
@@ -104,7 +109,6 @@ text = "CREATING WORLD..."
 
 [node name="PauseMenu" type="Control" parent="UI"]
 unique_name_in_owner = true
-process_mode = 2
 visible = false
 layout_mode = 1
 anchors_preset = 15
