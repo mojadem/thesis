@@ -19,12 +19,7 @@ var leaves_mat: ShaderMaterial = preload("res://res/materials/leaves.tres")
 var wood_mat: ShaderMaterial = preload("res://res/materials/wood.tres")
 
 
-func generate(params: MapParams, palette: GeneratedColorPalette) -> void:
-	_generate_geometry(params)
-	_assign_palette(palette)
-
-
-func _generate_geometry(params: MapParams) -> void:
+func generate(params: MapParams) -> void:
 	_clear_geometry()
 
 	set_params(params)
@@ -58,7 +53,7 @@ func _clear_geometry() -> void:
 	tree_multimesh.multimesh = null
 
 
-func _assign_palette(palette: GeneratedColorPalette) -> void:
+func assign_palette(palette: GeneratedColorPalette) -> void:
 	ground_mesh.mesh.surface_get_material(0).set_shader_parameter(
 		"horizontal_color", palette.stone_color
 	)
