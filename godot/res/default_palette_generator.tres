@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ColorPaletteGenerator" load_steps=2 format=3 uid="uid://bbju0rsyvdge4"]
+
+[ext_resource type="Script" uid="uid://cyjkjyv0fjoee" path="res://components/color_palette_generator/color_palette_generator.gd" id="1_weo33"]
+
+[resource]
+script = ExtResource("1_weo33")
+hue_shift_amount = 0.1
+base_sky_color = Color(0.236974, 0.660866, 0.850727, 1)
+base_sun_color = Color(0.88, 0.8052, 0.132, 1)
+base_grass_color = Color(0.29043, 0.63, 0.1449, 1)
+base_stone_color = Color(0.59, 0.5428, 0.4956, 1)
+base_wood_color = Color(0.534446, 0.330564, 0.15122, 1)
+base_leaves_color = Color(0.260615, 0.47, 0.0893, 1)
+base_flower_colors = Array[Color]([Color(0.8, 0.141176, 0.113725, 1), Color(0.843137, 0.6, 0.129412, 1), Color(0.270588, 0.521569, 0.533333, 1)])
