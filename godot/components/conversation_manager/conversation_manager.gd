@@ -18,6 +18,7 @@ var pipeline_step := PipelineStep.IDLE
 var icebreaker: String
 
 signal conversation_ready
+signal pipeline_step_completed(pipeline_step: PipelineStep, step_result: Variant)
 
 
 func _ready() -> void:
@@ -133,6 +134,8 @@ func _advance_pipeline(step_result: Variant = null) -> void:
 		return
 
 	assert(conversation_npc != null)
+
+	pipeline_step_completed.emit(pipeline_step, step_result)
 
 	match pipeline_step:
 		PipelineStep.IDLE:
