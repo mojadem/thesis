@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://6l3drg2y02jv"]
+
+[ext_resource type="Shader" uid="uid://llvggcfy7v2w" path="res://shaders/npc.gdshader" id="1_ssxe7"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ssxe7")
+shader_parameter/scale = 1.0
+shader_parameter/color = Color(1, 1, 1, 1)
+shader_parameter/hover_speed = 1.0
+shader_parameter/hover_distance = 0.15
