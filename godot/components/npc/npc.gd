@@ -6,7 +6,7 @@ const MAX_SPEAKER_ID := 903
 @export var speaker_id := 0
 @export var spawn_sound_pitch_variation := 0.1
 
-@onready var mesh: MeshInstance3D = $MeshInstance3D
+@onready var mesh: MeshInstance3D = $NpcMesh
 @onready var audio_buffer_player: AudioBufferPlayer = $AudioBufferPlayer
 @onready var spawn_sound: AudioStreamPlayer3D = $SpawnSound
 
