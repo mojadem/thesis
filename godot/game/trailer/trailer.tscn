@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3 uid="uid://cbgxfwmhpirnv"]
+[gd_scene load_steps=19 format=3 uid="uid://cbgxfwmhpirnv"]
 
 [ext_resource type="Script" uid="uid://b41shrpnihtjw" path="res://game/trailer/trailer.gd" id="1_2h2f0"]
 [ext_resource type="Environment" uid="uid://5u23xrdtd8ge" path="res://res/world_environment.tres" id="2_25cke"]
@@ -11,15 +11,6 @@
 [ext_resource type="AudioStream" uid="uid://cgl175m073co4" path="res://components/npc/test_audio.wav" id="8_fg366"]
 [ext_resource type="Script" uid="uid://bb4bv861h210g" path="res://components/npc/audio_tester.gd" id="9_c18w0"]
 [ext_resource type="PackedScene" uid="uid://duejt8uud70pm" path="res://components/audio_analyzer/audio_analyzer.tscn" id="10_de10b"]
-
-[sub_resource type="MapParams" id="MapParams_040o2"]
-size = 2500.0
-height = 300.0
-base_distance = 15
-wall_distance = 30
-wall_height = 100.0
-flower_count = 50000
-tree_fill_percentage = 0.7
 
 [sub_resource type="NobodyWhoSampler" id="NobodyWhoSampler_8ruxb"]
 
@@ -57,12 +48,9 @@ environment = ExtResource("2_25cke")
 compositor = ExtResource("3_fvadg")
 
 [node name="Map" parent="." instance=ExtResource("3_jvpbv")]
-params = SubResource("MapParams_040o2")
 
 [node name="Map2" parent="." instance=ExtResource("3_jvpbv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2500)
-params = SubResource("MapParams_040o2")
-use_heightmap = false
 
 [node name="Tts" type="Tts" parent="."]
 model_path = "res://bin/en_US-libritts_r-medium.onnx.json"
@@ -78,7 +66,6 @@ sampler = SubResource("NobodyWhoSampler_8c7hr")
 [node name="Npc1" type="Area3D" parent="Scene"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 0)
 script = ExtResource("4_x7o6u")
-prompt_file = "res://prompts/friendly.md"
 speaker_id = 43
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Scene/Npc1" node_paths=PackedStringArray("audio_analyzer")]
@@ -108,7 +95,6 @@ script = ExtResource("9_c18w0")
 [node name="Npc2" type="Area3D" parent="Scene"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0)
 script = ExtResource("4_x7o6u")
-prompt_file = "res://prompts/friendly.md"
 speaker_id = 705
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Scene/Npc2" node_paths=PackedStringArray("audio_analyzer")]
