@@ -21,6 +21,19 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_handle_mouse_look(event)
 
+	if event.is_action_pressed("debug_tp"):
+		var space_state = get_world_3d().direct_space_state
+		var cam = $Head/Camera3D
+		var center = get_viewport().get_visible_rect().size / 2
+
+		var origin = cam.project_ray_origin(center)
+		var end = origin + cam.project_ray_normal(center) * 1500
+		var query = PhysicsRayQueryParameters3D.create(origin, end)
+		query.collide_with_areas = true
+
+		var result := space_state.intersect_ray(query)
+		position = result["position"]
+
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
