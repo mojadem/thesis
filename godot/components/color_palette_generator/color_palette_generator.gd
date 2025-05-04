@@ -22,25 +22,24 @@ class_name ColorPaletteGenerator
 
 func generate() -> GeneratedColorPalette:
 	var palette := GeneratedColorPalette.new()
-	palette.sky_color = _random_hue_shift(base_sky_color)
-	palette.grass_color = _random_hue_shift(base_grass_color)
-	palette.stone_color = _random_hue_shift(base_stone_color)
-	palette.wood_color = _random_hue_shift(base_wood_color)
-	palette.leaves_color = _random_hue_shift(base_leaves_color)
+	var shift := _get_random_hue_shift()
+	palette.sky_color = _apply_hue_shift(base_sky_color, shift)
+	palette.grass_color = _apply_hue_shift(base_grass_color, shift)
+	palette.stone_color = _apply_hue_shift(base_stone_color, shift)
+	palette.wood_color = _apply_hue_shift(base_wood_color, shift)
+	palette.leaves_color = _apply_hue_shift(base_leaves_color, shift)
 
 	for color in base_flower_colors:
-		palette.flower_colors.append(_random_hue_shift(color))
+		palette.flower_colors.append(_apply_hue_shift(color, shift))
 
 	generated_color_palette = palette
 	return palette
 
 
-func _random_color() -> Color:
-	return Color(randf(), randf(), randf())
+func _get_random_hue_shift() -> float:
+	return (randf() - .5) * hue_shift_amount
 
 
-func _random_hue_shift(base_color: Color) -> Color:
-	var shift := (randf() - .5) * hue_shift_amount
-	base_color.h += shift
-
-	return base_color
+func _apply_hue_shift(color: Color, shift: float) -> Color:
+	color.h += shift
+	return color
