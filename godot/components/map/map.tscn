@@ -1,31 +1,10 @@
-[gd_scene load_steps=6 format=3 uid="uid://cgitepy85qfu5"]
+[gd_scene load_steps=3 format=3 uid="uid://cgitepy85qfu5"]
 
 [ext_resource type="PackedScene" uid="uid://l01k8666w1ou" path="res://components/dont_embed_resource/dont_embed_resource.tscn" id="1_h6jtl"]
 [ext_resource type="Script" uid="uid://cw4kjhxfsixwa" path="res://components/map/map.gd" id="1_r1oid"]
-[ext_resource type="Script" uid="uid://cyjkjyv0fjoee" path="res://components/color_palette_generator/color_palette_generator.gd" id="2_4gef0"]
-
-[sub_resource type="MapParams" id="MapParams_6tp4r"]
-size = 1500.0
-height = 250.0
-base_distance = 10
-wall_distance = 20
-wall_height = 100.0
-flower_count = 50000
-
-[sub_resource type="Resource" id="Resource_6tp4r"]
-script = ExtResource("2_4gef0")
-sky_color = Color(0.513726, 0.647059, 0.596078, 1)
-grass_color = Color(0.721569, 0.733333, 0.14902, 1)
-stone_color = Color(0.572549, 0.513726, 0.454902, 1)
-wood_color = Color(0.588235, 0.294118, 0, 1)
-leaves_color = Color(0.313726, 0.431373, 0.0862745, 1)
-flower_colors = Array[Color]([Color(0.8, 0.141176, 0.113725, 1), Color(0.843137, 0.6, 0.129412, 1), Color(0.270588, 0.521569, 0.533333, 1)])
-metadata/_custom_type_script = "uid://cyjkjyv0fjoee"
 
 [node name="Map" type="Map"]
 script = ExtResource("1_r1oid")
-params = SubResource("MapParams_6tp4r")
-palette = SubResource("Resource_6tp4r")
 
 [node name="GroundMesh" type="MeshInstance3D" parent="."]
 unique_name_in_owner = true

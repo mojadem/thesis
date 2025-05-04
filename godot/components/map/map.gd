@@ -1,12 +1,6 @@
 @tool
 extends Map
 
-@export_tool_button("Generate", "Callable") var generate_action = generate
-
-@export var params := MapParams.new()
-@export var palette: ColorPaletteGenerator = ColorPaletteGenerator.new()
-@export var use_heightmap: bool = true
-
 @onready var ground_mesh: MeshInstance3D = %GroundMesh
 @onready var ground_collision: CollisionShape3D = %GroundCollisionShape
 @onready var wall_mesh: MeshInstance3D = %WallMesh
@@ -25,30 +19,26 @@ var leaves_mat: ShaderMaterial = preload("res://res/materials/leaves.tres")
 var wood_mat: ShaderMaterial = preload("res://res/materials/wood.tres")
 
 
-func generate() -> void:
-	_generate_geometry()
-	_assign_palette()
+func generate(params: MapParams, palette: GeneratedColorPalette) -> void:
+	_generate_geometry(params)
+	_assign_palette(palette)
 
 
-func _generate_geometry() -> void:
+func _generate_geometry(params: MapParams) -> void:
 	_clear_geometry()
-
-	if not params:
-		params = MapParams.new()
 
 	set_params(params)
 
 	noise_tex.noise = FastNoiseLite.new()
 	set_noise(noise_tex.noise)
 
-	ground_mesh.mesh = generate_ground_mesh(use_heightmap)
+	ground_mesh.mesh = generate_ground_mesh(true)
 	ground_mesh.mesh.surface_set_material(0, ground_mat.duplicate())
 	ground_collision.shape = ground_mesh.mesh.create_trimesh_shape()
 
-	if use_heightmap:
-		wall_mesh.mesh = generate_wall_mesh()
-		wall_mesh.mesh.surface_set_material(0, stone_mat.duplicate())
-		wall_collision.shape = wall_mesh.mesh.create_trimesh_shape()
+	wall_mesh.mesh = generate_wall_mesh()
+	wall_mesh.mesh.surface_set_material(0, stone_mat.duplicate())
+	wall_collision.shape = wall_mesh.mesh.create_trimesh_shape()
 
 	flower_multimesh.multimesh = generate_flower_multimesh(flower_mesh)
 	flower_multimesh.multimesh.mesh.surface_set_material(0, flower_mat.duplicate())
@@ -68,12 +58,7 @@ func _clear_geometry() -> void:
 	tree_multimesh.multimesh = null
 
 
-func _assign_palette() -> void:
-	if not palette:
-		palette = ColorPaletteGenerator.new()
-
-	palette.randomize()
-
+func _assign_palette(palette: GeneratedColorPalette) -> void:
 	ground_mesh.mesh.surface_get_material(0).set_shader_parameter(
 		"horizontal_color", palette.stone_color
 	)
