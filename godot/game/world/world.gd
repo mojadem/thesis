@@ -21,7 +21,6 @@ var sun_mat: ShaderMaterial = preload("res://res/materials/sun.tres")
 
 
 func initialize() -> void:
-	print("world generation started")
 	generate()
 	var spawn_point := map.get_random_vertex_with_distance(spawn_distance)
 	var player: Player = player_spawner.spawn(spawn_point)
