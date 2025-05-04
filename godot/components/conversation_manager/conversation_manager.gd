@@ -92,7 +92,8 @@ func _on_prompt_prepared(prompt: String) -> void:
 
 	chat.system_prompt = prompt
 	chat.reset_context()
-	chat.say("Hi")
+
+	chat.say(["Hey", "Hi", "Hello", ""].pick_random())
 
 
 func _on_chat_response(response: String) -> void:
