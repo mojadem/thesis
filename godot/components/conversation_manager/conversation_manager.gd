@@ -110,6 +110,8 @@ func _change_state(to: State) -> void:
 func _advance_pipeline(step_result: Variant = null) -> void:
 	if state != State.ACTIVE:
 		print("ERROR: pipeline broken, skipping response")
+		print(step_result)
+		return
 
 	assert(conversation_npc != null)
 
