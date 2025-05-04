@@ -25,10 +25,21 @@ var examples := [
 	"You are interested in the user, curious about what drives them, why they are here, and what they hope to accomplish by being here. You share your wisdom mysteriously, hesitant to talk about your own personal life."
 ]
 
-var rng = RandomNumberGenerator.new()
+var warming_up := true
+
+
+func _ready() -> void:
+	model_node = Model
+	start_worker()
+
+	print("warming up personality generator")
+	say("")
 
 
 func generate() -> void:
+	if warming_up:
+		await response_finished
+
 	var i := randi_range(0, examples.size() - 1)
 	system_prompt = prompt % examples[i]
 	print("generating personality with example ", i)

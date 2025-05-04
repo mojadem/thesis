@@ -30,12 +30,8 @@ var prompt: String = prompt_template
 
 
 func _ready() -> void:
-	personality_generator.model_node = Model
-
 	GameEvents.prompt_requested.connect(_on_prompt_requested)
 	personality_generator.response_finished.connect(_on_personality_response)
-
-	personality_generator.start_worker()
 
 
 func _on_prompt_requested() -> void:
@@ -43,6 +39,11 @@ func _on_prompt_requested() -> void:
 
 
 func _on_personality_response(response: String) -> void:
+	if personality_generator.warming_up:
+		print("personality generator warmed up")
+		personality_generator.warming_up = false
+		return
+
 	print("personality prepared:")
 	print(response)
 	GameEvents.prompt_prepared.emit(prompt_template % response)
