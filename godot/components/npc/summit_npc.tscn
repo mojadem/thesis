@@ -7,14 +7,3 @@
 script = ExtResource("1_blo23")
 
 [node name="Npc" parent="." instance=ExtResource("1_kdird")]
-
-[node name="AudioBufferPlayer" parent="Npc" index="2"]
-bus = &"Speech2"
-
-[node name="AudioTester" parent="Npc" index="3"]
-bus = &"Speech2"
-
-[node name="AudioAnalyzer" parent="Npc" index="5"]
-bus_name = "Speech2"
-
-[editable path="Npc"]
