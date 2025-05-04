@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3 uid="uid://cy3ni68wqel31"]
+[gd_scene load_steps=21 format=3 uid="uid://cy3ni68wqel31"]
 
 [ext_resource type="Script" uid="uid://eipd810v5ldl" path="res://game/world/world.gd" id="1_32d2j"]
 [ext_resource type="PackedScene" uid="uid://cgitepy85qfu5" path="res://components/map/map.tscn" id="1_bg7nl"]
@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://3fuyolea81ow" path="res://components/music_player/music_player.tscn" id="9_ibklf"]
 [ext_resource type="AudioStream" uid="uid://57nsbrn7txdb" path="res://assets/audio/ambience.wav" id="10_6ib04"]
 [ext_resource type="Shader" uid="uid://b471xkq1kmkn" path="res://shaders/color.gdshader" id="13_prd21"]
+[ext_resource type="PackedScene" uid="uid://ut4fn47efr53" path="res://components/npc/summit_npc.tscn" id="14_hmqds"]
 
 [sub_resource type="MapParams" id="MapParams_4b3f4"]
 
@@ -65,6 +66,10 @@ scene = ExtResource("2_fr5ys")
 [node name="NpcSpawner" parent="." node_paths=PackedStringArray("conversation_manager", "map") instance=ExtResource("4_4xpgs")]
 conversation_manager = NodePath("../ConversationManager")
 map = NodePath("../Map")
+
+[node name="SummitNpc" parent="." node_paths=PackedStringArray("map", "conversation_manager") instance=ExtResource("14_hmqds")]
+map = NodePath("../Map")
+conversation_manager = NodePath("../ConversationManager")
 
 [node name="TreeCollision" parent="." node_paths=PackedStringArray("map") instance=ExtResource("7_m4twg")]
 map = NodePath("../Map")
