@@ -2,11 +2,13 @@
 extends Node3D
 
 @export_tool_button("Generate", "Callable") var generate_action = generate
+@export_tool_button("Assign Palette", "Callable") var assign_palette_action = _assign_palette
 
 @export var params: MapParams
 @export var palette_generator: ColorPaletteGenerator
 @export var spawn_distance := 5
 
+@onready var world_environment: WorldEnvironment = $WorldEnvironment
 @onready var map: Map = %Map
 @onready var player_spawner: Spawner = %PlayerSpawner
 @onready var music_player: AudioStreamPlayer = $MusicPlayer
@@ -35,5 +37,12 @@ func generate() -> void:
 	if not palette_generator:
 		palette_generator = ColorPaletteGenerator.new()
 
-	var palette := palette_generator.generate()
-	map.generate(params, palette)
+	map.generate(params)
+	_assign_palette()
+
+
+func _assign_palette() -> void:
+	var palette = palette_generator.generate()
+	world_environment.environment = world_environment.environment.duplicate()
+	world_environment.environment.background_color = palette.sky_color
+	map.assign_palette(palette)

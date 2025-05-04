@@ -1,11 +1,9 @@
-[gd_scene load_steps=18 format=3 uid="uid://cy3ni68wqel31"]
+[gd_scene load_steps=15 format=3 uid="uid://cy3ni68wqel31"]
 
 [ext_resource type="Script" uid="uid://eipd810v5ldl" path="res://game/world/world.gd" id="1_32d2j"]
 [ext_resource type="PackedScene" uid="uid://cgitepy85qfu5" path="res://components/map/map.tscn" id="1_bg7nl"]
-[ext_resource type="Script" uid="uid://vjceeqs2upxx" path="res://components/color_palette_generator/color_palette.gd.gd" id="2_3luqe"]
 [ext_resource type="Environment" uid="uid://5u23xrdtd8ge" path="res://res/world_environment.tres" id="2_5hesp"]
 [ext_resource type="PackedScene" uid="uid://dw0n3kspsmsgx" path="res://components/player/player.tscn" id="2_fr5ys"]
-[ext_resource type="Script" uid="uid://cyjkjyv0fjoee" path="res://components/color_palette_generator/color_palette_generator.gd" id="3_n8kw4"]
 [ext_resource type="Compositor" uid="uid://chti3t1qsg76b" path="res://res/compositor.tres" id="3_ncs2d"]
 [ext_resource type="PackedScene" uid="uid://bj8dt3vli1dlj" path="res://components/spawners/npc_spawner.tscn" id="4_4xpgs"]
 [ext_resource type="PackedScene" uid="uid://dsqkmwy2lhmn2" path="res://components/spawners/spawner.tscn" id="5_fhh06"]
@@ -14,33 +12,13 @@
 [ext_resource type="PackedScene" uid="uid://clwsg4b1fxya0" path="res://components/conversation_manager/conversation_manager.tscn" id="8_0q2ew"]
 [ext_resource type="PackedScene" uid="uid://3fuyolea81ow" path="res://components/music_player/music_player.tscn" id="9_ibklf"]
 [ext_resource type="AudioStream" uid="uid://57nsbrn7txdb" path="res://assets/audio/ambience.wav" id="10_6ib04"]
+[ext_resource type="PackedScene" uid="uid://l01k8666w1ou" path="res://components/dont_embed_resource/dont_embed_resource.tscn" id="12_io0hq"]
 
 [sub_resource type="MapParams" id="MapParams_4b3f4"]
-
-[sub_resource type="Resource" id="Resource_io0hq"]
-script = ExtResource("2_3luqe")
-sky_color = Color(0.513726, 0.647059, 0.594047, 1)
-grass_color = Color(0.733333, 0.580735, 0.14902, 1)
-stone_color = Color(0.572549, 0.49143, 0.454902, 1)
-wood_color = Color(0.588235, 0.287589, 0, 1)
-leaves_color = Color(0.219153, 0.431373, 0.0862745, 1)
-flower_colors = Array[Color]([Color(0.8, 0.113725, 0.235352, 1), Color(0.843137, 0.776231, 0.129412, 1), Color(0.270588, 0.533333, 0.487426, 1)])
-
-[sub_resource type="Resource" id="Resource_mqk4b"]
-script = ExtResource("3_n8kw4")
-hue_shift_amount = 0.1
-base_sky_color = Color(0.513726, 0.647059, 0.596078, 1)
-base_grass_color = Color(0.721569, 0.733333, 0.14902, 1)
-base_stone_color = Color(0.572549, 0.513726, 0.454902, 1)
-base_wood_color = Color(0.588235, 0.294118, 0, 1)
-base_leaves_color = Color(0.313726, 0.431373, 0.0862745, 1)
-base_flower_colors = Array[Color]([Color(0.8, 0.141176, 0.113725, 1), Color(0.843137, 0.6, 0.129412, 1), Color(0.270588, 0.521569, 0.533333, 1)])
-generated_color_palette = SubResource("Resource_io0hq")
 
 [node name="World" type="Node3D"]
 script = ExtResource("1_32d2j")
 params = SubResource("MapParams_4b3f4")
-palette_generator = SubResource("Resource_mqk4b")
 spawn_distance = 17
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -70,5 +48,9 @@ map = NodePath("../Map")
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("10_6ib04")
+
+[node name="DontEmbedPaletteGenerator" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("12_io0hq")]
+target_node = NodePath("..")
+target_property = "palette_generator"
 
 [editable path="TreeCollision"]
