@@ -13,6 +13,11 @@ extends Node3D
 @onready var player_spawner: Spawner = %PlayerSpawner
 @onready var music_player: AudioStreamPlayer = $MusicPlayer
 @onready var ambience_player: AudioStreamPlayer = $AudioStreamPlayer
+@onready var sun_anchor: Node3D = %SunAnchor
+@onready var sun_mesh: MeshInstance3D = %SunMesh
+
+var environment: Environment = preload("res://res/world_environment.tres")
+var sun_mat: ShaderMaterial = preload("res://res/materials/sun.tres")
 
 
 func initialize() -> void:
@@ -21,6 +26,8 @@ func initialize() -> void:
 	var spawn_point := map.get_random_vertex_with_distance(spawn_distance)
 	var player: Player = player_spawner.spawn(spawn_point)
 	player.player_look_at(map.get_peak_position())
+
+	sun_anchor.look_at(Vector3(player.global_position.x, 0, player.global_position.z))
 
 	GameEvents.player_spawned.emit(player)
 	GameEvents.world_generated.emit()
@@ -34,15 +41,17 @@ func generate() -> void:
 	if not params:
 		params = MapParams.new()
 
-	if not palette_generator:
-		palette_generator = ColorPaletteGenerator.new()
-
 	map.generate(params)
 	_assign_palette()
 
 
 func _assign_palette() -> void:
 	var palette = palette_generator.generate()
-	world_environment.environment = world_environment.environment.duplicate()
+
+	world_environment.environment = environment.duplicate()
 	world_environment.environment.background_color = palette.sky_color
+
+	sun_mesh.mesh.surface_set_material(0, sun_mat.duplicate())
+	sun_mesh.mesh.surface_get_material(0).set_shader_parameter("color", palette.sun_color)
+
 	map.assign_palette(palette)
