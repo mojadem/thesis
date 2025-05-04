@@ -7,11 +7,12 @@ const MAX_SPEAKER_ID := 903
 @export_tool_button("Play Spawn Animation", "Callable") var spawn_action = create_spawn_tween
 @export_tool_button("Play Despawn Animation", "Callable") var despawn_action = create_despawn_tween
 
-@export_file("*.md") var prompt_file: String
 @export var speaker_id := 0
 
 @onready var audio_buffer_player: AudioBufferPlayer = $AudioBufferPlayer
 @onready var mesh: MeshInstance3D = $MeshInstance3D
+
+var prompt: String
 
 
 func _ready() -> void:
@@ -45,11 +46,6 @@ func create_despawn_tween() -> Tween:
 	)
 
 	return tween
-
-
-func get_prompt_text() -> String:
-	var file := FileAccess.open(prompt_file, FileAccess.READ)
-	return file.get_as_text()
 
 
 func speak(audio: PackedFloat32Array) -> void:

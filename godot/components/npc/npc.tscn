@@ -21,9 +21,8 @@ material = SubResource("ShaderMaterial_720ri")
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_a77qe"]
 
-[node name="NPC" type="Area3D"]
+[node name="Npc" type="Area3D"]
 script = ExtResource("1_yce4u")
-prompt_file = "res://prompts/extra-npc-1.md"
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." node_paths=PackedStringArray("audio_analyzer")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
