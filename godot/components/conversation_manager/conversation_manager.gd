@@ -5,9 +5,10 @@ class_name ConversationManager
 @onready var stt: Stt = $Stt
 @onready var tts: Tts = $Tts
 @onready var chat: NobodyWhoChat = $NpcChat
+@onready var unique_chat: NobodyWhoChat = $UniqueNpcChat
 @onready var subtitles: Subtitles = $Subtitles
 
-enum State { AWAITING_PROMPT, GENERATING_ICEBREAKER, READY, ACTIVE }
+enum State { AWAITING_PROMPT, GENERATING_ICEBREAKER, READY, ACTIVE, ACTIVE_UNIQUE }
 enum PipelineStep { IDLE, TRANSCRIBING, GENERATING, SYNTHESIZING, PLAYING }
 var conversation_npc: Npc
 
@@ -21,11 +22,13 @@ signal conversation_ready
 
 func _ready() -> void:
 	chat.model_node = Model
+	unique_chat.model_node = Model
 
 	GameEvents.conversation_started.connect(set_npc)
 	GameEvents.conversation_ended.connect(unset_npc)
 	GameEvents.prompt_prepared.connect(_on_prompt_prepared)
 	chat.response_finished.connect(_on_chat_response)
+	unique_chat.response_finished.connect(_advance_pipeline)
 	audio_recorder.recorded.connect(_on_audio_recorded)
 	stt.transcribed.connect(_advance_pipeline)
 	tts.synthesized.connect(_advance_pipeline)
@@ -35,29 +38,37 @@ func _ready() -> void:
 
 func start_workers() -> void:
 	chat.start_worker()
+	unique_chat.start_worker()
 	stt.start_worker()
 	tts.start_worker()
 
 
 func set_npc(npc: Npc):
-	assert(state == State.READY)
-	assert(icebreaker != null)
-	assert(conversation_npc == null)
-
+	print("conversation npc set: ", npc)
 	conversation_npc = npc
-	conversation_npc.randomize_speaker()
 	conversation_npc.audio_buffer_player.playback_finished.connect(_on_npc_audio_playback_finished)
 
-	print("conversation npc set: ", npc)
-	_change_state(State.ACTIVE)
-	pipeline_step = PipelineStep.GENERATING
-	_advance_pipeline(icebreaker)
+	if npc.is_in_group("unique_npc"):
+		print("unique npc encountered")
+		pipeline_step = PipelineStep.IDLE
+		unique_chat.system_prompt = npc.prompt
+		unique_chat.reset_context()
+
+		_change_state(State.ACTIVE_UNIQUE)
+	else:
+		conversation_npc.randomize_speaker()
+
+		pipeline_step = PipelineStep.GENERATING
+		_change_state(State.ACTIVE)
+		_advance_pipeline(icebreaker)
 
 
 func unset_npc():
-	assert(state == State.ACTIVE)
 	assert(conversation_npc != null)
 
+	conversation_npc.audio_buffer_player.playback_finished.disconnect(
+		_on_npc_audio_playback_finished
+	)
 	conversation_npc = null
 	subtitles.hide()
 
@@ -74,7 +85,9 @@ func unset_npc():
 
 
 func _on_prompt_prepared(prompt: String) -> void:
-	assert(state == State.AWAITING_PROMPT)
+	if state != State.AWAITING_PROMPT:
+		return
+
 	_change_state(State.GENERATING_ICEBREAKER)
 
 	chat.system_prompt = prompt
@@ -94,8 +107,13 @@ func _on_chat_response(response: String) -> void:
 
 
 func _on_audio_recorded(recording: PackedVector2Array) -> void:
-	if state == State.ACTIVE and pipeline_step == PipelineStep.IDLE:
-		_advance_pipeline(recording)
+	if state != State.ACTIVE and state != State.ACTIVE_UNIQUE:
+		return
+
+	if pipeline_step != PipelineStep.IDLE:
+		return
+
+	_advance_pipeline(recording)
 
 
 func _on_npc_audio_playback_finished() -> void:
@@ -108,7 +126,7 @@ func _change_state(to: State) -> void:
 
 
 func _advance_pipeline(step_result: Variant = null) -> void:
-	if state != State.ACTIVE:
+	if state != State.ACTIVE and state != State.ACTIVE_UNIQUE:
 		print("ERROR: pipeline broken, skipping response")
 		print(step_result)
 		return
@@ -124,7 +142,7 @@ func _advance_pipeline(step_result: Variant = null) -> void:
 			print("recording received, starting transcribe")
 		PipelineStep.TRANSCRIBING:
 			var transcription := step_result as String
-			chat.say(transcription)
+			_get_current_chat().say(transcription)
 			subtitles.show()
 			subtitles.set_text(transcription)
 			pipeline_step = PipelineStep.GENERATING
@@ -148,3 +166,13 @@ func _advance_pipeline(step_result: Variant = null) -> void:
 			subtitles.hide()
 			pipeline_step = PipelineStep.IDLE
 			print("playback finished")
+
+
+func _get_current_chat() -> Variant:
+	if not conversation_npc:
+		return null
+
+	if conversation_npc.is_in_group("unique_npc"):
+		return unique_chat
+
+	return chat
