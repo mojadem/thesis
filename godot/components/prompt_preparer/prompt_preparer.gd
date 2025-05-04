@@ -44,6 +44,5 @@ func _on_personality_response(response: String) -> void:
 		personality_generator.warming_up = false
 		return
 
-	print("personality prepared:")
-	print(response)
+	print("personality prepared")
 	GameEvents.prompt_prepared.emit(prompt_template % response)

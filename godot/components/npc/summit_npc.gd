@@ -55,7 +55,6 @@ func _on_pipeline_step_completed(step: ConversationManager.PipelineStep, result:
 			user_responses.append(result)
 			npc.prompt = _format_prompt()
 			print("summit npc prompt updated")
-			print(npc.prompt)
 	else:
 		if step == ConversationManager.PipelineStep.GENERATING:
 			var response := result as String
