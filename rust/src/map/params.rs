@@ -47,13 +47,13 @@ pub struct MapParams {
 impl IResource for MapParams {
     fn init(_: Base<Resource>) -> Self {
         Self {
-            size: 500.0,
-            height: 100.0,
+            size: 1500.0,
+            height: 250.0,
             radius: 25.0,
-            base_distance: 4,
-            wall_distance: 6,
-            wall_height: 25.0,
-            flower_count: 10000,
+            base_distance: 10,
+            wall_distance: 20,
+            wall_height: 100.0,
+            flower_count: 50000,
             spawn_radius: 15.0,
             tree_fill_percentage: 0.8,
             tree_color_variation: 0.05,
