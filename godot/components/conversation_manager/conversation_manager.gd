@@ -8,11 +8,11 @@ class_name ConversationManager
 @onready var unique_chat: NobodyWhoChat = $UniqueNpcChat
 @onready var subtitles: Subtitles = $Subtitles
 
-enum State { AWAITING_PROMPT, GENERATING_ICEBREAKER, READY, ACTIVE, ACTIVE_UNIQUE }
+enum State { WARMING_UP, AWAITING_PROMPT, GENERATING_ICEBREAKER, READY, ACTIVE, ACTIVE_UNIQUE }
 enum PipelineStep { IDLE, TRANSCRIBING, GENERATING, SYNTHESIZING, PLAYING }
 var conversation_npc: Npc
 
-var state := State.AWAITING_PROMPT
+var state := State.WARMING_UP
 var pipeline_step := PipelineStep.IDLE
 
 var icebreaker: String
@@ -42,6 +42,8 @@ func start_workers() -> void:
 	unique_chat.start_worker()
 	stt.start_worker()
 	tts.start_worker()
+
+	chat.say("")
 
 
 func set_npc(npc: Npc):
@@ -86,6 +88,9 @@ func unset_npc():
 
 
 func _on_prompt_prepared(prompt: String) -> void:
+	if state == State.WARMING_UP:
+		await chat.response_finished
+
 	if state != State.AWAITING_PROMPT:
 		return
 
@@ -99,6 +104,8 @@ func _on_prompt_prepared(prompt: String) -> void:
 
 func _on_chat_response(response: String) -> void:
 	match state:
+		State.WARMING_UP:
+			_change_state(State.AWAITING_PROMPT)
 		State.GENERATING_ICEBREAKER:
 			print("icebreaker ready")
 			icebreaker = response
