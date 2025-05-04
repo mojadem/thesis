@@ -316,6 +316,11 @@ impl Map {
             0.0
         };
 
+        // flatten peak
+        if height == self.params.bind().height {
+            height -= self.get_height_step() / 2.0;
+        }
+
         if let Some(noise) = &self.noise {
             let global_pos = self.base().get_global_position();
             let noise_pos = Vector2 {
