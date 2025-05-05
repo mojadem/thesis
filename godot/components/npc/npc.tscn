@@ -33,6 +33,7 @@ bus = &"Speech"
 
 [node name="SpawnSound" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("7_a77qe")
+attenuation_model = 3
 bus = &"Music"
 
 [node name="AudioAnalyzer" parent="." instance=ExtResource("6_a77qe")]
