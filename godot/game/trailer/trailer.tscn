@@ -1,45 +1,62 @@
-[gd_scene load_steps=17 format=3 uid="uid://cbgxfwmhpirnv"]
+[gd_scene load_steps=23 format=3 uid="uid://cbgxfwmhpirnv"]
 
 [ext_resource type="Script" uid="uid://b41shrpnihtjw" path="res://game/trailer/trailer.gd" id="1_2h2f0"]
 [ext_resource type="Environment" uid="uid://5u23xrdtd8ge" path="res://res/world_environment.tres" id="2_25cke"]
+[ext_resource type="Resource" uid="uid://bbju0rsyvdge4" path="res://res/default_palette_generator.tres" id="2_qkwas"]
 [ext_resource type="Compositor" uid="uid://chti3t1qsg76b" path="res://res/compositor.tres" id="3_fvadg"]
 [ext_resource type="PackedScene" uid="uid://cgitepy85qfu5" path="res://components/map/map.tscn" id="3_jvpbv"]
 [ext_resource type="Script" uid="uid://dmn46t6jnuas" path="res://components/npc/npc.gd" id="4_x7o6u"]
 [ext_resource type="Shader" uid="uid://llvggcfy7v2w" path="res://shaders/npc.gdshader" id="5_8e3l4"]
 [ext_resource type="Script" uid="uid://c614q7m74jy33" path="res://components/npc/npc_mesh.gd" id="6_gvrs1"]
 [ext_resource type="PackedScene" uid="uid://b14mi05vxq73j" path="res://components/audio_buffer_player/audio_buffer_player.tscn" id="7_cxfn0"]
+[ext_resource type="AudioStream" uid="uid://b1t0jyhqwfmdo" path="res://assets/audio/npc_spawn.wav" id="9_fvadg"]
 [ext_resource type="PackedScene" uid="uid://duejt8uud70pm" path="res://components/audio_analyzer/audio_analyzer.tscn" id="10_de10b"]
+[ext_resource type="Shader" uid="uid://b471xkq1kmkn" path="res://shaders/color.gdshader" id="12_qkwas"]
 
-[sub_resource type="NobodyWhoSampler" id="NobodyWhoSampler_8ruxb"]
+[sub_resource type="MapParams" id="MapParams_ai4sl"]
 
-[sub_resource type="NobodyWhoSampler" id="NobodyWhoSampler_8c7hr"]
+[sub_resource type="NobodyWhoSampler" id="NobodyWhoSampler_fvadg"]
+method = "TopP"
+top_p = 1.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_j3plv"]
+[sub_resource type="NobodyWhoSampler" id="NobodyWhoSampler_qkwas"]
+method = "TopP"
+top_p = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qkwas"]
 render_priority = 0
 shader = ExtResource("5_8e3l4")
 shader_parameter/scale = 1.0
 shader_parameter/color = Color(1, 1, 1, 1)
-shader_parameter/hover_speed = 1.0
-shader_parameter/hover_distance = 0.15
 
-[sub_resource type="SphereMesh" id="SphereMesh_x3vhh"]
-material = SubResource("ShaderMaterial_j3plv")
+[sub_resource type="SphereMesh" id="SphereMesh_ai4sl"]
+material = SubResource("ShaderMaterial_qkwas")
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_a77qe"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_otw0t"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8l234"]
 render_priority = 0
 shader = ExtResource("5_8e3l4")
 shader_parameter/scale = 1.0
 shader_parameter/color = Color(1, 1, 1, 1)
-shader_parameter/hover_speed = 1.0
-shader_parameter/hover_distance = 0.15
 
-[sub_resource type="SphereMesh" id="SphereMesh_8c7hr"]
-material = SubResource("ShaderMaterial_otw0t")
+[sub_resource type="SphereMesh" id="SphereMesh_ywfw2"]
+material = SubResource("ShaderMaterial_8l234")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hmqds"]
+render_priority = 0
+shader = ExtResource("12_qkwas")
+shader_parameter/color = Color(0.88, 0.748977, 0.132, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_8l234"]
+material = SubResource("ShaderMaterial_hmqds")
+radius = 250.0
+height = 500.0
 
 [node name="ConversationTest" type="Node3D"]
 script = ExtResource("1_2h2f0")
+params = SubResource("MapParams_ai4sl")
+palette_generator = ExtResource("2_qkwas")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("2_25cke")
@@ -47,28 +64,25 @@ compositor = ExtResource("3_fvadg")
 
 [node name="Map" parent="." instance=ExtResource("3_jvpbv")]
 
-[node name="Map2" parent="." instance=ExtResource("3_jvpbv")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2500)
-
 [node name="Tts" type="Tts" parent="."]
 model_path = "res://bin/en_US-libritts_r-medium.onnx.json"
 
 [node name="Chat1" type="NobodyWhoChat" parent="."]
-sampler = SubResource("NobodyWhoSampler_8ruxb")
+sampler = SubResource("NobodyWhoSampler_fvadg")
 
 [node name="Chat2" type="NobodyWhoChat" parent="."]
-sampler = SubResource("NobodyWhoSampler_8c7hr")
+sampler = SubResource("NobodyWhoSampler_qkwas")
 
 [node name="Scene" type="Node3D" parent="."]
 
 [node name="Npc1" type="Area3D" parent="Scene"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 0)
+visible = false
 script = ExtResource("4_x7o6u")
-speaker_id = 43
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Scene/Npc1" node_paths=PackedStringArray("audio_analyzer")]
+[node name="NpcMesh" type="MeshInstance3D" parent="Scene/Npc1" node_paths=PackedStringArray("audio_analyzer")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-mesh = SubResource("SphereMesh_x3vhh")
+mesh = SubResource("SphereMesh_ai4sl")
 script = ExtResource("6_gvrs1")
 audio_analyzer = NodePath("../AudioAnalyzer")
 scale_multiplier = 10.0
@@ -82,16 +96,22 @@ shape = SubResource("SphereShape3D_a77qe")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 bus = &"Speech"
 
+[node name="SpawnSound" type="AudioStreamPlayer3D" parent="Scene/Npc1"]
+stream = ExtResource("9_fvadg")
+volume_db = -80.0
+bus = &"Music"
+
 [node name="AudioAnalyzer" parent="Scene/Npc1" instance=ExtResource("10_de10b")]
 
 [node name="Npc2" type="Area3D" parent="Scene"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0)
+visible = false
 script = ExtResource("4_x7o6u")
-speaker_id = 705
+speaker_id = 6
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Scene/Npc2" node_paths=PackedStringArray("audio_analyzer")]
+[node name="NpcMesh" type="MeshInstance3D" parent="Scene/Npc2" node_paths=PackedStringArray("audio_analyzer")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-mesh = SubResource("SphereMesh_8c7hr")
+mesh = SubResource("SphereMesh_ywfw2")
 script = ExtResource("6_gvrs1")
 audio_analyzer = NodePath("../AudioAnalyzer")
 scale_multiplier = 10.0
@@ -105,8 +125,31 @@ shape = SubResource("SphereShape3D_a77qe")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 bus = &"Speech2"
 
+[node name="SpawnSound" type="AudioStreamPlayer3D" parent="Scene/Npc2"]
+stream = ExtResource("9_fvadg")
+volume_db = -80.0
+bus = &"Music"
+
 [node name="AudioAnalyzer" parent="Scene/Npc2" instance=ExtResource("10_de10b")]
 bus_name = "Speech2"
 
 [node name="Camera3D" type="Camera3D" parent="Scene"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.70802, 3.15797)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 4)
+
+[node name="SunAnchor" type="Node3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 750, 0, 750)
+
+[node name="Node3D" type="Node3D" parent="SunAnchor"]
+transform = Transform3D(1, 0, 0, 0, 0.5, -0.866025, 0, 0.866025, 0.5, 0, 0, 0)
+
+[node name="SunMesh" type="MeshInstance3D" parent="SunAnchor/Node3D"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2000, 0.00012207)
+mesh = SubResource("SphereMesh_8l234")
+skeleton = NodePath("../..")
+
+[node name="StartTimer" type="Timer" parent="."]
+wait_time = 5.0
+one_shot = true
+autostart = true
