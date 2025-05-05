@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3 uid="uid://cbgxfwmhpirnv"]
+[gd_scene load_steps=17 format=3 uid="uid://cbgxfwmhpirnv"]
 
 [ext_resource type="Script" uid="uid://b41shrpnihtjw" path="res://game/trailer/trailer.gd" id="1_2h2f0"]
 [ext_resource type="Environment" uid="uid://5u23xrdtd8ge" path="res://res/world_environment.tres" id="2_25cke"]
@@ -8,8 +8,6 @@
 [ext_resource type="Shader" uid="uid://llvggcfy7v2w" path="res://shaders/npc.gdshader" id="5_8e3l4"]
 [ext_resource type="Script" uid="uid://c614q7m74jy33" path="res://components/npc/npc_mesh.gd" id="6_gvrs1"]
 [ext_resource type="PackedScene" uid="uid://b14mi05vxq73j" path="res://components/audio_buffer_player/audio_buffer_player.tscn" id="7_cxfn0"]
-[ext_resource type="AudioStream" uid="uid://cgl175m073co4" path="res://components/npc/test_audio.wav" id="8_fg366"]
-[ext_resource type="Script" uid="uid://bb4bv861h210g" path="res://components/npc/audio_tester.gd" id="9_c18w0"]
 [ext_resource type="PackedScene" uid="uid://duejt8uud70pm" path="res://components/audio_analyzer/audio_analyzer.tscn" id="10_de10b"]
 
 [sub_resource type="NobodyWhoSampler" id="NobodyWhoSampler_8ruxb"]
@@ -84,12 +82,6 @@ shape = SubResource("SphereShape3D_a77qe")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 bus = &"Speech"
 
-[node name="AudioTester" type="AudioStreamPlayer3D" parent="Scene/Npc1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-stream = ExtResource("8_fg366")
-bus = &"Speech"
-script = ExtResource("9_c18w0")
-
 [node name="AudioAnalyzer" parent="Scene/Npc1" instance=ExtResource("10_de10b")]
 
 [node name="Npc2" type="Area3D" parent="Scene"]
@@ -112,12 +104,6 @@ shape = SubResource("SphereShape3D_a77qe")
 [node name="AudioBufferPlayer" parent="Scene/Npc2" instance=ExtResource("7_cxfn0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 bus = &"Speech2"
-
-[node name="AudioTester" type="AudioStreamPlayer3D" parent="Scene/Npc2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-stream = ExtResource("8_fg366")
-bus = &"Speech2"
-script = ExtResource("9_c18w0")
 
 [node name="AudioAnalyzer" parent="Scene/Npc2" instance=ExtResource("10_de10b")]
 bus_name = "Speech2"
