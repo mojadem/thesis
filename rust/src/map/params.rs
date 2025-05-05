@@ -55,7 +55,7 @@ impl IResource for MapParams {
             wall_height: 100.0,
             flower_count: 50000,
             spawn_radius: 15.0,
-            tree_fill_percentage: 0.8,
+            tree_fill_percentage: 0.7,
             tree_color_variation: 0.05,
             multimesh_scale_variation: 0.2,
             multimesh_tilt_variation: 5.0,
