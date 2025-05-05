@@ -7,9 +7,20 @@ extends MeshInstance3D
 var mat: ShaderMaterial = preload("res://res/materials/npc.tres")
 var current_scale := 1.0
 
+var origin_y := 1.5
+var float_speed := 1.0
+var float_distance := 0.15
+var time_accumulator := 0.0
+
 
 func _ready() -> void:
 	mesh.surface_set_material(0, mat.duplicate())
+	time_accumulator = randf()
+
+
+func _process(delta: float) -> void:
+	time_accumulator += delta
+	position.y = origin_y + sin(time_accumulator * float_speed) * float_distance
 
 
 func _physics_process(delta: float) -> void:
