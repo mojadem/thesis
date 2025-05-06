@@ -2,19 +2,21 @@ extends StaticBody3D
 
 @export var map: Map
 
-@onready var pit: PlayerInstanceTracker = $PlayerInstanceTracker
+@onready var query_timer: Timer = $QueryTimer
 
-var time_accumulator := 0.0
-var time_threshold := 1.0
-
-
-func _process(delta: float) -> void:
-	time_accumulator += delta
-	if time_accumulator >= time_threshold:
-		time_accumulator = 0.0
-		_update_position()
+var player: Player
 
 
-func _update_position() -> void:
-	var tree_pos_local := map.get_nearest_tree(pit.player.position)
+func _ready() -> void:
+	GameEvents.player_spawned.connect(_on_player_spawned)
+	query_timer.timeout.connect(_on_query_timer_timeout)
+
+
+func _on_player_spawned(instance: Player) -> void:
+	player = instance
+	query_timer.start()
+
+
+func _on_query_timer_timeout() -> void:
+	var tree_pos_local := map.get_nearest_tree(player.position)
 	self.global_position = map.to_global(tree_pos_local)

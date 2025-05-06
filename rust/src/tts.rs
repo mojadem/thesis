@@ -1,53 +1,100 @@
-use crate::core::tts::Tts;
+use std::path::Path;
+
+use crate::{common::AudioSamples, worker::Worker};
 use godot::{classes::ProjectSettings, prelude::*};
+use piper_rs::synth::PiperSpeechSynthesizer;
+
+struct SynthesisRequest {
+    text: String,
+    speaker_id: i64,
+}
+
+type TtsWorker = Worker<SynthesisRequest, AudioSamples>;
 
 #[derive(GodotClass)]
-#[class(init, base=Node)]
-struct TtsManager {
-    tts: Option<Tts>,
+#[class(base=Node)]
+struct Tts {
+    #[export(file = "*.onnx.json")]
+    model_path: GString,
+
+    worker: Option<TtsWorker>,
     base: Base<Node>,
 }
 
 #[godot_api]
-impl INode for TtsManager {
+impl INode for Tts {
+    fn init(base: Base<Node>) -> Self {
+        Self {
+            model_path: "model.onnx.json".into(),
+            worker: None,
+            base,
+        }
+    }
+
     fn process(&mut self, _delta: f64) {
-        let tts = match &self.tts {
-            Some(tts) => tts,
+        let worker = match &self.worker {
+            Some(w) => w,
             None => return,
         };
 
-        let samples: PackedFloat32Array = match tts.check_synthesis_result() {
-            Some(samples) => samples.into(),
-            None => return,
-        };
-
-        self.base_mut()
-            .emit_signal("synthesized", &[Variant::from(samples)]);
+        if let Some(result) = worker.check_for_result() {
+            self.signals().synthesized().emit(result.into());
+        }
     }
 }
 
 #[godot_api]
-impl TtsManager {
+impl Tts {
     #[signal]
     fn synthesized(samples: PackedFloat32Array);
 
     #[func]
-    fn setup(&mut self, model_path: GString) {
-        let project_settings = ProjectSettings::singleton();
-        let model_path: String = project_settings.globalize_path(&model_path).into();
+    fn start_worker(&mut self) {
+        init_ort_environment();
 
-        self.tts = Some(Tts::new(&model_path));
-        godot_print!("TtsManager::setup complete");
+        let project_settings = ProjectSettings::singleton();
+        let model_path = project_settings.globalize_path(&self.model_path);
+        let model = piper_rs::from_config_path(Path::new(&model_path.to_string())).unwrap();
+
+        let worker = TtsWorker::new(move |request| {
+            model.set_speaker(request.speaker_id);
+            let synth = PiperSpeechSynthesizer::new(model.clone()).unwrap();
+
+            synthesize(&synth, request.text)
+        });
+
+        self.worker = Some(worker);
     }
 
     #[func]
     fn start_synthesis(&self, text: GString, speaker_id: i64) {
-        let tts = match &self.tts {
-            Some(tts) => tts,
-            None => return,
-        };
+        if let Some(worker) = &self.worker {
+            let request = SynthesisRequest {
+                text: text.into(),
+                speaker_id,
+            };
 
-        let text = String::from(text);
-        tts.start_synthesis(text, speaker_id);
+            worker.start(request);
+        } else {
+            godot_error!("Tts: start_synthesis called before start_worker");
+        }
     }
+}
+
+fn init_ort_environment() {
+    ort::init()
+        .with_name("tts")
+        .commit()
+        .expect("ort::init() failed");
+}
+
+fn synthesize(synth: &PiperSpeechSynthesizer, text: String) -> AudioSamples {
+    let mut samples: Vec<f32> = Vec::new();
+    let audio = synth.synthesize_parallel(text.to_string(), None).unwrap();
+
+    for result in audio {
+        samples.append(&mut result.unwrap().into_vec());
+    }
+
+    samples
 }

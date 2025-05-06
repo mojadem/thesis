@@ -11,7 +11,7 @@ func _on_area_entered(area: Area3D):
 	if not npc:
 		return
 
-	ConversationManager.set_npc(npc)
+	GameEvents.conversation_started.emit(npc)
 
 
 func _on_area_exited(area: Area3D):
@@ -19,4 +19,4 @@ func _on_area_exited(area: Area3D):
 	if not npc:
 		return
 
-	ConversationManager.remove_npc(npc)
+	GameEvents.conversation_ended.emit()

@@ -8,7 +8,7 @@ var is_recording := false
 var effect: AudioEffectCapture
 var recording: PackedVector2Array
 
-signal recorded(recording: PackedVector2Array, sample_rate: float)
+signal recorded(recording: PackedVector2Array)
 
 
 func _ready() -> void:
@@ -38,7 +38,7 @@ func _start_recording() -> void:
 func _stop_recording() -> void:
 	is_recording = false
 	_fill_buffer()
-	recorded.emit(recording, AudioServer.get_mix_rate())
+	recorded.emit(recording)
 
 
 func _fill_buffer() -> void:

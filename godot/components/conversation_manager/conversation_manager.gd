@@ -1,83 +1,188 @@
 extends Node
+class_name ConversationManager
 
 @onready var audio_recorder: AudioRecorder = $AudioRecorder
-@onready var stt_manager: SttManager = $SttManager
-@onready var tts_manager: TtsManager = $TtsManager
-@onready var chat: NpcChat = $NpcChat
-@onready var personality_generator: PersonalityGenerator = $PersonalityGenerator
-@onready var subtitle_manager: SubtitleManager = $SubtitleManager
+@onready var stt: Stt = $Stt
+@onready var tts: Tts = $Tts
+@onready var chat: NobodyWhoChat = $NpcChat
+@onready var unique_chat: NobodyWhoChat = $UniqueNpcChat
+@onready var subtitles: Subtitles = $Subtitles
 
-var current_npc: Npc
+enum State { WARMING_UP, AWAITING_PROMPT, GENERATING_ICEBREAKER, READY, ACTIVE, ACTIVE_UNIQUE }
+enum PipelineStep { IDLE, TRANSCRIBING, GENERATING, SYNTHESIZING, PLAYING }
+var conversation_npc: Npc
 
-signal npc_removed
+var state := State.WARMING_UP
+var pipeline_step := PipelineStep.IDLE
+
+var icebreaker: String
+
+signal conversation_ready
+signal pipeline_step_completed(pipeline_step: PipelineStep, step_result: Variant)
 
 
 func _ready() -> void:
-	audio_recorder.recorded.connect(_on_recorded)
-	personality_generator.start_worker()
-	chat.start_worker()
+	chat.model_node = Model
+	unique_chat.model_node = Model
 
-	personality_generator.generate(2)
+	GameEvents.conversation_started.connect(set_npc)
+	GameEvents.conversation_ended.connect(unset_npc)
+	GameEvents.prompt_prepared.connect(_on_prompt_prepared)
+	chat.response_finished.connect(_on_chat_response)
+	unique_chat.response_finished.connect(_advance_pipeline)
+	audio_recorder.recorded.connect(_on_audio_recorded)
+	stt.transcribed.connect(_advance_pipeline)
+	tts.synthesized.connect(_advance_pipeline)
+
+	start_workers()
+
+
+func start_workers() -> void:
+	chat.start_worker()
+	unique_chat.start_worker()
+	stt.start_worker()
+	tts.start_worker()
+
+	chat.say("")
 
 
 func set_npc(npc: Npc):
-	if current_npc:
-		print("ERROR: encountered a second NPC in ConversationManager")
+	print("conversation npc set: ", npc)
+	conversation_npc = npc
+	conversation_npc.audio_buffer_player.playback_finished.connect(_on_npc_audio_playback_finished)
 
-	current_npc = npc
+	if npc.is_in_group("unique_npc"):
+		print("unique npc encountered")
+		pipeline_step = PipelineStep.IDLE
+		unique_chat.system_prompt = npc.prompt
+		unique_chat.reset_context()
 
-	print("ConversationManager: set npc")
-	var personality = personality_generator.get_personality()
-	if not personality:
-		print("ERROR: no personality ready")
+		_change_state(State.ACTIVE_UNIQUE)
+	else:
+		conversation_npc.randomize_speaker()
 
-	print(personality)
-	chat.system_prompt = chat.get_prompt(personality)
-	chat.reset_context()
-
-
-func remove_npc(npc: Npc):
-	assert(npc == current_npc, "ERROR: npc and current_npc is out of sync in ConversationManager")
-	current_npc = null
-
-	print("ConversationManager: unset npc")
-	personality_generator.generate()
-	npc_removed.emit()
+		pipeline_step = PipelineStep.GENERATING
+		_change_state(State.ACTIVE)
+		_advance_pipeline(icebreaker)
 
 
-func _on_recorded(recording: PackedVector2Array, sample_rate: float) -> void:
-	if not current_npc:
+func unset_npc():
+	assert(conversation_npc != null)
+
+	conversation_npc.audio_buffer_player.playback_finished.disconnect(
+		_on_npc_audio_playback_finished
+	)
+	conversation_npc = null
+	subtitles.hide()
+
+	print("conversation npc unset")
+	_change_state(State.AWAITING_PROMPT)
+
+	if pipeline_step == PipelineStep.GENERATING:
+		print("currently generating, waiting for response")
+		await chat.response_finished
+		print("continuing")
+
+	pipeline_step = PipelineStep.IDLE
+	GameEvents.prompt_requested.emit()
+
+
+func _on_prompt_prepared(prompt: String) -> void:
+	if state == State.WARMING_UP:
+		await chat.response_finished
+
+	if state != State.AWAITING_PROMPT:
 		return
 
-	var samples := SttManager.stereo_to_mono(recording)
-	stt_manager.start_transcribe(samples, sample_rate)
-	print("recording received, starting conversation")
-	conversation()
+	_change_state(State.GENERATING_ICEBREAKER)
+
+	chat.system_prompt = prompt
+	chat.reset_context()
+
+	chat.say(["Hey", "Hi", "Hello", ""].pick_random())
 
 
-func conversation():
-	var npc := current_npc
-
-	var transcription: String = await stt_manager.transcribed
-	print("transcription:", transcription)
-	subtitle_manager.show_subtitle(transcription)
-	chat.say(transcription)
-
-	var response: String = await chat.response_finished
-	print("response:", response)
-	tts_manager.start_synthesis(response, npc.speaker_id)
-
-	var samples: PackedFloat32Array = await tts_manager.synthesized
-	print("speech synthesized, playing now")
-	# TODO: split response into sentences to synthesize each one
-	subtitle_manager.show_subtitle(response)
-	npc.speak(samples)
-	await npc.audio_buffer_player.playback_finished
-	# TODO: better handle the delay between playback_finished and audio end
-	await get_tree().create_timer(1.0).timeout
-	subtitle_manager.hide_subtitle()
+func _on_chat_response(response: String) -> void:
+	match state:
+		State.WARMING_UP:
+			_change_state(State.AWAITING_PROMPT)
+		State.GENERATING_ICEBREAKER:
+			print("icebreaker ready")
+			icebreaker = response
+			_change_state(State.READY)
+			conversation_ready.emit()
+		State.ACTIVE:
+			_advance_pipeline(response)
 
 
-func get_file_text(file_path: String) -> String:
-	var file := FileAccess.open(file_path, FileAccess.READ)
-	return file.get_as_text()
+func _on_audio_recorded(recording: PackedVector2Array) -> void:
+	if state != State.ACTIVE and state != State.ACTIVE_UNIQUE:
+		return
+
+	if pipeline_step != PipelineStep.IDLE:
+		return
+
+	_advance_pipeline(recording)
+
+
+func _on_npc_audio_playback_finished() -> void:
+	_advance_pipeline(null)
+
+
+func _change_state(to: State) -> void:
+	print("changing state from ", state, " to ", to)
+	state = to
+
+
+func _advance_pipeline(step_result: Variant = null) -> void:
+	if state != State.ACTIVE and state != State.ACTIVE_UNIQUE:
+		print("ERROR: pipeline broken, skipping response")
+		return
+
+	assert(conversation_npc != null)
+
+	pipeline_step_completed.emit(pipeline_step, step_result)
+
+	match pipeline_step:
+		PipelineStep.IDLE:
+			var recording := step_result as PackedVector2Array
+			var samples := Stt.stereo_to_mono(recording)
+			stt.start_transcribe(samples, AudioServer.get_input_mix_rate())
+			pipeline_step = PipelineStep.TRANSCRIBING
+			print("recording received, starting transcribe")
+		PipelineStep.TRANSCRIBING:
+			var transcription := step_result as String
+			_get_current_chat().say(transcription)
+			subtitles.show()
+			subtitles.set_text(transcription)
+			pipeline_step = PipelineStep.GENERATING
+			print("transcription received, starting generation")
+			print("transcription: ", transcription)
+		PipelineStep.GENERATING:
+			var response := step_result as String
+			tts.start_synthesis(response, conversation_npc.speaker_id)
+			subtitles.hide()
+			subtitles.set_text(response)
+			pipeline_step = PipelineStep.SYNTHESIZING
+			print("response received, starting synthesis")
+			print("response: ", response)
+		PipelineStep.SYNTHESIZING:
+			var samples := step_result as PackedFloat32Array
+			conversation_npc.speak(samples)
+			subtitles.show()
+			pipeline_step = PipelineStep.PLAYING
+			print("synthesis received, playing now")
+		PipelineStep.PLAYING:
+			subtitles.hide()
+			pipeline_step = PipelineStep.IDLE
+			print("playback finished")
+
+
+func _get_current_chat() -> Variant:
+	if not conversation_npc:
+		return null
+
+	if conversation_npc.is_in_group("unique_npc"):
+		return unique_chat
+
+	return chat

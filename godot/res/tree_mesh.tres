@@ -1,9 +1,14 @@
-[gd_resource type="ArrayMesh" load_steps=4 format=4 uid="uid://cdbmj73114uxn"]
+[gd_resource type="ArrayMesh" load_steps=4 format=4 uid="uid://bltekpjsdxweb"]
 
-[ext_resource type="Material" uid="uid://nnsjv665q1cu" path="res://materials/leaves.tres" id="1_mwvdg"]
-[ext_resource type="Material" uid="uid://cv0uqdrujgeno" path="res://materials/wood.tres" id="2_a8q6e"]
+[ext_resource type="Material" uid="uid://cv0uqdrujgeno" path="res://res/materials/wood.tres" id="1_s63pj"]
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_x27b1"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mwvdg"]
+resource_name = "Leaves"
+cull_mode = 2
+albedo_color = Color(0.906332, 0.906332, 0.906332, 1)
+roughness = 0.5
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_a8q6e"]
 _surfaces = [{
 "aabb": AABB(-3.71777, 4.75792, -3.90909, 7.43553, 10.1243, 7.07161),
 "format": 34359742465,
@@ -35,7 +40,7 @@ _surfaces = [{
 "format": 34359742487,
 "index_count": 45,
 "index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABwAIAAkABwAKAAgACwAMAA0ACwAOAAwADwAQABEADwASABAAEwAUABUAEwAWABQAFwAYABkAGgAbABwAHQAeAB8AIAAhACIA"),
-"material": ExtResource("1_mwvdg"),
+"material": SubResource("StandardMaterial3D_mwvdg"),
 "name": "Leaves",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -47,7 +52,7 @@ _surfaces = [{
 "format": 34896613399,
 "index_count": 39,
 "index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAHAAUACAAJAAoACAALAAkADAANAA4ADAAPAA0AEAARABIAEAATABEAFAAVABYAFQAUABcAFQAXABgA"),
-"material": ExtResource("2_a8q6e"),
+"material": ExtResource("1_s63pj"),
 "name": "Trunk",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -55,4 +60,4 @@ _surfaces = [{
 "vertex_data": PackedByteArray("/38AAAAAZeb/////yGFl5v9///8AAGXm//8AAMhhZeb//wAAyGEysxrP/////zKz/////8hhMrMazwAA//8ysxrPAAD//wCA5DD/////AIAaz/////8AgOQwAAD//wCA5DAAAP//MrMAAP//yGEys+Qw/////zKzAAAAAMhhMrMAAAAAyGFl5v9///8AAGXmAAD//8hhZeb/fwAAAABl5gAAAADIYf8///8AAMhh/z//fwAAAAD/P+QwAAD///8/Gs8AAP///z//fwAA/38AAP9/AAD/fwAA/38AAP9/AAD/fwAA/38AAP9/////f////3////9/////f////3////9/////f////3////9/////f////3///wAA/38AAP9/AAD/fwAA/38AAP9/")
 }]
 blend_shape_mode = 0
-shadow_mesh = SubResource("ArrayMesh_x27b1")
+shadow_mesh = SubResource("ArrayMesh_a8q6e")

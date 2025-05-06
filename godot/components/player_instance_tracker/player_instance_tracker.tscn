@@ -1,6 +1,0 @@
-[gd_scene load_steps=2 format=3 uid="uid://dv1vmhrlpi8iv"]
-
-[ext_resource type="Script" uid="uid://b4xrfkq58b20u" path="res://components/player_instance_tracker/player_instance_tracker.gd" id="1_he43m"]
-
-[node name="PlayerInstanceTracker" type="Node"]
-script = ExtResource("1_he43m")

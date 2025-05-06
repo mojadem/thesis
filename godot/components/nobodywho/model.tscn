@@ -1,0 +1,4 @@
+[gd_scene format=3 uid="uid://dyh6x6va3jljw"]
+
+[node name="NobodyWhoModel" type="NobodyWhoModel"]
+model_path = "res://bin/model.gguf"

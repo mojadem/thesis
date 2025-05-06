@@ -6,7 +6,7 @@ uniform vec3 color : source_color;
 
 void vertex() {
   vec3 new_pos = VERTEX * scale;
-  VERTEX = new_pos;
+  VERTEX *= scale;
 }
 
 void fragment() { ALBEDO = color; }

@@ -2,48 +2,37 @@
 extends Resource
 class_name ColorPaletteGenerator
 
-const HUE_SHIFT_AMOUNT := .1
+@export var hue_shift_amount := .1
 
-@export_tool_button("Randomize", "Callable") var randomize_action = randomize
-
-var base_sky_color := Color.hex(0x83a598ff)
-var base_grass_color := Color.hex(0xb8bb26ff)
-var base_stone_color := Color.hex(0x928374ff)
-var base_wood_color := Color.hex(0x964b00ff)
-var base_leaves_color := Color.hex(0x506e16ff)
-var base_flower_colors: Array[Color] = [
-	Color.hex(0xcc241dff),
-	Color.hex(0xd79921ff),
-	Color.hex(0x458588ff),
-]
-
-@export var sky_color: Color = base_sky_color
-@export var grass_color: Color = base_grass_color
-@export var stone_color: Color = base_stone_color
-@export var wood_color: Color = base_wood_color
-@export var leaves_color: Color = base_leaves_color
-@export var flower_colors: Array[Color] = base_flower_colors
+@export var base_sky_color: Color
+@export var base_sun_color: Color
+@export var base_grass_color: Color
+@export var base_stone_color: Color
+@export var base_wood_color: Color
+@export var base_leaves_color: Color
+@export var base_flower_colors: Array[Color]
 
 
-func randomize() -> void:
-	sky_color = _random_hue_shift(base_sky_color)
-	grass_color = _random_hue_shift(base_grass_color)
-	stone_color = _random_hue_shift(base_stone_color)
-	wood_color = _random_hue_shift(base_wood_color)
-	leaves_color = _random_hue_shift(base_leaves_color)
+func generate() -> GeneratedColorPalette:
+	var palette := GeneratedColorPalette.new()
+	var shift := _get_random_hue_shift()
+	palette.sky_color = _apply_hue_shift(base_sky_color, shift)
+	palette.sun_color = _apply_hue_shift(base_sun_color, shift)
+	palette.grass_color = _apply_hue_shift(base_grass_color, shift)
+	palette.stone_color = _apply_hue_shift(base_stone_color, shift)
+	palette.wood_color = _apply_hue_shift(base_wood_color, shift)
+	palette.leaves_color = _apply_hue_shift(base_leaves_color, shift)
 
-	for i in range(flower_colors.size()):
-		flower_colors[i] = _random_hue_shift(base_flower_colors[i])
+	for color in base_flower_colors:
+		palette.flower_colors.append(_apply_hue_shift(color, shift))
 
-	emit_changed()
-
-
-func _random_color() -> Color:
-	return Color(randf(), randf(), randf())
+	return palette
 
 
-func _random_hue_shift(base_color: Color) -> Color:
-	var shift := (randf() - .5) * HUE_SHIFT_AMOUNT
-	base_color.h += shift
+func _get_random_hue_shift() -> float:
+	return (randf() - .5) * hue_shift_amount
 
-	return base_color
+
+func _apply_hue_shift(color: Color, shift: float) -> Color:
+	color.h += shift
+	return color

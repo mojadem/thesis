@@ -32,3 +32,5 @@ impl From<Point2D> for Vector2 {
         }
     }
 }
+
+pub type AudioSamples = Vec<f32>;

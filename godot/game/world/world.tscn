@@ -1,0 +1,95 @@
+[gd_scene load_steps=21 format=3 uid="uid://cy3ni68wqel31"]
+
+[ext_resource type="Script" uid="uid://eipd810v5ldl" path="res://game/world/world.gd" id="1_32d2j"]
+[ext_resource type="PackedScene" uid="uid://cgitepy85qfu5" path="res://components/map/map.tscn" id="1_bg7nl"]
+[ext_resource type="PackedScene" uid="uid://dw0n3kspsmsgx" path="res://components/player/player.tscn" id="2_fr5ys"]
+[ext_resource type="Resource" uid="uid://bbju0rsyvdge4" path="res://res/default_palette_generator.tres" id="2_hmqds"]
+[ext_resource type="Compositor" uid="uid://chti3t1qsg76b" path="res://res/compositor.tres" id="3_ncs2d"]
+[ext_resource type="PackedScene" uid="uid://bj8dt3vli1dlj" path="res://components/spawners/npc_spawner.tscn" id="4_4xpgs"]
+[ext_resource type="PackedScene" uid="uid://dsqkmwy2lhmn2" path="res://components/spawners/spawner.tscn" id="5_fhh06"]
+[ext_resource type="PackedScene" uid="uid://cjnmtxyhy5ox0" path="res://components/prompt_preparer/prompt_preparer.tscn" id="5_io0hq"]
+[ext_resource type="PackedScene" uid="uid://cddpsrrk1jrbw" path="res://components/tree_collision/tree_collision.tscn" id="7_m4twg"]
+[ext_resource type="PackedScene" uid="uid://clwsg4b1fxya0" path="res://components/conversation_manager/conversation_manager.tscn" id="8_0q2ew"]
+[ext_resource type="PackedScene" uid="uid://3fuyolea81ow" path="res://components/music_player/music_player.tscn" id="9_ibklf"]
+[ext_resource type="AudioStream" uid="uid://57nsbrn7txdb" path="res://assets/audio/ambience.wav" id="10_6ib04"]
+[ext_resource type="Shader" uid="uid://b471xkq1kmkn" path="res://shaders/color.gdshader" id="13_prd21"]
+[ext_resource type="PackedScene" uid="uid://ut4fn47efr53" path="res://components/npc/summit_npc.tscn" id="14_hmqds"]
+
+[sub_resource type="MapParams" id="MapParams_4b3f4"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ys87j"]
+sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+ground_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+
+[sub_resource type="Sky" id="Sky_i3bf0"]
+sky_material = SubResource("ProceduralSkyMaterial_ys87j")
+
+[sub_resource type="Environment" id="Environment_prd21"]
+background_mode = 1
+background_color = Color(0.236974, 0.706998, 0.850727, 1)
+sky = SubResource("Sky_i3bf0")
+tonemap_mode = 2
+fog_light_color = Color(0.293139, 0.595625, 0.698386, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hmqds"]
+render_priority = 0
+shader = ExtResource("13_prd21")
+shader_parameter/color = Color(0.88, 0.748977, 0.132, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_3luqe"]
+material = SubResource("ShaderMaterial_hmqds")
+radius = 250.0
+height = 500.0
+
+[node name="World" type="Node3D"]
+script = ExtResource("1_32d2j")
+params = SubResource("MapParams_4b3f4")
+palette_generator = ExtResource("2_hmqds")
+spawn_distance = 17
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_prd21")
+compositor = ExtResource("3_ncs2d")
+
+[node name="ConversationManager" parent="." instance=ExtResource("8_0q2ew")]
+
+[node name="PromptPreparer" parent="." instance=ExtResource("5_io0hq")]
+
+[node name="Map" parent="." instance=ExtResource("1_bg7nl")]
+unique_name_in_owner = true
+
+[node name="PlayerSpawner" parent="." node_paths=PackedStringArray("map") instance=ExtResource("5_fhh06")]
+unique_name_in_owner = true
+map = NodePath("../Map")
+scene = ExtResource("2_fr5ys")
+
+[node name="NpcSpawner" parent="." node_paths=PackedStringArray("conversation_manager", "map") instance=ExtResource("4_4xpgs")]
+conversation_manager = NodePath("../ConversationManager")
+map = NodePath("../Map")
+
+[node name="SummitNpc" parent="." node_paths=PackedStringArray("map", "conversation_manager") instance=ExtResource("14_hmqds")]
+map = NodePath("../Map")
+conversation_manager = NodePath("../ConversationManager")
+
+[node name="TreeCollision" parent="." node_paths=PackedStringArray("map") instance=ExtResource("7_m4twg")]
+map = NodePath("../Map")
+
+[node name="MusicPlayer" parent="." instance=ExtResource("9_ibklf")]
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("10_6ib04")
+
+[node name="SunAnchor" type="Node3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 750, 0, 750)
+
+[node name="Node3D" type="Node3D" parent="SunAnchor"]
+transform = Transform3D(1, 0, 0, 0, 0.5, -0.866025, 0, 0.866025, 0.5, 0, 0, 0)
+
+[node name="SunMesh" type="MeshInstance3D" parent="SunAnchor/Node3D"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2000, 0.00012207)
+mesh = SubResource("SphereMesh_3luqe")
+skeleton = NodePath("../..")
+
+[editable path="TreeCollision"]

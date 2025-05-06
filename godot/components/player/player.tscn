@@ -8,10 +8,12 @@
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_p0nmj"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_lphoq"]
+height = 4.0
 radius = 5.0
 
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("1_cnhvg")
+controller_sensitivity = 5.0
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)

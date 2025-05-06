@@ -1,9 +1,9 @@
 mod common;
-mod core;
 mod map;
 mod spawn;
 mod stt;
 mod tts;
+mod worker;
 
 use godot::prelude::*;
 

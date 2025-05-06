@@ -1,38 +1,28 @@
-[gd_scene load_steps=6 format=3 uid="uid://cgitepy85qfu5"]
+[gd_scene load_steps=3 format=3 uid="uid://cgitepy85qfu5"]
 
 [ext_resource type="PackedScene" uid="uid://l01k8666w1ou" path="res://components/dont_embed_resource/dont_embed_resource.tscn" id="1_h6jtl"]
 [ext_resource type="Script" uid="uid://cw4kjhxfsixwa" path="res://components/map/map.gd" id="1_r1oid"]
-[ext_resource type="Script" uid="uid://cyjkjyv0fjoee" path="res://components/color_palette_generator/color_palette_generator.gd" id="2_4gef0"]
-
-[sub_resource type="MapParams" id="MapParams_6tp4r"]
-
-[sub_resource type="Resource" id="Resource_6tp4r"]
-script = ExtResource("2_4gef0")
-sky_color = Color(0.513726, 0.647059, 0.633183, 1)
-grass_color = Color(0.680262, 0.733333, 0.14902, 1)
-stone_color = Color(0.572549, 0.540603, 0.454902, 1)
-wood_color = Color(0.588235, 0.143052, 0, 1)
-leaves_color = Color(0.323929, 0.431373, 0.0862745, 1)
-flower_colors = Array[Color]([Color(0.8, 0.113725, 0.125513, 1), Color(0.843137, 0.741098, 0.129412, 1), Color(0.270588, 0.533333, 0.533175, 1)])
-metadata/_custom_type_script = "uid://cyjkjyv0fjoee"
 
 [node name="Map" type="Map"]
 script = ExtResource("1_r1oid")
-params = SubResource("MapParams_6tp4r")
-palette = SubResource("Resource_6tp4r")
-
-[node name="StaticBody3D" type="StaticBody3D" parent="."]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
-unique_name_in_owner = true
 
 [node name="GroundMesh" type="MeshInstance3D" parent="."]
 unique_name_in_owner = true
 skeleton = NodePath("")
 
+[node name="GroundCollision" type="StaticBody3D" parent="."]
+
+[node name="GroundCollisionShape" type="CollisionShape3D" parent="GroundCollision"]
+unique_name_in_owner = true
+
 [node name="WallMesh" type="MeshInstance3D" parent="."]
 unique_name_in_owner = true
 skeleton = NodePath("")
+
+[node name="WallCollision" type="StaticBody3D" parent="."]
+
+[node name="WallCollisionShape" type="CollisionShape3D" parent="WallCollision"]
+unique_name_in_owner = true
 
 [node name="FlowerMultiMesh" type="MultiMeshInstance3D" parent="."]
 unique_name_in_owner = true
@@ -44,12 +34,16 @@ unique_name_in_owner = true
 target_node = NodePath("../GroundMesh")
 target_property = "mesh"
 
+[node name="DontEmbedGroundCollision" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
+target_node = NodePath("../GroundCollision/GroundCollisionShape")
+target_property = "shape"
+
 [node name="DontEmbedWallMesh" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
 target_node = NodePath("../WallMesh")
 target_property = "mesh"
 
-[node name="DontEmbedCollisionShape" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
-target_node = NodePath("../StaticBody3D/CollisionShape3D")
+[node name="DontEmbedWallCollision" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]
+target_node = NodePath("../WallCollision/WallCollisionShape")
 target_property = "shape"
 
 [node name="DontEmbedFlowerMultiMesh" parent="." node_paths=PackedStringArray("target_node") instance=ExtResource("1_h6jtl")]

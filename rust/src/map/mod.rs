@@ -1,6 +1,6 @@
-pub mod params;
-pub mod utils;
-pub mod vertex;
+mod params;
+mod triangulation;
+mod utils;
 
 use std::cell::OnceCell;
 use std::f32::consts::PI;
@@ -10,20 +10,23 @@ use godot::classes::multi_mesh::TransformFormat;
 use godot::classes::{
     ArrayMesh, FastNoiseLite, Mesh, MultiMesh, RandomNumberGenerator, SurfaceTool,
 };
+use godot::global::deg_to_rad;
 use godot::prelude::*;
 use rand::seq::IteratorRandom;
-use spade::handles::VertexHandle;
-use spade::{DelaunayTriangulation, FloatTriangulation, Point2, Triangulation};
+use spade::handles::{FixedFaceHandle, InnerTag, VertexHandle};
+use spade::PositionInTriangulation::{OnEdge, OnFace, OnVertex};
+use spade::{FloatTriangulation, Point2, Triangulation};
+use triangulation::{MapTriangulation, MapVertex};
 
+use crate::common::Point2D;
 use crate::spawn::{PointOccupant, SpawnPoints};
 use params::MapParams;
-use vertex::MapVertex;
 
 #[derive(GodotClass)]
 #[class(tool, base=Node3D)]
 struct Map {
     params: Gd<MapParams>,
-    triangulation: OnceCell<DelaunayTriangulation<MapVertex>>,
+    triangulation: OnceCell<MapTriangulation>,
     spawn_points: OnceCell<SpawnPoints>,
     noise: Option<Gd<FastNoiseLite>>,
     use_heightmap: bool,
@@ -125,21 +128,12 @@ impl Map {
     }
 
     #[func]
-    fn spawn_npc(&mut self, position: Vector3) -> Vector3 {
-        let spawn_point = self
+    fn get_nearest_empty_spawn_point(&self, position: Vector3) -> Vector3 {
+        let point = self
             .get_spawn_points()
             .nearest_point_with_occupancy(&position.into(), PointOccupant::Empty);
 
-        self.get_mut_spawn_points()
-            .update_point_occupancy(&spawn_point, PointOccupant::Npc);
-
-        self.get_point_position(spawn_point.into())
-    }
-
-    #[func]
-    fn despawn_npc(&mut self, position: Vector3) {
-        self.get_mut_spawn_points()
-            .update_point_occupancy(&position.into(), PointOccupant::Empty);
+        self.get_point_position(point.into())
     }
 
     #[func]
@@ -156,25 +150,11 @@ impl Map {
             a: 1.0,
         });
 
-        for f in self.get_mesh_faces() {
-            let f = [
-                self.get_vertex_position(f[0]),
-                self.get_vertex_position(f[1]),
-                self.get_vertex_position(f[2]),
-            ];
-
-            let v0_to_v1 = f[1] - f[0];
-            let v0_to_v2 = f[2] - f[0];
-
-            let mut normal = v0_to_v1.cross(v0_to_v2);
-
-            if normal.dot(Vector3::UP) < 0.0 {
-                normal = -normal;
-            }
-
+        for face in self.get_triangulation().inner_faces() {
+            let normal = self.get_face_normal(face.fix());
             st.set_normal(normal);
 
-            for v in f {
+            for v in self.get_face_vertices(face.fix()) {
                 st.add_vertex(v);
             }
         }
@@ -206,7 +186,12 @@ impl Map {
         let positions = (0..self.params.bind().flower_count)
             .map(|_| {
                 let mut p = self.get_random_point();
-                p.y += 0.1; // add small height offset
+
+                while !self.is_spawn_point_valid(p.into()) {
+                    p = self.get_random_point();
+                }
+
+                p.y += 0.2; // add small height offset
                 p
             })
             .collect();
@@ -216,6 +201,7 @@ impl Map {
             positions,
             self.base().get_basis(),
             self.params.bind().get_multimesh_scale_variation(),
+            self.params.bind().get_multimesh_tilt_variation(),
         );
 
         // r, g, or b is encoded in the vertex data for each flower and the
@@ -236,9 +222,17 @@ impl Map {
 
     #[func]
     fn generate_tree_multimesh(&mut self, tree_mesh: Gd<Mesh>) -> Gd<MultiMesh> {
+        self.mark_invalid_spawn_points();
+
         let mut multimesh = Self::initialize_multimesh(tree_mesh);
 
-        let spawn_points = self.get_spawn_points().get_points();
+        let spawn_points: Vec<Point2D> = self
+            .get_spawn_points()
+            .iter()
+            .filter(|sp| sp.occupant == PointOccupant::Empty)
+            .map(|sp| sp.position)
+            .collect();
+
         let count = spawn_points.len() as f32 * self.params.bind().get_tree_fill_percentage();
         // TODO: extract rng to struct field
         let mut rng = rand::rng();
@@ -259,6 +253,7 @@ impl Map {
                 .collect(),
             self.base().get_basis(),
             self.params.bind().get_multimesh_scale_variation(),
+            self.params.bind().get_multimesh_tilt_variation(),
         );
 
         for i in 0..multimesh.get_instance_count() {
@@ -275,9 +270,12 @@ impl Map {
 }
 
 impl Map {
-    fn get_triangulation(&self) -> &DelaunayTriangulation<MapVertex> {
+    fn get_triangulation(&self) -> &MapTriangulation {
         self.triangulation.get_or_init(|| {
-            utils::generate_triangulation(self.params.bind().size, self.params.bind().radius)
+            triangulation::generate_triangulation(
+                self.params.bind().size,
+                self.params.bind().radius,
+            )
         })
     }
 
@@ -318,6 +316,11 @@ impl Map {
             0.0
         };
 
+        // flatten peak
+        if height == self.params.bind().height {
+            height -= self.get_height_step() / 2.0;
+        }
+
         if let Some(noise) = &self.noise {
             let global_pos = self.base().get_global_position();
             let noise_pos = Vector2 {
@@ -335,11 +338,58 @@ impl Map {
         self.get_point_position(vertex.data().position.into())
     }
 
-    fn get_mesh_faces(&self) -> Vec<[VertexHandle<MapVertex>; 3]> {
+    fn get_face_vertices(&self, handle: FixedFaceHandle<InnerTag>) -> [Vector3; 3] {
         self.get_triangulation()
-            .inner_faces()
-            .map(|f| f.vertices())
-            .collect()
+            .face(handle)
+            .vertices()
+            .map(|v| self.get_vertex_position(v))
+    }
+
+    fn get_face_normal(&self, handle: FixedFaceHandle<InnerTag>) -> Vector3 {
+        let vertices = self.get_face_vertices(handle);
+        let v0_to_v1 = vertices[1] - vertices[0];
+        let v0_to_v2 = vertices[2] - vertices[0];
+
+        let mut normal = v0_to_v1.cross(v0_to_v2);
+
+        if normal.dot(Vector3::UP) < 0.0 {
+            normal = -normal;
+        }
+
+        normal.normalized()
+    }
+
+    fn is_face_flat(&self, handle: FixedFaceHandle<InnerTag>) -> bool {
+        let normal = self.get_face_normal(handle);
+        let dot = normal.dot(Vector3::UP);
+
+        dot > f32::cos(PI / 4.0)
+    }
+
+    fn is_spawn_point_valid(&self, point: Point2D) -> bool {
+        match self.get_triangulation().locate(Point2 {
+            x: point.x,
+            y: point.y,
+        }) {
+            OnVertex(_) | OnEdge(_) => true,
+            OnFace(handle) => self.is_face_flat(handle),
+            _ => unreachable!(),
+        }
+    }
+
+    fn mark_invalid_spawn_points(&mut self) {
+        let points: Vec<Point2D> = self
+            .get_spawn_points()
+            .iter()
+            .map(|sp| sp.position)
+            .collect();
+
+        for point in points {
+            if !self.is_spawn_point_valid(point) {
+                self.get_mut_spawn_points()
+                    .update_point_occupancy(&point, PointOccupant::Invalid);
+            }
+        }
     }
 
     fn get_vertices_with_distance(&self, distance: usize) -> Vec<Vector3> {
@@ -431,6 +481,7 @@ impl Map {
         positions: Vec<Vector3>,
         basis: Basis,
         scale_variation: f32,
+        tilt_variation: f32,
     ) {
         multimesh.set_instance_count(positions.len() as i32);
         // TODO: optimize
@@ -440,11 +491,13 @@ impl Map {
             let scale = rand::random_range(-scale_variation..scale_variation);
             let scale_vec = Vector3::ONE * (1.0 + scale);
 
+            let tilt = rand::random_range(0.0..tilt_variation);
             let rotation = rand::random_range(0.0..(2.0 * PI));
 
             let transform = Transform3D::new(basis, position)
                 .scaled_local(scale_vec)
-                .rotated_local(Vector3::UP, rotation);
+                .rotated_local(Vector3::UP, rotation)
+                .rotated_local(Vector3::RIGHT, deg_to_rad(tilt.into()) as f32);
 
             multimesh.set_instance_transform(i as i32, transform);
         }

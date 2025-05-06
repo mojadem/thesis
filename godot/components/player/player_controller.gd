@@ -21,6 +21,21 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_handle_mouse_look(event)
 
+	if event.is_action_pressed("debug_tp"):
+		var space_state = get_world_3d().direct_space_state
+		var cam = $Head/Camera3D
+		var center = get_viewport().get_visible_rect().size / 2
+
+		var origin = cam.project_ray_origin(center)
+		var end = origin + cam.project_ray_normal(center) * 1500
+		var query = PhysicsRayQueryParameters3D.create(origin, end)
+		query.collide_with_areas = true
+
+		var result := space_state.intersect_ray(query)
+		var new_pos = result.get("position")
+		if new_pos:
+			position = new_pos
+
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -63,3 +78,7 @@ func _handle_look(yaw: float, pitch: float) -> void:
 	rotation_degrees.y += yaw
 	head.rotation_degrees.x += pitch
 	head.rotation_degrees.x = clamp(head.rotation_degrees.x, MIN_PITCH, MAX_PITCH)
+
+
+func player_look_at(position: Vector3) -> void:
+	look_at(Vector3(position.x, self.position.y, position.x))

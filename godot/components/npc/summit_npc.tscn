@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3 uid="uid://ut4fn47efr53"]
+
+[ext_resource type="Script" uid="uid://3wbejd1hvcbm" path="res://components/npc/summit_npc.gd" id="1_blo23"]
+[ext_resource type="PackedScene" uid="uid://chx28tf2fk5m" path="res://components/npc/npc.tscn" id="1_kdird"]
+
+[node name="SummitNpc" type="Node"]
+script = ExtResource("1_blo23")
+
+[node name="Npc" parent="." instance=ExtResource("1_kdird")]
