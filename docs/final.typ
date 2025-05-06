@@ -90,19 +90,19 @@ REVERIE's concept is deeply intertwined with themes of existentialism, identity,
 
 == Philosophical Influences
 
-The game draws significant inspiration from Albert Camus' _The Myth of Sisyphus_, mirroring its exploration of the absurd. Players in REVERIE, much like Sisyphus, undertake a journey — in both cases, towards a towering mountain — without a clearly defined purpose or reward. This deliberate lack of inherent meaning encourages players to find significance not in achieving a specific goal, but in the act of exploration, interaction, and personal interpretation. The conversations players engage in with NPCs throughout their journey, while potentially engaging and thought-provoking, are intentionally designed to lack a direct connection to a traditional narrative resolution, further emphasizing the Camusian notion of meaninglessness and the individual's confrontation with it.
+The game draws significant inspiration from Albert Camus' _The Myth of Sisyphus_, mirroring its exploration of the absurd. Players in REVERIE, much like Sisyphus, undertake a journey — in both cases, towards a towering mountain — without a clearly defined purpose or reward. This deliberate lack of inherent meaning encourages players to find significance not in achieving a specific goal, but in the act of exploration, interaction, and personal interpretation. The conversations players engage in with NPCs throughout their journey, while potentially engaging and thought-provoking, are intentionally designed to lack a direct connection to a traditional narrative resolution, further emphasizing the Camusian notion of meaninglessness and the individual's confrontation with it. @camus
 
-The game also engages with concepts from Martin Heidegger's _Being and Time_. In REVERIE, Heidegger's concept of Dasein, or "being-in-the-world," is central to the design of the NPCs. Rather than adhering to pre-scripted roles, the NPCs are, through transparent prompting, made aware of their existence within the virtual world. This awareness drives them to question their purpose and origins, leading to more authentic conversations with the player. This design choice aims to foster a deeper sense of connection and philosophical inquiry, as players and NPCs alike grapple with fundamental questions of existence. Furthermore, Heidegger's emphasis on sincerity as the foundation for meaningful conversation informs the design of the NPC interactions. The transparent prompting of the NPCs aims to elicit responses that feel genuine and contextually relevant to the player's input.
+The game also engages with concepts from Martin Heidegger's _Being and Time_. In REVERIE, Heidegger's concept of Dasein, or "being-in-the-world," is central to the design of the NPCs. Rather than adhering to pre-scripted roles, the NPCs are, through transparent prompting, made aware of their existence within the virtual world. This awareness drives them to question their purpose and origins, leading to more authentic conversations with the player. This design choice aims to foster a deeper sense of connection and philosophical inquiry, as players and NPCs alike grapple with fundamental questions of existence. Furthermore, Heidegger's emphasis on sincerity as the foundation for meaningful conversation informs the design of the NPC interactions. The transparent prompting of the NPCs aims to elicit responses that feel genuine and contextually relevant to the player's input. @heidegger
 
 == Artistic and Technological Influences
 
-The project is also influenced by the innovative use of natural language generation in Ken Feingold's works, specifically _Head_ and _If/Then_. Feingold's interactive installations demonstrate the potential of AI-driven dialogue to create compelling and thought-provoking interactions. REVERIE aims to leverage similar techniques to generate dynamic and engaging conversations with its NPCs, encouraging players to reflect on the game's core themes through these exchanges.
+The project is also influenced by the innovative use of natural language generation in Ken Feingold's works, specifically _Head_ and _If/Then_. Feingold's interactive installations demonstrate the potential of AI-driven dialogue to create compelling and thought-provoking interactions. REVERIE aims to leverage similar techniques to generate dynamic and engaging conversations with its NPCs, encouraging players to reflect on the game's core themes through these exchanges. @head @ifthen
 
 == Game Influences
 
-Several video games have also informed REVERIE's design. _Proteus_ (2013) is a key influence on the game's concept. Like REVERIE, _Proteus_ abandons traditional objectives, instead emphasizing player exploration within a procedurally generated environment. The environment itself becomes a form of instrument, reacting to the player's presence and actions, creating a sense of emergent discovery. This approach to open-ended exploration and environmental interaction directly resonates with REVERIE's design.
+Several video games have also informed REVERIE's design. _Proteus_ (2013) is a key influence on the game's concept. Like REVERIE, _Proteus_ abandons traditional objectives, instead emphasizing player exploration within a procedurally generated environment. The environment itself becomes a form of instrument, reacting to the player's presence and actions, creating a sense of emergent discovery. This approach to open-ended exploration and environmental interaction directly resonates with REVERIE's design. @proteus
 
-_Journey_ (2012) provides another important point of reference, particularly in its treatment of the theme of destination. In _Journey_, the player's pilgrimage towards a distant mountain serves as a central metaphor, a theme that REVERIE also employs. Both games use the journey towards a summit as a narrative and mechanical device, framing the player's progress as a significant part of the overall experience.
+_Journey_ (2012) provides another important point of reference, particularly in its treatment of the theme of destination. In _Journey_, the player's pilgrimage towards a distant mountain serves as a central metaphor, a theme that REVERIE also employs. Both games use the journey towards a summit as a narrative and mechanical device, framing the player's progress as a significant part of the overall experience. @journey
 
 == Thematic Integration and Procedural Generation
 
@@ -407,13 +407,13 @@ A color palette is randomly generated by applying a random hue shift to a base c
 
 NPCs are represented as floating white orbs that pulse when they talk. This design choice reflects traditional representations of AI, such as the Siri orb. The pulsing effect is achieved by using an audio analyzer to determine the magnitude of the NPC's speech audio. This magnitude is then normalized to a range of 0 to 1, and linear interpolation is used to smooth the transitions between magnitudes. This smoothed value is then passed to a vertex shader, which increases the radius of the orb mesh.
 
-This minimalist representation of the NPCs draws inspiration from Scott McCloud's _Understanding Comics_, which discusses how simplified visuals with little detail encourage greater audience projection. By depicting NPCs as simple orbs, REVERIE invites players to project their own interpretations and emotions onto these characters, imbuing these simple shapes with life and personality.
+This minimalist representation of the NPCs draws inspiration from Scott McCloud's _Understanding Comics_, which discusses how simplified visuals with little detail encourage greater audience projection. By depicting NPCs as simple orbs, REVERIE invites players to project their own interpretations and emotions onto these characters, imbuing these simple shapes with life and personality. @mccloud
 
 #figure(image("assets/visuals-npc.png", width: 60%), caption: [An NPC orb])
 
 === Outlines
 
-Outlines help add contrast between the flat colors and shapes of the environment objects. They are implemented using a screenspace compute shader inserted into the Godot rendering pipeline as a compositor effect. This implementation is adapted from a YouTube tutorial by DevPoodle, with a modification to make the distance threshold dynamic so that the threshold increases as the distance from the camera increases.
+Outlines help add contrast between the flat colors and shapes of the environment objects. They are implemented using a screenspace compute shader inserted into the Godot rendering pipeline as a compositor effect. This implementation is adapted from a YouTube tutorial by DevPoodle, with a modification to make the distance threshold dynamic so that the threshold increases as the distance from the camera increases. @devpoodle
 
 == Audio
 
@@ -431,7 +431,11 @@ In the background, you hear an ambient loop of forest noise with birds chirping,
 
 = Reflection
 
--
+The results of this development process have been compelling. Playtests revealed players engaging with the procedurally generated NPCs in meaningful and impactful ways, demonstrating the potential of AI to facilitate authentic interactions. The unique personalities crafted through natural language generation resonated strongly, with players forming special relationships and expressing a clear preference for specific NPCs. This highlights the game's success in fostering a true sense of connection and engagement.
+
+Additionally, the emergent nature of the interactions allowed players to uncover their own implicit motives as they journeyed towards the summit, mirroring the game's objective of prompting introspection. Moments of genuine surprise and novelty underscored the power of procedural generation to create dynamic and unpredictable experiences.
+
+This project has demonstrated the significant applicability of AI technologies, such as natural language generation, to game design. As these technologies continue to evolve, their potential to enrich interactive experiences will only expand. For myself, the development of REVERIE has reinforced a commitment to continued experimentation as I prepare the game for a wider release.
 
 = Acknowledgements
 
@@ -442,10 +446,26 @@ In the background, you hear an ambient loop of forest noise with birds chirping,
 - Ian Brill
 - Austin Caskie
 
+#bibliography("bib.yml")
 
-= Bibliography
+== Audio
 
-== Open Source Libraries
+#par(
+  hanging-indent: 1em,
+  [
+    "Reverie" by Claude Debussy, performed by Simone Renzi, licensed under Creative Commons Attribution-NonCommercial 3.0 (#link("https://creativecommons.org/licenses/by-nc/3.0/")). [#link("https://s9.imslp.org/files/imglnks/usimg/4/40/IMSLP253086-PMLP02404-Debussy_-_Rev%C3%A9rie.mp3")]
+
+  ],
+)
+#par(
+  hanging-indent: 1em,
+  [
+
+    Long Birds Forest Ambience.wav by Motion_S, licensed under Creative Commons Attribution 4.0 (#link("https://creativecommons.org/licenses/by/4.0/")) [#link("https://freesound.org/s/221755/")]
+  ],
+)
+
+== Open Source Credits
 
 - #link("https://github.com/godotengine/godot")
 - #link("https://github.com/godot-rust/gdext")
@@ -460,31 +480,5 @@ In the background, you hear an ambient loop of forest noise with birds chirping,
 - #link("https://github.com/Kromey/fast_poisson")
 - #link("https://github.com/Stoeoef/spade")
 - #link("https://github.com/georust/rstar")
-
-== Audio
-
-- "Reverie" by Claude Debussy, performed by Simone Renzi, licensed under Creative Commons Attribution-NonCommercial 3.0 (#link("https://creativecommons.org/licenses/by-nc/3.0/")). [#link("https://s9.imslp.org/files/imglnks/usimg/4/40/IMSLP253086-PMLP02404-Debussy_-_Rev%C3%A9rie.mp3")]
-- Long Birds Forest Ambience.wav by Motion_S, licensed under Creative Commons Attribution 4.0 (#link("https://creativecommons.org/licenses/by/4.0/")) [#link("https://freesound.org/s/221755/")]
-
-
-
-Research
-
-- The Myth of Sisyphus, Albert Camus
-- Being and Time, Martin Heidegger
-- Understanding Comics, Scott Mcloud
-
-Art
-- Ken Feingold, Head
-- Ken Feingold, If/Then
-
-Games
-
-- Proteus
-- Journey
-
-https://huggingface.co/arcee-ai/Llama-3.1-SuperNova-Lite
-
-font: https://github.com/indestructible-type/Jost
-
-https://youtu.be/PQHExF-sbB4?si=FGyMjPVPOnGWcfqm
+- #link("https://github.com/indestructible-type/Jost")
+- #link("https://huggingface.co/arcee-ai/Llama-3.1-SuperNova-Lite")
