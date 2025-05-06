@@ -1,8 +1,15 @@
+#let white = rgb("#FFFFFF")
+#let offwhite = rgb("#CFCFCF")
+
 #set page(fill: black)
-#set text(fill: white, font: "Jost", size: 12pt)
+#set text(fill: offwhite, font: "Jost*", size: 12pt)
+
+#show "REVERIE": set text(white, weight: "bold")
+#show heading: set text(white)
+
 
 #let logo = context {
-  let text = text(size: 48pt)[* REVERIE *]
+  let text = text(size: 48pt, fill: white)[* REVERIE *]
   let text-size = measure(text)
   let logo-width = text-size.width / 1.618
 
@@ -42,35 +49,50 @@
 
 #pagebreak()
 
-
 = Abstract
 
-*REVERIE* is a first-person 3D video game that challenges players to navigate ambiguity in the absence of clear objectives and mechanics. Incorporating themes of identity and existentialism, it
+REVERIE is an experimental first-person video game that challenges players to navigate ambiguity in the absence of clear objectives and mechanics. Incorporating themes of identity and existentialism, players embark on a transformative journey of discovery and reflection. This project experiments with the intersection of AI technologies and procedural generation as applied to game design, drawing inspiration from existentialist philosophy, including Albert Camus' _The Myth of Sisyphus_ and Martin Heidegger's _Being and Time_, alongside new media works like Ken Feingold's _Head_ and _If/Then_, and art games such as _Proteus_ and _Journey_. The outcome of this research was both a conceptual and technical success. Playtesting sessions saw participants engaged in meaningful and impactful conversations prompted by their experiences within the game. Additionally, by utilizing AI technologies like natural language generation in new and inventive ways, the project advances the cutting edge of game design, demonstrating the potential for these technologies to foster player agency and philosophical contemplation in interactive environments.
+
 
 = Introduction
 
-= Rationale
+In REVERIE, players are placed into a procedural environment with no context or instruction. This leads to a sense of ambiguity and uncertainty. The game environment is a forest, with stark concrete walls surrounding the distant horizon, and a towering mountain in the center of the world. With no explicit objectives, players will instinctively embark on a journey to the summit.
 
-- exploring the use of emerging AI technology in game development
-- creating a game void of objective in a world where addictive games are prevalent
-- exploring themes of meaning and purpose as i leave school and enter my life
--
+// TODO: insert screenshot of the environment
+
+As the player traverses the environment, they will encounter NPCs (non-playable characters) that engage the player in conversation. This conversation happens in real time; the NPCs speak to the player, and the player can speak back to them. These NPCs and their conversations are ultimately the core mechanic of the game.
 
 = Background
 
-- idea came to me as i was walking aimlessly through a park and observing people having conversations
-- also have been becoming conscious of conversation, how the mind thinks of what to say, and the effects technology is having on conversation
-- did work at khan academy on conversational AI that became the basis for the conversation pipeline
+The idea for REVERIE came to me while aimlessly wandering through a park near my apartment. It was a beautiful day, so the park was filled with people. I experienced an impactful moment of sonder as I watched all these conversations playing out in front of me, each individual sharing some brief moment in time with another.
 
-- existing works of inspiration
+This past summer, I interned at Khan Academy, a non-profit online education platform. With the recent AI developments, virtually all tech companies are experimenting with new AI products, and Khan Academy was no different. They have a product called Khanmigo, an AI tutor that acts as a chat bot with specialized educational functionality.
+
+During my internship, I got the chance to choose a new feature to develop for Khanmigo. Conversational AI has always interested me; with the advent of chatbots, conversational capability seemed like a logical next step. I don't think I'm alone in this interest. Traditionally, AI in genres like sci-fi has always been conversational. If AI conversation was only done through text, HAL from _2001: Space Odyssey_ would hardly be as menacing. Beyond convenience, conversational capabilities make conversing with AI compelling. So, I chose to implement this into Khanmigo.
+
+Coming into the school year, I was still fascinated by conversational AI, and knew I wanted to experiment with it in game design. In that park, seeing everyone engaged in conversations, I thought: why not make a game _about_ conversation?
 
 
 = Objectives
 
-- Create a meditative and engaging space for players to drop in and out of
-- Force players to question their expectations of goals and outcomes
-- Experiment in the intersection of AI and procedural generation and their application to nondeterministic game design
+The development of REVERIE was guided by the following objectives:
 
+- Create a meditative and engaging space for players to lose themselves in
+- Experiment with ambiguity and lack of objective in game design to allow the player's experience to be dictated by their own behavior
+- Experiment with non-determinism and randomness in game design to facilitate a unique playthorugh for every player
+
+= Concept
+
+The overaching concept of the game centers around themes of existentialism, identity, and meaning.
+
+- draws inspiration from albert camus myth of sisyphus (talk about how this relates)
+- in the game, players engage in these conversations that are ultimately meaningless as they make their way to the summit
+- ken feingold's works _head_ and _if/then_ show how natural language generation can output interesting responses
+- when talking to NPCs, the underlying themes are incorporated into their responses
+- Heidegger discusses the concept of Dasein in being time, which means that we as humans are aware of our "state of being" in the world
+- he mentions that sincerity is the grounds for meaningful conversation
+- to employ these principles, i am transparent with the NPCs when prompting them on how to behave, which allows for authentic conversations
+-
 
 = Gameplay
 
@@ -109,16 +131,27 @@
 - after experiencing trouble with lack of documentation, complicated build system setup, and overall language complexity, i was seeing little progree
 - switched to rust, a language growing in popularity for game development, with bindings to llama cpp
 
+
+The development of REVERIE leverages the open-source Godot Engine. This choice was primarily driven by my familiarity with the engine's workflow and feature set. As a bonus, Godot is free and open source software (FOSS).
+
+A key aspect of Godot that proved crucial for REVERIE's development is its robust GDExtension system. While Godot's native scripting language, GDScript, is well-suited for general game logic, GDExtension enables developers to bind code written in other languages directly to the engine's core functionality. This was essential for integrating third-party code libraries into the project to power its core systems.
+
+Godot provides official C++ bindings for GDExtension, so I initially set out to use them for the game's core systems. However, I encountered numerous challenges that hindered progress. The lack of comprehensive documentation for the C++ bindings and third-party libaries, coupled with a complex build system setup and the overall complexity of the C++ language itself, resulted in a slow and frustrating initial development cycle.
+
+// TODO: insert link to libraries
+After much deliberation, I made the decision to switch to the Rust programming language for implementing the core systems. Rust is a systems programming language that has been gaining increasing popularity within the game development community due to its focus on performance, memory safety, and strong concurrency features. Popular third-party GDExtension bindings exist for Rust, which made this possible.
+
 == Conversation Pipeline
 
-- conversation pipeline consists of these steps
-  - audio recording (get samples)
-  - speech transcription (samples -> text)
-  - text generation (text -> text)
-  - speech synthesis (text -> samples)
-- everything runs locally on the computer
-- all components run in separate threads
-- input is sent over mpsc channel, return is checked in process, and signal is emitted when response is returned
+
+The conversation pipeline is what facilitates conversational AI capablities. It is comprised of four pipeline steps:
+
+1. Audio recording to capture player input
+2. Speech transcription to convert audio into text
+3. Text generation to formulate NPC responses
+4. Speech synthesis to output the NPCs response as audio
+
+This entire pipeline operates locally on the user's computer in real time.
 
 === Natural Language Generation
 
