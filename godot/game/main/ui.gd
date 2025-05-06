@@ -29,6 +29,9 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+
 	if event.is_action_pressed("pause"):
 		_on_pause_pressed()
 
