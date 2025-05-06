@@ -32,7 +32,9 @@ window/stretch/mode="canvas_items"
 
 [editor]
 
+movie_writer/mjpeg_quality=0.9
 movie_writer/movie_file="/Users/mojadem/dev/me/thesis/movie.avi"
+movie_writer/fps=30
 
 [input]
 
