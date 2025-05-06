@@ -1,0 +1,51 @@
+camus:
+  type: Book
+  title: The Myth of Sisyphus
+  author: Camus, Albert
+  date: 1991
+  publisher: Vintage International
+  url: https://ia804503.us.archive.org/27/items/persepolis_202107/The%20Myth%20of%20Sisyphus%20-%20Albert%20Camus.pdf
+heidegger:
+  type: Misc
+  title: Martin Heidegger
+  author: Wrathall, Mark
+  date: 2025
+  url: https://plato.stanford.edu/archives/spr2025/entries/heidegger/
+mccloud:
+  type: Book
+  title: "Understanding Comics: The Invisible Art"
+  author: McCloud, Scott
+  date: 1994
+  publisher: HaperParennial
+  url: https://dn720006.ca.archive.org/0/items/understanding-comics/Understanding%20Comics.pdf
+head:
+  type: Artwork
+  title: Head
+  author: Feingold, Ken
+  date: 1999
+  url: https://www.kenfeingold.com/catalog_html/head.html
+ifthen:
+  type: Artwork
+  title: If/Then
+  author: Feingold, Ken
+  date: 2001
+  url: https://www.kenfeingold.com/catalog_html/ifthen.html
+proteus:
+  type: Artwork
+  title: Proteus
+  date: 2013
+  author:
+    - Key, Ed
+    - Kanaga, David
+journey:
+  type: Artwork
+  title: Journey
+  date: 2012
+  author: Thatgamecompany
+  publisher: Sony Computer Entertainment
+devpoodle:
+  type: Video
+  title: Making a 3D Outline Effect - Using Godot Engine
+  date: 2024
+  author: DevPoodle
+  url: https://youtu.be/PQHExF-sbB4?si=FGyMjPVPOnGWcfqm
