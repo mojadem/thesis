@@ -119,8 +119,7 @@ This section provides a comprehensive overview of the development process behind
 An important step that came early on in the project's development was "branding", or creating a visual identity. This included developing a color scheme, selecting a typeface, and designing a logo.
 
 === Colors
-
-The game uses a neutral, minimal color palette for branding and UI. I do this so the game's visual identity maintains a neutral feeling. The color palette consists of true-black, true-white, and off-white (hex \#CFCFCF), and is used in this documentation.
+The game uses a neutral, minimal color palette for branding and UI to maintain a neutral feeling. The color palette consists of true-black, true-white, and off-white (hex \#CFCFCF) and is used in this documentation.
 
 === Logo
 
@@ -134,7 +133,7 @@ The logo was designed using geometric shapes and boolean operations to create a 
 
 === Typography
 
-The font Jost\* is used for the game's visual identity. The font was selected because it is geometric, which creates harmony with the logo design. Additionally, the sharp point of the uppercase *V* present in the game's title is reminiscent of the sharp points in the logo. When the logo and title are used together, the logo is sized such that its width is equal to the width of the text divided by the golden ratio (#sym.approx 1.618).
+The font Jost\* is used for the game's visual identity. It was selected for its geometric style, which creates harmony with the logo design. Additionally, the sharp point of the uppercase *V* in the game's title is reminiscent of the sharp points in the logo. When the logo and title are used together, the logo is sized such that its width is equal to the width of the text divided by the golden ratio (#sym.approx 1.618).
 
 #figure(
   image("assets/reverie-logo-text.png", width: 40%),
@@ -158,7 +157,7 @@ The conversation pipeline is what facilitates conversational AI capabilities. It
 1. Audio recording to capture player input
 2. Speech transcription to convert audio into text
 3. Text generation to formulate NPC responses
-4. Speech synthesis to output the NPCs response as audio
+4. Speech synthesis to output the NPCs' response as audio
 
 This entire pipeline operates locally on the user's computer in real time, and each componment runs on its own thread to avoid blocking the main thread, which would cause freezes and stutters during gameplay.
 
@@ -183,7 +182,7 @@ Speech to text is implemented directly using Rust bindings (`tazz4843/whisper-rs
 
 === Text to Speech
 
-Text to speech is implemented directly using the Rust library `thewh1teagle/piper-rs` that runs Piper (`rhasspy/piper`) speech models. Piper models give very realistic results, and also support embedding multiple voices. The specific Piper model selected supports 904 different voices, which allows me to randomize the voice for every NPC. However, this functionality had to be implemented into the library on my own.
+Text to speech is implemented directly using the Rust library `thewh1teagle/piper-rs`, which runs Piper (`rhasspy/piper`) speech models. Piper models give very realistic results and also support embedding multiple voices. The specific Piper model selected supports 904 different voices, allowing me to randomize the voice for every NPC. However, this functionality had to be implemented into the library on my own.
 
 #figure(
   image("assets/piper-rs-contribution.png"),
@@ -194,6 +193,7 @@ Text to speech is implemented directly using the Rust library `thewh1teagle/pipe
 
 Prompting forms the basis of each NPC's personality within REVERIE. This process involves providing the NPC with specific contextual information, including details about its identity and the surrounding environment. Crucially, prompting in REVERIE is designed to offer this context without explicitly dictating how the NPC should behave. This approach allows for a degree of emergent behavior and contributes to the overall sense of naturalism and unpredictability in their interactions with the player.
 
+#pagebreak()
 === Example
 
 The following is an example prompt used for an NPC in REVERIE:
@@ -429,6 +429,37 @@ The music within the game is procedurally generated and remixed from the origina
 
 In the background, you hear an ambient loop of forest noise with birds chirping, obtained from free sound. This is also played through the reverb bus with the music.
 
+== Screenshots
+
+#figure(
+  image("assets/screenshot-environment-1.png", width: 100%),
+  caption: [Environment screenshot \#1],
+)
+#figure(
+  image("assets/screenshot-environment-2.png", width: 100%),
+  caption: [Environment screenshot \#2],
+)
+#figure(
+  image("assets/screenshot-environment-3.png", width: 100%),
+  caption: [Environment screenshot \#3],
+)
+#figure(
+  image("assets/screenshot-conversation-1.png", width: 100%),
+  caption: [Conversation screenshot \#1],
+)
+#figure(
+  image("assets/screenshot-conversation-2.png", width: 100%),
+  caption: [Conversation screenshot \#2],
+)
+#figure(
+  image("assets/screenshot-conversation-3.png", width: 100%),
+  caption: [Conversation screenshot \#3],
+)
+#figure(
+  image("assets/screenshot-main-menu.png", width: 100%),
+  caption: [Main menu screenshot],
+)
+
 = Reflection
 
 The results of this development process have been compelling. Playtests revealed players engaging with the procedurally generated NPCs in meaningful and impactful ways, demonstrating the potential of AI to facilitate authentic interactions. The unique personalities crafted through natural language generation resonated strongly, with players forming special relationships and expressing a clear preference for specific NPCs. This highlights the game's success in fostering a true sense of connection and engagement.
@@ -454,13 +485,11 @@ This project has demonstrated the significant applicability of AI technologies, 
   hanging-indent: 1em,
   [
     "Reverie" by Claude Debussy, performed by Simone Renzi, licensed under Creative Commons Attribution-NonCommercial 3.0 (#link("https://creativecommons.org/licenses/by-nc/3.0/")). [#link("https://s9.imslp.org/files/imglnks/usimg/4/40/IMSLP253086-PMLP02404-Debussy_-_Rev%C3%A9rie.mp3")]
-
   ],
 )
 #par(
   hanging-indent: 1em,
   [
-
     Long Birds Forest Ambience.wav by Motion_S, licensed under Creative Commons Attribution 4.0 (#link("https://creativecommons.org/licenses/by/4.0/")) [#link("https://freesound.org/s/221755/")]
   ],
 )
